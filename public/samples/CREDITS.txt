@@ -1,0 +1,21 @@
+Vela playback test clips
+
+Sintel trailer, Durian Open Movie Team
+© copyright Blender Foundation | www.sintel.org
+https://durian.blender.org/sharing/
+https://media.w3.org/2010/05/sintel/trailer_hd.mp4
+Episodes s1, s2 and s3 are contiguous clips split at 16.5 and 28.5 seconds.
+Letterbox bars removed and picture scaled to 1280 by 544. Credits retained in s3.
+
+Big Buck Bunny trailer, Peach Open Movie Team
+© copyright 2008, Blender Foundation / www.bigbuckbunny.org
+https://peach.blender.org/about/
+https://media.w3.org/2010/05/bunny/trailer.mp4
+Episodes b1 and b2 are contiguous clips split at 17 seconds and scaled to 854 by 480.
+Original trailer credits retained in b2.
+
+Both sources are licensed under Creative Commons Attribution 3.0
+https://creativecommons.org/licenses/by/3.0/
+Sample posters and hero images are cropped and resized frames from the corresponding trailers.
+Clips have been segmented and encoded for web playback with H.264 video and AAC sound.
+The demo coins, ads, and playback options are simulated by Vela. No endorsement is implied.

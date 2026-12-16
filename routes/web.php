@@ -1,0 +1,60 @@
+<?php
+
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\ValidationException;
+
+Route::view('/login', 'login')->middleware('guest')->name('login');
+Route::post('/login', function (Request $request) {
+    $credentials = $request->validate(['email' => 'required|email|max:254', 'password' => 'required|string|max:72']);
+    if ($request->boolean('register')) {
+        $request->validate(['email' => 'unique:users,email', 'password' => 'min:12|confirmed']);
+        Auth::login(User::create(['name' => 'Viewer'] + $credentials));
+    } elseif (! Auth::attempt($credentials)) {
+        throw ValidationException::withMessages(['email' => 'Check your email and password.']);
+    }
+    $request->session()->regenerate();
+
+    return redirect('/');
+})->middleware(['guest', 'throttle:6,1']);
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', function (Request $request) {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/login');
+    });
+
+    Route::get('/', function (Request $request) {
+        $user = $request->user();
+        $grants = DB::table('unlocks')->where('user_id', $user->id)->pluck('episode');
+
+        return response()->view('viewer', compact('user', 'grants'))->header('Cache-Control', 'private, no-store');
+    });
+
+    Route::post('/unlock/{clip}', function (Request $request, string $clip) {
+        return DB::transaction(function () use ($request, $clip) {
+            $user = User::lockForUpdate()->findOrFail($request->user()->id);
+            $key = ['user_id' => $user->id, 'episode' => $clip];
+            if (! DB::table('unlocks')->where($key)->exists()) {
+                abort_if($user->coins < 10, 409, 'Insufficient coins');
+                $user->decrement('coins', 10);
+                DB::table('unlocks')->insert($key + ['cost' => 10, 'created_at' => now()]);
+            }
+
+            return ['coins' => $user->coins, 'clip' => $clip];
+        }, 3);
+    })->where('clip', 's[23]|b2')->middleware('throttle:30,1');
+
+    Route::get('/samples/{clip}.mp4', function (Request $request, string $clip) {
+        abort_unless(str_ends_with($clip, '1') || DB::table('unlocks')
+            ->where('user_id', $request->user()->id)->where('episode', $clip)->exists(), 403);
+
+        return response()->file(resource_path("media/$clip.mp4"), ['Cache-Control' => 'private, no-store']);
+    })->where('clip','s[123]|b[12]');
+});
