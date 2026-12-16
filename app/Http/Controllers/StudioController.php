@@ -1,0 +1,231 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
+
+class StudioController extends Controller
+{
+    public const GENRES = ['Drama', 'Romance', 'Comedy', 'Fantasy', 'Mystery', 'Thriller', 'Action', 'Family'];
+
+    public function login(Request $r, string $portal): View|RedirectResponse
+    {
+        if ($r->user()?->can($portal === 'admin' ? 'admin' : 'studio')) {
+            return redirect('/'.$portal);
+        }
+
+        return view('access', compact('portal'));
+    }
+
+    public function authenticate(Request $r, string $portal): RedirectResponse
+    {
+        $credentials = $r->validate(['email' => 'required|email|max:254', 'password' => 'required|string|max:72']);
+        if (! Auth::attemptWhen($credentials, fn (User $user) => $user->can($portal === 'admin' ? 'admin' : 'studio'))) {
+            throw ValidationException::withMessages(['email' => 'Check your credentials and workspace access.']);
+        }
+        $r->session()->regenerate();
+
+        return redirect('/'.$portal);
+    }
+
+    public function setup(Request $r): View|RedirectResponse
+    {
+        if ($r->user()->can('admin')) {
+            return redirect('/admin');
+        }
+        abort_unless(DB::table('studio_setup')->whereNotNull('digest')->where('expires_at', '>', now())->exists(), 410);
+
+        return view('access', ['portal' => 'setup']);
+    }
+
+    public function activate(Request $r): RedirectResponse
+    {
+        $r->validate(['password' => 'required|current_password:web', 'current_password' => 'required|string|size:48']);
+        DB::transaction(function () use ($r) {
+            $setup = DB::table('studio_setup')->where('id', 1)->where('expires_at', '>', now())->lockForUpdate()->first();
+            abort_unless($setup?->digest, 410);
+            if (! hash_equals($setup->digest, hash('sha256', $r->input('current_password')))) {
+                throw ValidationException::withMessages(['code' => 'Invalid activation code.']);
+            }
+            abort_if(User::where('role', 'admin')->exists(), 409);
+            DB::table('studio_setup')->where('id', 1)->update(['digest' => null]);
+            DB::table('users')->where('id', $r->user()->id)->update(['role' => 'admin', 'remember_token' => null]);
+            DB::table('sessions')->where('user_id', $r->user()->id)->delete();
+        });
+        $r->session()->regenerate();
+
+        return redirect('/admin')->with('notice', 'Admin access activated. Your account can also open Creator Studio.');
+    }
+
+    private static function shows()
+    {
+        return DB::table('shows')->join('users', 'users.id', '=', 'shows.owner_id')
+            ->select('shows.*', 'users.email as owner')
+            ->selectSub(DB::table('studio_assets')->selectRaw('count(*)')->whereColumn('show_id', 'shows.id')->where('position', '>', 0), 'episodes')
+            ->selectSub(DB::table('studio_assets')->select('id')->whereColumn('show_id', 'shows.id')->where('position', 0), 'cover');
+    }
+
+    public static function catalog(): array
+    {
+        $published = self::shows()->where('shows.status', 'published')->orderByDesc('published_at')->get();
+        $media = DB::table('studio_assets')->whereIn('show_id', $published->pluck('id'))->where('position', '>', 0)->orderBy('position')->get(['id', 'show_id', 'label'])->groupBy('show_id');
+
+        return $published
+            ->map(fn ($s) => ['id' => $s->id, 'name' => $s->title, 'plot' => $s->synopsis, 'genre' => $s->genre, 'img' => '/media/'.$s->cover, 'count' => (int) $s->episodes, 'clips' => $media[$s->id]->values()])->all();
+    }
+
+    public function admin(Request $r): View
+    {
+        $q = trim(substr($r->string('q')->toString(), 0, 120));
+        $people = User::when($q !== '', fn ($query) => $query->whereLike('email', '%'.$q.'%'))->orderByDesc('id')->paginate(20)->withQueryString();
+        $counts = User::selectRaw('role,count(*) as total')->groupBy('role')->pluck('total', 'role');
+        $shows = self::shows()->orderByDesc('shows.updated_at')->get();
+
+        return view('studio', compact('shows', 'people', 'counts', 'q') + ['admin' => true]);
+    }
+
+    public function role(Request $r, int $id): RedirectResponse
+    {
+        $data = $r->validate(['role' => 'required|in:creator,viewer']);
+        abort_unless(User::whereKey($id)->where('role', '!=', 'admin')->update($data), 403);
+
+        return back()->with('notice', 'Access updated.');
+    }
+
+    public function creator(Request $r): View
+    {
+        $shows = self::shows()->where('owner_id', $r->user()->id)->orderByDesc('shows.updated_at')->get();
+
+        return view('studio', compact('shows') + ['admin' => false]);
+    }
+
+    private function details(Request $r): array
+    {
+        return $r->validate(['title' => 'required|string|max:100', 'genre' => 'required|in:'.implode(',', self::GENRES), 'synopsis' => 'required|string|max:800']);
+    }
+
+    public function create(Request $r): RedirectResponse
+    {
+        $id = DB::table('shows')->insertGetId($this->details($r) + ['owner_id' => $r->user()->id, 'created_at' => now(), 'updated_at' => now()]);
+
+        return redirect('/creator/series/'.$id)->with('notice', 'Draft created. Add your cover and first episode.');
+    }
+
+    public function edit(Request $r, int $id): View
+    {
+        $show = self::shows()->where('shows.id', $id)->first();
+        abort_unless($show && ($show->owner_id === $r->user()->id || $r->user()->can('admin')), 404);
+        $episodes = DB::table('studio_assets')->where('show_id', $id)->where('position', '>', 0)->orderBy('position')->get(['id', 'label', 'position', 'bytes']);
+
+        return view('editor', compact('show', 'episodes'));
+    }
+
+    public function save(Request $r, int $id): RedirectResponse
+    {
+        DB::transaction(function () use ($r, $id) {
+            $show = DB::table('shows')->where('owner_id', $r->user()->id)->where('id', $id)->lockForUpdate()->first();
+            abort_unless($show, 404);
+            abort_unless($show->status === 'draft', 409);
+            $assets = DB::table('studio_assets')->where('show_id', $id);
+            $last = (int) (clone $assets)->max('position');
+            $updates = ['updated_at' => now()];
+            switch ($r->input('action')) {
+                case 'details':
+                    $updates += $this->details($r);
+                    break;
+                case 'cover':
+                case 'episode':
+                    $cover = $r->input('action') === 'cover';
+                    if (! $cover && $r->hasFile('parts')) {
+                        $r->validate(['parts' => 'required|array|list|min:1|max:7', 'parts.*' => 'required|file|max:1024', 'label' => 'required|string|max:100']);
+                        $bytes = '';
+                        foreach ($r->file('parts') as $part) {
+                            $bytes .= $part->get();
+                        }
+                        $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
+                        if ($mime !== 'video/mp4') {
+                            throw ValidationException::withMessages(['file' => 'Please choose an MP4 video.']);
+                        }
+                    } else {
+                        $r->validate($cover ? ['file' => 'required|image|mimes:jpg,png,webp|max:1536|dimensions:max_width=5000,max_height=5000'] : ['file' => 'required|file|mimetypes:video/mp4|max:7168', 'label' => 'required|string|max:100']);
+                        $file = $r->file('file');
+                        $mime = $file->getMimeType();
+                        $bytes = $file->get();
+                    }
+                    if (! $cover && $last >= 30) {
+                        throw ValidationException::withMessages(['file' => 'Limit of 30 episodes reached.']);
+                    }
+                    if ($cover) {
+                        (clone $assets)->where('position', 0)->delete();
+                    }
+                    DB::table('studio_assets')->insert(['show_id' => $id, 'label' => $cover ? 'Cover' : $r->input('label'), 'mime' => $mime, 'position' => $cover ? 0 : $last + 1, 'bytes' => strlen($bytes), 'payload' => base64_encode($bytes)]);
+                    break;
+                case 'remove':
+                    abort_unless($last > 0 && $last === $r->integer('position'), 409);
+                    $assets->where('position', $last)->delete();
+                    break;
+                case 'submit':
+                    if (! $last || ! $assets->where('position', 0)->exists()) {
+                        throw ValidationException::withMessages(['file' => 'Add a cover and at least one episode before submitting.']);
+                    }
+                    $updates += ['status' => 'review', 'feedback' => null];
+                    break;
+                default: abort(422);
+            }
+            DB::table('shows')->where('id', $id)->update($updates);
+        });
+
+        return redirect('/creator/series/'.$id)->with('notice', $r->input('action') === 'submit' ? 'Submitted for review.' : 'Changes saved.');
+    }
+
+    public function review(Request $r, int $id): RedirectResponse
+    {
+        $data = $r->validate(['decision' => 'required|in:publish,return,unpublish', 'feedback' => 'required_unless:decision,publish|nullable|string|max:600']);
+        $publish = $data['decision'] === 'publish';
+        $expected = $data['decision'] === 'unpublish' ? 'published' : 'review';
+        $ok = DB::table('shows')->where('id', $id)->where('status', $expected)->update([
+            'status' => $publish ? 'published' : 'draft', 'updated_at' => now(), 'published_at' => $publish ? now() : null,
+            'feedback' => $publish ? null : $data['feedback'],
+        ]);
+        abort_unless($ok, 409);
+
+        return redirect('/admin')->with('notice', $publish ? 'Series published to the viewer library.' : 'Returned to the creator as a draft.');
+    }
+
+    public function media(Request $r, int $asset): Response
+    {
+        $info = DB::table('studio_assets as a')->join('shows as s', 's.id', '=', 'a.show_id')->where('a.id', $asset)->first(['s.owner_id', 's.status', 'a.bytes', 'a.mime']);
+        abort_unless($info && ($info->status === 'published' || $r->user()->can('admin') || ($r->user()->can('studio') && $info->owner_id === $r->user()->id)), 404);
+        $size = $info->bytes;
+        $start = 0;
+        $end = $size - 1;
+        $headers = ['Content-Type' => $info->mime, 'Accept-Ranges' => 'bytes', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'];
+        if ($range = $r->header('Range')) {
+            if (! preg_match('/^bytes=(\d*)-(\d*)$/D', $range, $m) || ($m[1] === '' && $m[2] === '')) {
+                return response('', 416, ['Content-Range' => "bytes */$size"]);
+            }
+            $start = $m[1] === '' ? max(0, $size - (int) $m[2]) : (int) $m[1];
+            if ($m[1] !== '' && $m[2] !== '') {
+                $end = min($end, (int) $m[2]);
+            }
+            if ($start > $end) {
+                return response('', 416, ['Content-Range' => "bytes */$size"]);
+            }
+            $headers['Content-Range'] = "bytes $start-$end/$size";
+        }
+        $length = $end - $start + 1;
+        $headers['Content-Length'] = $length;
+        $offset = intdiv($start, 3) * 4;
+        $slice = (int) ceil(($end + 1) / 3) * 4 - $offset;
+        $encoded = DB::table('studio_assets')->where('id',$asset)->selectRaw('substr(payload, ?, ?) as part',[$offset + 1, $slice])->firstOrFail()->part;
+
+        return response(substr(base64_decode($encoded),$start % 3,$length),$range ? 206 : 200,$headers);
+    }
+}

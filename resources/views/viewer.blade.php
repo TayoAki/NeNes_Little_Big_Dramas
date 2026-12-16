@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>NeNe’s Little Big Dramas</title><link rel="stylesheet" href="/style.css?v=art1"></head>
+<title>NeNe’s Little Big Dramas</title><link rel="stylesheet" href="/style.css?v=studio1"></head>
 <body><form hidden id="logout" action="/logout" method="post">@csrf</form>
 <div id="app"></div><dialog></dialog><div id="toast" role="status"></div>
-<script>const viewer = {{ Js::from(['id'=>$user->id,'coins'=>$user->coins,'grants'=>$grants]) }};</script>
-<script src="/icons.js"></script><script src="/app.js?v=art1"></script><script src="/player.js"></script>
+<script>const viewer = {{ Js::from(['id'=>$user->id,'coins'=>$user->coins,'grants'=>$grants,'role'=>$user->role,'shows'=>$shows]) }};</script>
+<script src="/icons.js"></script><script src="/app.js?v=studio1"></script><script src="/player.js?v=studio1"></script>
 <script>render();window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})</script></body></html>

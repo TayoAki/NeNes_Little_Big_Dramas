@@ -29,19 +29,24 @@ const sampleIds=sampleCatalog.map(entry=>{
 for(const id of sampleIds) for(const clip of viewer.grants) {
  if(clip[0]===cat[id].sample)s.grants.push(id+':'+clip[1])
 }
+const creatorIds=viewer.shows.map(show=>{
+ const id=100+Number(show.id)
+ cat[id]={...show,status:'Published',free:show.count}
+ return id
+})
 const route=()=>location.hash.slice(1).split('/'),go=p=>{dlg.close();if(location.hash.replaceAll('%20',' ')==='#'+p)render();else location.hash=p}
 function say(t){(dlg.open?dlg:document.body).append(toast);toast.textContent=t;toast.className='show';clearTimeout(timer);timer=setTimeout(()=>toast.className='',2600)}
 function modal(title,html){dlg.className="";if(active)holdVideo();document.body.append(toast);dlg.innerHTML=`<div class="stack"><div class="between"><h2>${esc(title)}</h2>${X('X','dlg.close()','Close')}</div>${html}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 dlg.onclick=e=>{if(e.target===dlg&&e.clientX<dlg.getBoundingClientRect().left||e.target===dlg&&e.clientX>dlg.getBoundingClientRect().right)dlg.close()}
 const logo=()=>B('<span class="mark"></span>NeNe’s',"go('Home')",'logo')
 function header(){
- return `<header>${logo()}<div class="bar"><b class="gold">${balance()}</b><button form="logout" type="submit">Sign out</button></div></header>`
+ return `<header>${logo()}<div class="bar">${viewer.role==='viewer'?'':'<a class="worklink" href="/'+viewer.role+'">'+(viewer.role==='admin'?'Admin':'Studio')+'</a>'}<b class="gold">${balance()}</b><button form="logout" type="submit">Sign out</button></div></header>`
 }
 window.addEventListener('scroll',()=>document.querySelector('header')?.classList.toggle('scrolled',window.scrollY>32),{passive:true})
 
 function spaces(){modal('Switch workspace',item('Viewer','Play',"go('Home')",'Watch short dramas')+item('Creator Studio','Clapperboard',"go('Studio')",'Manage series and earnings')+item('Operator Console','PanelsTopLeft',"go('Admin')",'Publishing, offers and customer support')+'<small>Demo workspaces share data in this browser.</small>')}
 function account(){modal(s.user||'Guest viewer',item('VIP membership','Crown','vip()')+item('My profile','User',"go('Profile')")+item('Coin wallet','Coins','wallet()',balance())+item('Creator Studio','Clapperboard',"go('Studio')")+item('Operator Console','PanelsTopLeft',"go('Admin')")+item(s.user?'Sign out':'Sign in','LogIn',s.user?"s.user='';save();dlg.close();render()":"login()"))}
-const balance=()=>s.coins+s.bonus+' coins',meta=i=>`<div class="meta">${esc(cat[i].genre)} <span>·</span> ${cat[i].count} episodes <span>·</span> <b>${cat[i].sample?'Sample':'16+'}</b></div>`
+const balance=()=>s.coins+s.bonus+' coins',meta=i=>`<div class="meta">${esc(cat[i].genre)} <span>·</span> ${cat[i].count} episodes <span>·</span> <b>${cat[i].sample?'Sample':'Free'}</b></div>`
 const mark=(i,k='saved')=>s[k].includes(i)
 function toggle(i,k='saved'){s[k]=mark(i,k)?s[k].filter(x=>x!==i):[...s[k],i];save();document.querySelectorAll('.'+k+i).forEach(el=>el.innerHTML=flag(i,k));say(mark(i,k)?k==='saved'?'Saved to My List':'Liked':'Removed')}
 const flag=(i,k)=>k==='liked'?I('Heart')+(mark(i,k)?'Liked':'Like'):I(mark(i)?'Check':'Plus')+(mark(i)?'Saved':'My List')
@@ -51,7 +56,7 @@ function resumeEpisode(i){
  return Math.min(cat[i].count,h.e+(h.t>=h.duration-.25?1:0))
 }
 function heroView(){
- let picks=[sampleIds[0],0,sampleIds[1],1,5].filter(i=>all().includes(i))
+ let picks=[...creatorIds.slice(0,3),...sampleIds].filter(i=>all().includes(i))
  if(!picks.length)picks=all().slice(0,5)
  if(!picks.length)return '<section class="hero">No featured series available</section>'
  hero=(hero+picks.length)%picks.length
@@ -59,11 +64,11 @@ function heroView(){
  return `<section class="hero">
  <img src="${c.banner||c.img}" alt="" style="object-position:${i?'96% 25%':'75% 40%'}">
  <div class="feature">
- <div class="eyebrow"><span class="mark"></span>${c.sample?'Sample video · Episode 1 free':'Vela Original'}</div>
+ <div class="eyebrow"><span class="mark"></span>${c.sample?'Sample video · Episode 1 free':'Creator release · Free'}</div>
  <h1>${esc(c.name)}</h1>
- <div class="meta"><span>${esc(c.genre)}</span>${c.count} episodes · ${c.sample?Math.ceil(c.durations.reduce((n,d)=>n+d,0))+' sec':'16+'}</div>
+ <div class="meta"><span>${esc(c.genre)}</span>${c.count} episodes · ${c.sample?Math.ceil(c.durations.reduce((n,d)=>n+d,0))+' sec':'Free'}</div>
  <p>${esc(c.plot)}</p>
- <div class="actions">${B(h&&!h.done?'Resume E'+resumeEpisode(i):c.sample?'Play episode 1':'Play','watch('+i+')','playpill solid','Play')}${X('Info','details('+i+')','Series details')}</div>
+ <div class="actions">${B(h&&!h.done?'Resume E'+resumeEpisode(i):c.sample?'Play episode 1':'Play episode 1','watch('+i+')','playpill solid','Play')}${X('Info','details('+i+')','Series details')}</div>
  </div>
  <div class="pager">${picks.map((id,j)=>B('<img alt="" src="'+cat[id].img+'">','slide('+j+')','mini '+(hero===j?'on':''),'',cat[id].name)).join('')}${X('ChevronRight','slide(hero+1)','Next feature')}</div></section>`
 }
@@ -110,7 +115,7 @@ function shiftShelf(el,dir){
 }
 function home(){
 
- return heroView()+'<main class="page">'+rail('Continue watching',historyIds(),false,true)+rail('Little Big Dramas',sampleIds)+'</main>'
+ return heroView()+'<main class="page">'+rail('Continue watching',historyIds(),false,true)+rail('Creator releases',creatorIds)+rail('Little Big Dramas',sampleIds)+'</main>'
 }
 function browse(x){
  shelf=shelves.includes(x)?x:''

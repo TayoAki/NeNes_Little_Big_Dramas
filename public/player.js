@@ -75,14 +75,14 @@ function pause(v){
 }
 function player(i,e){
  const c=cat[i],id=key(i,e),blocked=!openEp(i,e),h=position(i,e)
- const builtIn=!!(c.sample&&!media[id])
- const url=blocked?null:(media[id]||(builtIn?'samples/'+c.sample+e+'.mp4':null))
- const poster=builtIn?'samples/'+c.sample+e+'.webp':c.img
- active={i,e,t:h&&h.t<h.duration-.25?h.t:0,d:url?(builtIn?c.durations[e-1]:h?.duration||20):20,blocked,builtIn,loaded:!url,finished:false}
+ const builtIn=!!((c.sample||c.clips)&&!media[id])
+ const url=blocked?null:(media[id]||(c.clips?'/media/'+c.clips[e-1].id:builtIn?'samples/'+c.sample+e+'.mp4':null))
+ const poster=c.sample&&builtIn?'samples/'+c.sample+e+'.webp':c.img
+ active={i,e,t:h&&h.t<h.duration-.25?h.t:0,d:url?(c.sample&&builtIn?c.durations[e-1]:h?.duration||20):20,blocked,builtIn,loaded:!url,finished:false}
  if(!url&&active.t>=20)active.t=0
  paused=blocked||!!url
  const artwork=`<img src="${c.img}" style="object-position:${i?50:74}% 35%" alt="">`
- const top=`<div class="filmTop row">${X('ArrowLeft','exitPlayer()','Back')}<div class="grow"><b>${esc(c.name)}</b><br><small>Episode ${e} of ${c.count} ${builtIn?'· Trailer clip':url||blocked?'':'· Storyboard demo'}</small></div>${blocked?'':X('Settings2','settings()','Playback settings')}</div>`
+ const top=`<div class="filmTop row">${X('ArrowLeft','exitPlayer()','Back')}<div class="grow"><b>${esc(c.name)}</b><br><small>Episode ${e} of ${c.count} ${c.clips?'· '+esc(c.clips[e-1].label):builtIn?'· Trailer clip':url||blocked?'':'· Storyboard demo'}</small></div>${blocked?'':X('Settings2','settings()','Playback settings')}</div>`
  const lockView=`<div class="lockedView stack"><h2>${I('LockKeyhole')} Episode ${e}</h2><p>Unlock this episode to keep watching.</p>${B('Unlock episode','lock('+i+','+e+')','primary')+B('Choose another episode','drawer()','btn','LayoutGrid')}</div>`
  const nav=`<div class="side stack">${X('ChevronUp','stepEpisode(-1)','Previous episode')+X('ChevronDown','stepEpisode(1)','Next episode')+B(flag(i,'liked'),"toggle("+i+",'liked')",'liked'+i)+B(flag(i,'saved'),'toggle('+i+')','saved'+i)+X('Share2','share('+i+')','Share episode')}</div>`
  const ctrl=`<button class="tap" aria-label="Toggle playback" onclick="pause(!paused)"></button>${nav}<div class="controls">
@@ -218,7 +218,7 @@ function switchTrack(label){const id=key(active.i,active.e);media[id]=variants[i
 function loadText(input){if(input.files[0]){tracks[key(active.i,active.e)]=URL.createObjectURL(input.files[0]);s.cc=true;render()}}
 
 function details(i){let c=cat[i],h=s.history[i];modal(c.name,`<img class="cover" style="object-position:${i?'50':'75'}% 30%" src="${c.img}" alt="">${meta(i)}<p>${esc(c.plot)}</p><div class="actions">${B(h&&!h.done?'Resume E'+resumeEpisode(i):'Watch now','watch('+i+')','primary solid','Play')+B(flag(i,'saved'),'toggle('+i+')','btn saved'+i)+X('Share2','share('+i+')','Share')}</div>${summary(i)}<h3>Episodes</h3>${episodes(i)}${credits(i)}`)}
-function summary(i){let c=cat[i],left=Array.from({length:c.count},(_,j)=>j+1).filter(e=>!openEp(i,e)).length,h=s.history[i],mins=Math.ceil((c.count-(h?.e||1)+1-(h?.t||0)/(h?.duration||20))/3);return `<div class="panel"><b>Finish this story</b><p>${c.sample?Math.ceil(remaining(i))+'s':Math.max(0,mins)+' min'} left · ${c.free} free episode${c.free===1?"":"s"}</p><small>${left?left+' locked'+(s.offers[1]?' · '+left*s.price+' coins':'')+(s.offers[2]?' · $2.99 series pass':''):'All episodes unlocked'}</small></div>`}
+function summary(i){let c=cat[i];if(c.clips)return '<div class="panel">All episodes are free</div>';let left=Array.from({length:c.count},(_,j)=>j+1).filter(e=>!openEp(i,e)).length,h=s.history[i],mins=Math.ceil((c.count-(h?.e||1)+1-(h?.t||0)/(h?.duration||20))/3);return `<div class="panel"><b>Finish this story</b><p>${c.sample?Math.ceil(remaining(i))+'s':Math.max(0,mins)+' min'} left · ${c.free} free episode${c.free===1?"":"s"}</p><small>${left?left+' locked'+(s.offers[1]?' · '+left*s.price+' coins':'')+(s.offers[2]?' · $2.99 series pass':''):'All episodes unlocked'}</small></div>`}
 async function copyLink(){try{await navigator.clipboard.writeText($('#link').value);say('Link copied')}catch{$('#link').select();say('Copy the selected link')}}
 function end(final=false){if(active.finished)return;active.finished=true;pause(true);persist();let {i,e}=active;if(e===cat[i].count||final){let rec=all().find(j=>j!==i&&cat[i].sample&&cat[j].sample)??all().find(j=>j!==i&&cat[j].genre===cat[i].genre)??all().find(j=>j!==i);modal('Series complete',credits(i)+(rec!==undefined?item('Up next · '+cat[rec].name,'Play','watch('+rec+')'):'')+B('Replay',"dlg.close();seekTo(0);pause(false)") +B('Share','share('+i+')')+B('Find another story',"browse('All')",'primary'));return}
 if(!openEp(i,e+1))return lock(i,e+1)

@@ -18,4 +18,5 @@
 @else
 <button class="primary">Sign in</button><p class="switch">New here? <a href="/login?join=1">Create an account</a></p>
 @endif
+<small style="text-align:center"><a href="/creator/login">Creator sign-in</a> &nbsp; · &nbsp; <a href="/admin/login">Admin sign-in</a></small>
 </form></body></html>

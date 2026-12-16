@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\StudioController;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +19,7 @@ Route::post('/login', function (Request $request) {
     }
     $request->session()->regenerate();
 
-    return redirect('/');
+    return redirect()->intended('/');
 })->middleware(['guest', 'throttle:6,1']);
 
 Route::middleware('auth')->group(function () {
@@ -34,7 +35,9 @@ Route::middleware('auth')->group(function () {
         $user = $request->user();
         $grants = DB::table('unlocks')->where('user_id', $user->id)->pluck('episode');
 
-        return response()->view('viewer', compact('user', 'grants'))->header('Cache-Control', 'private, no-store');
+        $shows = StudioController::catalog();
+
+        return response()->view('viewer', compact('user', 'grants', 'shows'))->header('Cache-Control', 'private, no-store');
     });
 
     Route::post('/unlock/{clip}', function (Request $request, string $clip) {
@@ -56,5 +59,7 @@ Route::middleware('auth')->group(function () {
             ->where('user_id', $request->user()->id)->where('episode', $clip)->exists(), 403);
 
         return response()->file(resource_path("media/$clip.mp4"), ['Cache-Control' => 'private, no-store']);
-    })->where('clip','s[123]|b[12]');
+    })->where('clip', 's[123]|b[12]');
 });
+
+require __DIR__.'/studio.php';

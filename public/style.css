@@ -477,3 +477,5 @@ dialog.unlock>.stack{gap:12px}
 .home .rail{grid-auto-columns:calc((100% - 10px)/2)}
 .home .poster{aspect-ratio:2/3}
 }
+.worklink{font-size:14px;font-weight:bold;text-decoration:none;background:#27252b;border:1px solid #ffffff26;border-radius:20px;padding:6px 12px}
+@media(max-width:450px){header:has(.worklink) .logo{font-size:18px}header:has(.worklink) .bar{gap:8px;font-size:12px}.worklink{padding:5px 8px;font-size:12px}}

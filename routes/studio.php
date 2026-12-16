@@ -1,0 +1,25 @@
+<?php
+
+use App\Http\Controllers\StudioController as Studio;
+use Illuminate\Support\Facades\Route;
+
+foreach (['admin', 'creator'] as $portal) {
+    Route::get("/$portal/login", [Studio::class, 'login'])->defaults('portal', $portal);
+    Route::post("/$portal/login", [Studio::class, 'authenticate'])->defaults('portal', $portal)->middleware('throttle:6,1');
+}
+Route::middleware('auth')->group(function () {
+    Route::get('/admin/setup', [Studio::class, 'setup']);
+    Route::post('/admin/setup', [Studio::class, 'activate'])->middleware('throttle:5,1');
+    Route::get('/media/{asset}', [Studio::class, 'media'])->whereNumber('asset');
+    Route::middleware('can:admin')->group(function () {
+        Route::get('/admin', [Studio::class, 'admin']);
+        Route::post('/admin/members/{id}', [Studio::class, 'role'])->whereNumber('id');
+        Route::post('/admin/series/{id}', [Studio::class, 'review'])->whereNumber('id');
+    });
+    Route::middleware('can:studio')->group(function () {
+        Route::get('/creator', [Studio::class, 'creator']);
+        Route::post('/creator/series', [Studio::class, 'create'])->middleware('throttle:20,1');
+        Route::get('/creator/series/{id}', [Studio::class, 'edit'])->whereNumber('id');
+        Route::post('/creator/series/{id}', [Studio::class, 'save'])->whereNumber('id')->middleware('throttle:50,1');
+    });
+});
