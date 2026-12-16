@@ -12,7 +12,11 @@ class ExampleTest extends TestCase
 
     public function test_server_enforces_access_and_debits_only_once(): void
     {
-        $this->get('/')->assertRedirect('/login');
+        $this->get('/')->assertOk()->assertViewHas('user', null);
+        $this->get('/samples/s1.mp4', ['Range' => 'bytes=0-99'])->assertStatus(206);
+        $this->get('/samples/b1.mp4')->assertOk();
+        $this->get('/samples/s2.mp4')->assertForbidden();
+        $this->get('/samples/b2.mp4')->assertForbidden();
         $this->postJson('/unlock/s2')->assertUnauthorized();
         $viewer = User::factory()->create();
         $this->actingAs($viewer)->get('/samples/s1.mp4')->assertOk();
@@ -23,6 +27,19 @@ class ExampleTest extends TestCase
         $this->get('/samples/s2.mp4', ['Range' => 'bytes=0-99'])->assertStatus(206);
         $this->actingAs(User::factory()->create())->get('/samples/s2.mp4')->assertForbidden();
         $this->postJson('/unlock/s9')->assertNotFound();
+    }
+
+    public function test_registration_returns_to_the_lock_without_spending(): void
+    {
+        $this->get('/login?join=1&play=13%2F2')->assertSee('Return to episode 2');
+        $this->post('/login', [
+            'register' => 1, 'email' => 'guest@example.test', 'play' => '13/2',
+            'password' => 'test-password', 'password_confirmation' => 'test-password',
+        ])->assertRedirect('/#play/13/2');
+        $this->assertAuthenticated();
+        $this->assertDatabaseCount('unlocks', 0);
+        $this->get('/samples/s2.mp4')->assertForbidden();
+        $this->post('/logout')->assertRedirect('/');
     }
 
     public function test_insufficient_funds_do_not_grant_access(): void

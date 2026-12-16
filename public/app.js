@@ -9,7 +9,8 @@ const plots=['A marriage of convenience. A secret worth millions. What happens w
 const seed=()=>({catalog:names.map((name,i)=>({name,genre:genre[i],plot:plots[i],img:i?'p'+(i-1)+'.webp':'hero.webp',count:[12,24,36,18,42,30,16,22,10,26,32,24,8][i],status:'Published',free:3})),saved:[],liked:[],history:{},coins:20,bonus:10,ledger:['Welcome bonus · +10','Demo credit · +20'],grants:[],passes:[],autoplay:true,cc:true,speed:1,alerts:false,price:10,log:[],tickets:[],offers:[true,true,true,true],campaigns:[]})
 // Keep the repeatable test wallet separate from an existing viewer's data.
 const testMode=typeof location!=='undefined'&&/([?&])demo=1(&|$)/.test(location.search||'')
-const storageKey='nenes-viewer-'+viewer.id
+const guest=viewer.id==null
+const storageKey='nenes-viewer-'+(viewer.id??'guest')
 const local=JSON.parse(localStorage.getItem(storageKey)||'{}')
 let s=seed(), hero=0,filter='All',lib='Continue watching',q='',timer,sort='Featured',section='Overview',period=7
 const preferences=['positions','history','saved','liked','speed','muted','fill','autoplay']
@@ -40,6 +41,7 @@ function modal(title,html){dlg.className="";if(active)holdVideo();document.body.
 dlg.onclick=e=>{if(e.target===dlg&&e.clientX<dlg.getBoundingClientRect().left||e.target===dlg&&e.clientX>dlg.getBoundingClientRect().right)dlg.close()}
 const logo=()=>B('<span class="mark"></span>NeNe’s',"go('Home')",'logo')
 function header(){
+ if(guest)return `<header>${logo()}<div class="bar"><a class="worklink" href="/login">Sign in</a></div></header>`
  return `<header>${logo()}<div class="bar">${viewer.role==='viewer'?'':'<a class="worklink" href="/'+viewer.role+'">'+(viewer.role==='admin'?'Admin':'Studio')+'</a>'}<b class="gold">${balance()}</b><button form="logout" type="submit">Sign out</button></div></header>`
 }
 window.addEventListener('scroll',()=>document.querySelector('header')?.classList.toggle('scrolled',window.scrollY>32),{passive:true})
@@ -68,7 +70,7 @@ function heroView(){
  <h1>${esc(c.name)}</h1>
  <div class="meta"><span>${esc(c.genre)}</span>${c.count} episodes · ${c.sample?Math.ceil(c.durations.reduce((n,d)=>n+d,0))+' sec':'Free'}</div>
  <p>${esc(c.plot)}</p>
- <div class="actions">${B(h&&!h.done?'Resume E'+resumeEpisode(i):c.sample?'Play episode 1':'Play episode 1','watch('+i+')','playpill solid','Play')}${X('Info','details('+i+')','Series details')}</div>
+ <div class="actions">${B(h&&!h.done?'Resume E'+resumeEpisode(i):guest?'Watch free':'Play episode 1','watch('+i+')','playpill solid','Play')}${X('Info','details('+i+')','Series details')}</div>
  </div>
  <div class="pager">${picks.map((id,j)=>B('<img alt="" src="'+cat[id].img+'">','slide('+j+')','mini '+(hero===j?'on':''),'',cat[id].name)).join('')}${X('ChevronRight','slide(hero+1)','Next feature')}</div></section>`
 }
@@ -201,4 +203,3 @@ function restorePosition(){
  })
  window.scrollTo(0,lastY)
 }
-

@@ -19,8 +19,32 @@ Route::post('/login', function (Request $request) {
     }
     $request->session()->regenerate();
 
+    // Only accept the internal player route, never an arbitrary return URL.
+    $play = $request->input('play');
+    if (is_string($play) && preg_match('~^[1-9][0-9]{0,14}/[1-9][0-9]{0,3}$~D', $play)) {
+        $request->session()->forget('url.intended');
+
+        return redirect('/#play/'.$play);
+    }
+
     return redirect()->intended('/');
 })->middleware(['guest', 'throttle:6,1']);
+
+Route::get('/', function (Request $request) {
+    $user = $request->user();
+    $grants = $user ? DB::table('unlocks')->where('user_id', $user->id)->pluck('episode') : [];
+
+    $shows = StudioController::catalog();
+
+    return response()->view('viewer', compact('user', 'grants', 'shows'))->header('Cache-Control', 'private, no-store');
+});
+
+Route::get('/samples/{clip}.mp4', function (Request $request, string $clip) {
+    abort_unless(str_ends_with($clip, '1') || ($request->user() && DB::table('unlocks')
+        ->where('user_id', $request->user()->id)->where('episode', $clip)->exists()), 403);
+
+    return response()->file(resource_path("media/$clip.mp4"), ['Cache-Control' => 'private, no-store']);
+})->where('clip', 's[123]|b[12]');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', function (Request $request) {
@@ -28,16 +52,7 @@ Route::middleware('auth')->group(function () {
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/login');
-    });
-
-    Route::get('/', function (Request $request) {
-        $user = $request->user();
-        $grants = DB::table('unlocks')->where('user_id', $user->id)->pluck('episode');
-
-        $shows = StudioController::catalog();
-
-        return response()->view('viewer', compact('user', 'grants', 'shows'))->header('Cache-Control', 'private, no-store');
+        return redirect('/');
     });
 
     Route::post('/unlock/{clip}', function (Request $request, string $clip) {
@@ -53,13 +68,6 @@ Route::middleware('auth')->group(function () {
             return ['coins' => $user->coins, 'clip' => $clip];
         }, 3);
     })->where('clip', 's[23]|b2')->middleware('throttle:30,1');
-
-    Route::get('/samples/{clip}.mp4', function (Request $request, string $clip) {
-        abort_unless(str_ends_with($clip, '1') || DB::table('unlocks')
-            ->where('user_id', $request->user()->id)->where('episode', $clip)->exists(), 403);
-
-        return response()->file(resource_path("media/$clip.mp4"), ['Cache-Control' => 'private, no-store']);
-    })->where('clip', 's[123]|b[12]');
 });
 
 require __DIR__.'/studio.php';

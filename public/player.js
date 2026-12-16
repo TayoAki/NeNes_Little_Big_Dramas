@@ -252,6 +252,17 @@ function episodePanel(i,e){
 const funds=()=>s.coins+s.bonus
 function lock(i,e){
  if(!valid(i,e))return
+ if(guest){
+  const play=encodeURIComponent(i+'/'+e)
+  modal('Unlock episode '+e,`<p>${esc(cat[i].name)}</p>
+  <p>Create an account to keep watching. You’ll get 30 free test coins. This episode costs 10 coins.</p>
+  <small>No payment needed. You’ll confirm before spending coins.</small>
+  ${B('Create free account',"location.assign('/login?join=1&play="+play+"')",'primary')}
+  ${B('Already registered? Sign in',"location.assign('/login?play="+play+"')")}
+  ${B('Watch episode 1 again','watch('+i+',1)','mut','Play')}`)
+  dlg.className='unlock'
+  return
+ }
  modal('Unlock episode '+e,`<p>${esc(cat[i].name)} · ${balance()} available</p>
  <small>Test coins only. No real charges.</small>
  ${B('Unlock for 10 coins','reviewSpend('+i+','+e+')','primary','LockKeyhole')}`)

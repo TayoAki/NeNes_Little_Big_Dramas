@@ -211,7 +211,7 @@ class StudioController extends Controller
     public function media(Request $r, int $asset): Response
     {
         $info = DB::table('studio_assets as a')->join('shows as s', 's.id', '=', 'a.show_id')->where('a.id', $asset)->whereNull('a.stream_video')->first(['s.owner_id', 's.status', 'a.bytes', 'a.mime']);
-        abort_unless($info && ($info->status === 'published' || $r->user()->can('admin') || ($r->user()->can('studio') && $info->owner_id === $r->user()->id)), 404);
+        abort_unless($info && ($info->status === 'published' || $r->user()?->can('admin') || ($r->user()?->can('studio') && $info->owner_id === $r->user()->id)), 404);
         $size = $info->bytes;
         $start = 0;
         $end = $size - 1;

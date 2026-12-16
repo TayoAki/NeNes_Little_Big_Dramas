@@ -8,11 +8,12 @@ foreach (['admin', 'creator'] as $portal) {
     Route::get("/$portal/login", [Studio::class, 'login'])->defaults('portal', $portal);
     Route::post("/$portal/login", [Studio::class, 'authenticate'])->defaults('portal', $portal)->middleware('throttle:6,1');
 }
+Route::get('/stream/{asset}', [StreamController::class, 'playback'])->whereNumber('asset')->middleware('throttle:90,1');
+Route::get('/media/{asset}', [Studio::class, 'media'])->whereNumber('asset');
+
 Route::middleware('auth')->group(function () {
     Route::get('/admin/setup', [Studio::class, 'setup']);
     Route::post('/admin/setup', [Studio::class, 'activate'])->middleware('throttle:5,1');
-    Route::get('/stream/{asset}', [StreamController::class, 'playback'])->whereNumber('asset')->middleware('throttle:90,1');
-    Route::get('/media/{asset}', [Studio::class, 'media'])->whereNumber('asset');
     Route::middleware('can:admin')->group(function () {
         Route::get('/admin', [Studio::class, 'admin']);
         Route::post('/admin/members/{id}', [Studio::class, 'role'])->whereNumber('id');
