@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\StreamController;
 use App\Http\Controllers\StudioController as Studio;
 use Illuminate\Support\Facades\Route;
 
@@ -10,6 +11,7 @@ foreach (['admin', 'creator'] as $portal) {
 Route::middleware('auth')->group(function () {
     Route::get('/admin/setup', [Studio::class, 'setup']);
     Route::post('/admin/setup', [Studio::class, 'activate'])->middleware('throttle:5,1');
+    Route::get('/stream/{asset}', [StreamController::class, 'playback'])->whereNumber('asset')->middleware('throttle:90,1');
     Route::get('/media/{asset}', [Studio::class, 'media'])->whereNumber('asset');
     Route::middleware('can:admin')->group(function () {
         Route::get('/admin', [Studio::class, 'admin']);
@@ -17,6 +19,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/admin/series/{id}', [Studio::class, 'review'])->whereNumber('id');
     });
     Route::middleware('can:studio')->group(function () {
+        Route::post('/creator/series/{id}/stream', [StreamController::class, 'begin'])->whereNumber('id')->middleware('throttle:12,1');
+        Route::post('/creator/series/{id}/stream/{asset}', [StreamController::class, 'status'])->whereNumber(['id', 'asset'])->middleware('throttle:40,1');
         Route::get('/creator', [Studio::class, 'creator']);
         Route::post('/creator/series', [Studio::class, 'create'])->middleware('throttle:20,1');
         Route::get('/creator/series/{id}', [Studio::class, 'edit'])->whereNumber('id');

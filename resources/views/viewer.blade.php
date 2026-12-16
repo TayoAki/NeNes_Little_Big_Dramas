@@ -5,5 +5,5 @@
 <body><form hidden id="logout" action="/logout" method="post">@csrf</form>
 <div id="app"></div><dialog></dialog><div id="toast" role="status"></div>
 <script>const viewer = {{ Js::from(['id'=>$user->id,'coins'=>$user->coins,'grants'=>$grants,'role'=>$user->role,'shows'=>$shows]) }};</script>
-<script src="/icons.js"></script><script src="/app.js?v=studio1"></script><script src="/player.js?v=studio1"></script>
+<script src="/icons.js"></script><script src="/app.js?v=studio1"></script><script src="/stream-player.js"></script><script src="/player.js?v=stream1"></script>
 <script>render();window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})</script></body></html>

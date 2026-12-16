@@ -25,26 +25,41 @@
 <div>
 @if($editing)
 <section class="panel">
+@if($stream)
+@include('stream-upload')
+@elseif($pending)
+<p>Stream access is unavailable. Contact your administrator.</p>
+@else
 <h2>Add episode {{ $show->episodes+1 }}</h2>
 <form class="stack" enctype="multipart/form-data" method="post">@csrf<input type="hidden" name="action" value="episode">
 <label>Episode title<input required maxlength="100" name="label" value="{{ old('label') }}"></label>
 <label>MP4 video · H.264, up to 7 MB<input type="file" data-max="7" required name="file" accept="video/mp4"></label>
 <button>Upload episode</button>
-</form></section>
+</form>
+@endif
+</section>
 @endif
 <section class="panel"><h2>Episodes · {{ count($episodes) }}</h2>
 @forelse($episodes as $episode)
 <div class="episode"><b>{{ $episode->position }}. {{ $episode->label }}</b>
+@if($episode->stream_state==='ready')
+<video playsinline controls preload="none" data-stream="{{ $episode->id }}"></video>
+<button type="button" data-preview="{{ $episode->id }}">Preview episode</button>
+@elseif($episode->stream_state)
+<small>{{ ucfirst($episode->stream_state) }}</small>
+@else
 <video playsinline controls preload="none" src="/media/{{ $episode->id }}"></video>
+@endif
 @if($editing && $loop->last)
 <form method="post" onsubmit="return confirm('Remove the last episode from this draft?')">@csrf<input type="hidden" name="action" value="remove"><input type="hidden" name="position" value="{{ $episode->position }}"><button class="link">Remove last episode</button></form>
+@if($episode->stream_state)<small>Removing an episode leaves the source in Bunny Stream.</small>@endif
 @endif</div>
 @empty<p>Upload your first episode to preview it here.</p>@endforelse
 </section>
 @if($editing)
 <section class="panel"><h2>Submit for review</h2><p>Save your edits first. Submitting locks this draft until an admin reviews it. Approved episodes are free to signed-in viewers.</p>
 <form method="post">@csrf<input type="hidden" name="action" value="submit">
-<button class="hot" @disabled(!$show->episodes||!$show->cover)>Submit for review</button></form></section>
+<button class="hot" @disabled(!$show->episodes||!$show->cover||$pending)>Submit for review</button></form></section>
 @elseif($show->status==='review' && !auth()->user()->can('admin'))
 <div class="notice">Waiting for admin review. Check here for feedback.</div>
 @endif
@@ -62,4 +77,5 @@
 @endif
 @endcan
 </div></div>
+@if($episodes->contains('stream_state','ready'))<script src="/stream-player.js"></script>@endif
 @endsection

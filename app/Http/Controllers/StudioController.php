@@ -75,7 +75,7 @@ class StudioController extends Controller
     public static function catalog(): array
     {
         $published = self::shows()->where('shows.status', 'published')->orderByDesc('published_at')->get();
-        $media = DB::table('studio_assets')->whereIn('show_id', $published->pluck('id'))->where('position', '>', 0)->orderBy('position')->get(['id', 'show_id', 'label'])->groupBy('show_id');
+        $media = DB::table('studio_assets')->whereIn('show_id', $published->pluck('id'))->where('position', '>', 0)->orderBy('position')->get(['id', 'show_id', 'label', 'stream_state'])->groupBy('show_id');
 
         return $published
             ->map(fn ($s) => ['id' => $s->id, 'name' => $s->title, 'plot' => $s->synopsis, 'genre' => $s->genre, 'img' => '/media/'.$s->cover, 'count' => (int) $s->episodes, 'clips' => $media[$s->id]->values()])->all();
@@ -122,9 +122,12 @@ class StudioController extends Controller
     {
         $show = self::shows()->where('shows.id', $id)->first();
         abort_unless($show && ($show->owner_id === $r->user()->id || $r->user()->can('admin')), 404);
-        $episodes = DB::table('studio_assets')->where('show_id', $id)->where('position', '>', 0)->orderBy('position')->get(['id', 'label', 'position', 'bytes']);
+        $episodes = DB::table('studio_assets')->where('show_id', $id)->where('position', '>', 0)->orderBy('position')->get(['id', 'label', 'position', 'bytes', 'stream_state']);
 
-        return view('editor', compact('show', 'episodes'));
+        $stream = StreamController::enabled();
+        $pending = $episodes->first(fn ($episode) => $episode->stream_state !== null && $episode->stream_state !== 'ready');
+
+        return view('editor', compact('show', 'episodes', 'stream', 'pending'));
     }
 
     public function save(Request $r, int $id): RedirectResponse
@@ -143,6 +146,9 @@ class StudioController extends Controller
                 case 'cover':
                 case 'episode':
                     $cover = $r->input('action') === 'cover';
+                    if (! $cover && (StreamController::enabled() || (clone $assets)->whereNotNull('stream_state')->where('stream_state', '!=', 'ready')->exists())) {
+                        throw ValidationException::withMessages(['file' => 'Use the Stream uploader for this episode.']);
+                    }
                     if (! $cover && $r->hasFile('parts')) {
                         $r->validate(['parts' => 'required|array|list|min:1|max:7', 'parts.*' => 'required|file|max:1024', 'label' => 'required|string|max:100']);
                         $bytes = '';
@@ -172,6 +178,9 @@ class StudioController extends Controller
                     $assets->where('position', $last)->delete();
                     break;
                 case 'submit':
+                    if ((clone $assets)->whereNotNull('stream_state')->where('stream_state', '!=', 'ready')->exists()) {
+                        throw ValidationException::withMessages(['file' => 'Wait for video processing to finish before submitting.']);
+                    }
                     if (! $last || ! $assets->where('position', 0)->exists()) {
                         throw ValidationException::withMessages(['file' => 'Add a cover and at least one episode before submitting.']);
                     }
@@ -201,7 +210,7 @@ class StudioController extends Controller
 
     public function media(Request $r, int $asset): Response
     {
-        $info = DB::table('studio_assets as a')->join('shows as s', 's.id', '=', 'a.show_id')->where('a.id', $asset)->first(['s.owner_id', 's.status', 'a.bytes', 'a.mime']);
+        $info = DB::table('studio_assets as a')->join('shows as s', 's.id', '=', 'a.show_id')->where('a.id', $asset)->whereNull('a.stream_video')->first(['s.owner_id', 's.status', 'a.bytes', 'a.mime']);
         abort_unless($info && ($info->status === 'published' || $r->user()->can('admin') || ($r->user()->can('studio') && $info->owner_id === $r->user()->id)), 404);
         $size = $info->bytes;
         $start = 0;
@@ -224,8 +233,8 @@ class StudioController extends Controller
         $headers['Content-Length'] = $length;
         $offset = intdiv($start, 3) * 4;
         $slice = (int) ceil(($end + 1) / 3) * 4 - $offset;
-        $encoded = DB::table('studio_assets')->where('id',$asset)->selectRaw('substr(payload, ?, ?) as part',[$offset + 1, $slice])->firstOrFail()->part;
+        $encoded = DB::table('studio_assets')->where('id', $asset)->selectRaw('substr(payload, ?, ?) as part', [$offset + 1, $slice])->firstOrFail()->part;
 
-        return response(substr(base64_decode($encoded),$start % 3,$length),$range ? 206 : 200,$headers);
+        return response(substr(base64_decode($encoded), $start % 3, $length), $range ? 206 : 200, $headers);
     }
 }

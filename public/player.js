@@ -39,7 +39,7 @@ function persist(){
  s.positions??={};s.positions[key(i,e)]=h;s.history[i]=h;save()
 }
 function holdVideo(){const v=$('video');if(v)v.pause()}
-function stop(){clearInterval(clock);clearTimeout(hideTimer);persist();holdVideo();active=null}
+function stop(){clearInterval(clock);clearTimeout(hideTimer);persist();holdVideo();active?.hls?.destroy();active=null}
 window.addEventListener('pagehide',persist)
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active&&!active.blocked){pause(true);persist()}})
 function wake(){
@@ -119,7 +119,9 @@ function player(i,e){
    pause(true);$('.waiting').textContent=''
    modal('Video unavailable','<p>Your progress is saved. Retry playback or return to the episode list.</p>'+B('Retry','render()','primary')+B('Episodes','drawer()')+B('Back to browsing','exitPlayer()'))
   }
-  v.src=url
+  if(c.clips?.[e-1].stream_state==='ready'&&!media[id]){
+   attachStream(v,c.clips[e-1].id,()=>v.onerror(),instance=>{view.hls=instance})
+  }else v.src=url
  }
  let y
  frame.onpointermove=wake
