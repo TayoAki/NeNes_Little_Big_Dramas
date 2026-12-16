@@ -23,5 +23,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::define('admin', fn (User $user) => $user->role === 'admin');
         Gate::define('studio', fn (User $user) => in_array($user->role, ['admin', 'creator'], true));
+        Gate::define('view-studio-asset', fn (?User $user, object $asset) => $asset->status === 'published'
+            || $user?->can('admin')
+            || ($user?->can('studio') && $asset->owner_id === $user->id));
     }
 }

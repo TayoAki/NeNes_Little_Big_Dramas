@@ -35,7 +35,7 @@ function persist(){
  const v=$('video')
  if(v&&Number.isFinite(v.currentTime)&&!active.finished)active.t=v.currentTime
  let {i,e,t,d}=active
- const h={e,t,duration:d,done:e===cat[i].count&&t>=d*.9,at:Date.now()}
+ const h={e,t,asset:cat[i].clips?.[e-1]?.id,duration:d,done:e===cat[i].count&&t>=d*.9,at:Date.now()}
  s.positions??={};s.positions[key(i,e)]=h;s.history[i]=h;save()
 }
 function holdVideo(){const v=$('video');if(v)v.pause()}
@@ -255,7 +255,7 @@ function lock(i,e){
  if(guest){
   const play=encodeURIComponent(i+'/'+e)
   modal('Unlock episode '+e,`<p>${esc(cat[i].name)}</p>
-  <p>Create an account to keep watching. You’ll get 30 free test coins. This episode costs 10 coins.</p>
+  <p>Create an account to keep watching. You’ll get 30 free test coins. This episode costs ${priceText(s.price)}.</p>
   <small>No payment needed. You’ll confirm before spending coins.</small>
   ${B('Create free account',"location.assign('/login?join=1&play="+play+"')",'primary')}
   ${B('Already registered? Sign in',"location.assign('/login?play="+play+"')")}
@@ -265,7 +265,7 @@ function lock(i,e){
  }
  modal('Unlock episode '+e,`<p>${esc(cat[i].name)} · ${balance()} available</p>
  <small>Test coins only. No real charges.</small>
- ${B('Unlock for 10 coins','reviewSpend('+i+','+e+')','primary','LockKeyhole')}`)
+ ${B('Unlock for '+priceText(s.price),'reviewSpend('+i+','+e+')','primary','LockKeyhole')}`)
  dlg.className='unlock'
 }
 async function spend(i,e){

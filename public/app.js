@@ -6,18 +6,47 @@ const X=(icon,act,title,cl='icon')=>B('',act,cl,icon,title)
 const names=['Borrowed Hearts','The Last Heiress','Under Contract','The Wedding Pact','His Dark Secret','Crown of Frost','Summer in Capri','Before We Fell','A Beautiful Lie','No Way Home','The Crimson Veil','Empire of Glass','Two of Us']
 const genre=['Romance','Mystery','Romance','Romance','Thriller','Fantasy','Romance','Romance','Mystery','Thriller','Fantasy','Drama','Drama']
 const plots=['A marriage of convenience. A secret worth millions. What happens when the only thing they can’t fake is falling in love?','She came home for a funeral. A letter in her father’s study changes everything.','His contract has one condition. She must forget they ever met.','An accidental wedding reunites two childhood rivals.','The stranger who saved her knows exactly who hired the driver.','An exiled queen returns to claim a throne frozen in time.','A summer job on a yacht turns into an unexpected second chance.','Two old friends find a time capsule with a promise inside.','At the perfect dinner party, every guest has something to hide.','A missing brother. A desert town. One road out.','The emperor’s new advisor wears the face of his enemy.','Two brothers have one night to save the family company.','A detective comes face to face with her double.']
-const seed=()=>({catalog:names.map((name,i)=>({name,genre:genre[i],plot:plots[i],img:i?'p'+(i-1)+'.webp':'hero.webp',count:[12,24,36,18,42,30,16,22,10,26,32,24,8][i],status:'Published',free:3})),saved:[],liked:[],history:{},coins:20,bonus:10,ledger:['Welcome bonus · +10','Demo credit · +20'],grants:[],passes:[],autoplay:true,cc:true,speed:1,alerts:false,price:10,log:[],tickets:[],offers:[true,true,true,true],campaigns:[]})
+const seed=()=>({catalog:names.map((name,i)=>({name,genre:genre[i],plot:plots[i],img:i?'p'+(i-1)+'.webp':'hero.webp',count:[12,24,36,18,42,30,16,22,10,26,32,24,8][i],status:'Published',free:3})),saved:[],liked:[],history:{},coins:20,bonus:10,ledger:['Welcome bonus · +10','Demo credit · +20'],grants:[],passes:[],autoplay:true,cc:true,speed:1,alerts:false,log:[],tickets:[],offers:[true,true,true,true],campaigns:[]})
 // Keep the repeatable test wallet separate from an existing viewer's data.
 const testMode=typeof location!=='undefined'&&/([?&])demo=1(&|$)/.test(location.search||'')
 const guest=viewer.id==null
 const storageKey='nenes-viewer-'+(viewer.id??'guest')
-const local=JSON.parse(localStorage.getItem(storageKey)||'{}')
+function readPreferences(key){
+ try{
+  const value=JSON.parse(localStorage.getItem(key))
+  return value && typeof value==='object' ? value : {}
+ }catch{return {}}
+}
+const local=readPreferences(storageKey)
 let s=seed(), hero=0,filter='All',lib='Continue watching',q='',timer,sort='Featured',section='Overview',period=7
 const preferences=['positions','history','saved','liked','speed','muted','fill','autoplay']
 for(const k of preferences) if(k in local)s[k]=local[k]
-Object.assign(s,{coins:viewer.coins,bonus:0,price:10,offers:[false,true,false,false]})
+Object.assign(s,{coins:viewer.coins,bonus:0,price:viewer.price,offers:[false,true,false,false]})
 s.catalog.forEach(item=>item.status='Draft')
-const save=()=>localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(preferences.map(k=>[k,s[k]])))),cat=s.catalog,all=()=>cat.map((_,i)=>i).filter(i=>cat[i].status==='Published'&&(!cat[i].expiry||cat[i].expiry>=today())),today=()=>new Date().toISOString().slice(0,10)
+function save(){
+ try{
+  localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(preferences.map(k=>[k,s[k]]))))
+  return true
+ }catch{return false}
+}
+const cat=s.catalog,all=()=>cat.map((_,i)=>i).filter(i=>cat[i].status==='Published'&&(!cat[i].expiry||cat[i].expiry>=today())),today=()=>new Date().toISOString().slice(0,10)
+// Transfer only viewing data, once, after the viewer opts in.
+if(!guest && viewer.importGuest){
+ const previous=readPreferences('nenes-viewer-guest')
+ for(const field of ['saved','liked']){
+  if(Array.isArray(previous[field]))s[field]=[...new Set([...s[field],...previous[field].filter(Number.isInteger)])]
+ }
+ for(const field of ['history','positions']){
+  s[field]??={}
+  for(const [id,entry] of Object.entries(previous[field]||{})){
+   if(!/^\d+(:\d+)?$/.test(id) || !Number.isFinite(entry?.at))continue
+   if(!s[field][id] || entry.at>s[field][id].at)s[field][id]=entry
+  }
+ }
+ if(save()){
+  try{localStorage.removeItem('nenes-viewer-guest')}catch{}
+ }
+}
 const sampleCatalog=[
  {sample:'s',name:'Sintel',genre:'Fantasy',plot:'A traveler crosses the mountains in search of a lost friend. Three clips from the Blender Foundation trailer.',img:'art/scover.webp',banner:'art/sintel.webp',durations:[16.5,12,23.71]},
  {sample:'b',name:'Big Buck Bunny',genre:'Comedy',plot:'One peaceful morning, three mischievous neighbors and a rabbit with a plan. Two clips from the Blender Foundation trailer.',img:'art/bcover.webp',banner:'art/bunny.webp',durations:[17,16]}
@@ -32,6 +61,13 @@ for(const id of sampleIds) for(const clip of viewer.grants) {
 }
 const creatorIds=viewer.shows.map(show=>{
  const id=100+Number(show.id)
+ // Positions can be reused after an editor replaces the last episode.
+ const latest=s.history[id]
+ if(latest && (!latest.asset || latest.asset!==show.clips[latest.e-1]?.id))delete s.history[id]
+ show.clips.forEach((clip,index)=>{
+  const entry=id+':'+(index+1)
+  if(s.positions?.[entry]?.asset!==clip.id && s.positions)delete s.positions[entry]
+ })
  cat[id]={...show,status:'Published',free:show.count}
  return id
 })
@@ -41,8 +77,9 @@ function modal(title,html){dlg.className="";if(active)holdVideo();document.body.
 dlg.onclick=e=>{if(e.target===dlg&&e.clientX<dlg.getBoundingClientRect().left||e.target===dlg&&e.clientX>dlg.getBoundingClientRect().right)dlg.close()}
 const logo=()=>B('<span class="mark"></span>NeNe’s',"go('Home')",'logo')
 function header(){
- if(guest)return `<header>${logo()}<div class="bar"><a class="worklink" href="/login">Sign in</a></div></header>`
- return `<header>${logo()}<div class="bar">${viewer.role==='viewer'?'':'<a class="worklink" href="/'+viewer.role+'">'+(viewer.role==='admin'?'Admin':'Studio')+'</a>'}<b class="gold">${balance()}</b><button form="logout" type="submit">Sign out</button></div></header>`
+ const libraryLink=`<a href="#My%20List" class="libraryLink" aria-label="My List" title="My List">${I('Bookmark')}<span>My List</span></a>`
+ if(guest)return `<header>${logo()}<div class="bar">${libraryLink}<a class="worklink" href="/login">Sign in</a></div></header>`
+ return `<header>${logo()}<div class="bar">${libraryLink}${viewer.role==='viewer'?'':'<a class="worklink" href="/'+viewer.role+'">'+(viewer.role==='admin'?'Admin':'Studio')+'</a>'}<b class="gold">${balance()}</b><button form="logout" type="submit">Sign out</button></div></header>`
 }
 window.addEventListener('scroll',()=>document.querySelector('header')?.classList.toggle('scrolled',window.scrollY>32),{passive:true})
 

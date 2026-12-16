@@ -19,6 +19,10 @@ Route::post('/login', function (Request $request) {
     }
     $request->session()->regenerate();
 
+    if ($request->boolean('import_guest')) {
+        $request->session()->flash('import_guest_for', Auth::id());
+    }
+
     // Only accept the internal player route, never an arbitrary return URL.
     $play = $request->input('play');
     if (is_string($play) && preg_match('~^[1-9][0-9]{0,14}/[1-9][0-9]{0,3}$~D', $play)) {
@@ -34,9 +38,11 @@ Route::get('/', function (Request $request) {
     $user = $request->user();
     $grants = $user ? DB::table('unlocks')->where('user_id', $user->id)->pluck('episode') : [];
 
+    $price = config('viewer.unlock_price');
     $shows = StudioController::catalog();
+    $importGuest = $user && $request->session()->pull('import_guest_for') === $user->id;
 
-    return response()->view('viewer', compact('user', 'grants', 'shows'))->header('Cache-Control', 'private, no-store');
+    return response()->view('viewer', compact('user', 'grants', 'shows', 'importGuest', 'price'))->header('Cache-Control', 'private, no-store');
 });
 
 Route::get('/samples/{clip}.mp4', function (Request $request, string $clip) {
@@ -60,9 +66,10 @@ Route::middleware('auth')->group(function () {
             $user = User::lockForUpdate()->findOrFail($request->user()->id);
             $key = ['user_id' => $user->id, 'episode' => $clip];
             if (! DB::table('unlocks')->where($key)->exists()) {
-                abort_if($user->coins < 10, 409, 'Insufficient coins');
-                $user->decrement('coins', 10);
-                DB::table('unlocks')->insert($key + ['cost' => 10, 'created_at' => now()]);
+                $price = config('viewer.unlock_price');
+                abort_if($user->coins < $price, 409, 'Insufficient coins');
+                $user->decrement('coins', $price);
+                DB::table('unlocks')->insert($key + ['cost' => $price, 'created_at' => now()]);
             }
 
             return ['coins' => $user->coins, 'clip' => $clip];

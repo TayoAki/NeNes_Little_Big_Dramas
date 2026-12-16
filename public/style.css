@@ -479,3 +479,8 @@ dialog.unlock>.stack{gap:12px}
 }
 .worklink{font-size:14px;font-weight:bold;text-decoration:none;background:#27252b;border:1px solid #ffffff26;border-radius:20px;padding:6px 12px}
 @media(max-width:450px){header:has(.worklink) .logo{font-size:18px}header:has(.worklink) .bar{gap:8px;font-size:12px}.worklink{padding:5px 8px;font-size:12px}}
+
+.libraryLink{display:inline-flex;align-items:center;min-height:40px;gap:6px;font-weight:600;color:inherit;text-decoration:none}
+.libraryLink:hover,.libraryLink:focus-visible{color:#ff809b}
+@media(max-width:600px){.libraryLink span{display:none}.bar:has(.libraryLink){gap:8px;font-size:12px}header:has(.libraryLink) .logo{font-size:18px}}
+@media(max-width:370px){.bar:has(.libraryLink) .gold{display:none}}

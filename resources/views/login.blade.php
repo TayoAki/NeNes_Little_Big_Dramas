@@ -24,6 +24,12 @@
 <input type="hidden" name="register" value="1">
 <label>Confirm password<input required type="password" name="password_confirmation" autocomplete="new-password"></label>
 <small>Use at least 12 characters.</small>
+@endif
+<label style="display:flex;align-items:center;gap:10px">
+<input style="width:18px;height:18px;flex:none;margin:0" type="checkbox" name="import_guest" value="1" @checked(old('import_guest'))>
+Keep guest watch history, likes and saves on this device
+</label>
+@if(request()->boolean('join'))
 <button class="primary">Create account</button><p class="switch">Already registered? <a href="{{ url('/login').($play ? '?'.http_build_query($params) : '') }}">Sign in</a></p>
 @else
 <button class="primary">Sign in</button><p class="switch">New here? <a href="/login?{{ http_build_query(['join' => 1] + $params) }}">Create an account</a></p>

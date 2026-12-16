@@ -7,6 +7,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
@@ -94,7 +95,7 @@ class StreamController extends Controller
     {
         $row = DB::table('studio_assets as a')->join('shows as s', 's.id', '=', 'a.show_id')->where('a.id', $asset)
             ->where('a.stream_state', 'ready')->first(['s.owner_id', 's.status', 'a.stream_video', 'a.stream_library']);
-        abort_unless($row && ($row->status === 'published' || $request->user()?->can('admin') || ($request->user()?->can('studio') && $row->owner_id === $request->user()->id)), 404);
+        abort_unless($row && Gate::allows('view-studio-asset', $row), 404);
         abort_unless(self::enabled() && $row->stream_library === config('stream.library'), 503);
         $path = '/'.$row->stream_video.'/';
         $expires = now()->addHours(3)->timestamp;
@@ -102,6 +103,6 @@ class StreamController extends Controller
         $token = 'HS256-'.rtrim(strtr(base64_encode($mac), '+/', '-_'), '=');
         $url = 'https://'.config('stream.host').'/bcdn_token='.$token.'&expires='.$expires.'&token_path='.rawurlencode($path).$path.'playlist.m3u8';
 
-        return response()->json(compact('url'))->header('Cache-Control','private, no-store');
+        return response()->json(compact('url'))->header('Cache-Control', 'private, no-store');
     }
 }

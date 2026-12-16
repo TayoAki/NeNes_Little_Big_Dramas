@@ -12,6 +12,35 @@ class StreamTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_published_and_draft_visibility_matches_for_both_delivery_methods(): void
+    {
+        config(['stream.library' => '123', 'stream.api' => 'fake-upload-key', 'stream.token' => 'fake-token', 'stream.host' => 'vz-example.b-cdn.net']);
+        $owner = User::factory()->create(['role' => 'creator']);
+        $id = DB::table('shows')->insertGetId(['owner_id' => $owner->id, 'title' => 'Winter', 'genre' => 'Drama', 'synopsis' => 'Snow']);
+        $file = DB::table('studio_assets')->insertGetId([
+            'show_id' => $id, 'position' => 1, 'label' => 'First', 'mime' => 'video/mp4', 'bytes' => 3, 'payload' => base64_encode('abc'),
+        ]);
+        $stream = DB::table('studio_assets')->insertGetId([
+            'show_id' => $id, 'position' => 2, 'label' => 'Second', 'mime' => 'application/vnd.apple.mpegurl', 'bytes' => 0, 'payload' => '',
+            'stream_video' => '0fff2af0-44df-4229-99d2-a16d867ac238', 'stream_state' => 'ready', 'stream_library' => '123',
+        ]);
+        $check = function (int $status) use ($file, $stream) {
+            $this->get('/media/'.$file)->assertStatus($status);
+            $this->getJson('/stream/'.$stream)->assertStatus($status);
+        };
+        $check(404);
+        DB::table('shows')->where('id', $id)->update(['status' => 'published']);
+        $check(200);
+        DB::table('shows')->where('id', $id)->update(['status' => 'draft']);
+        $check(404);
+        $this->actingAs(User::factory()->create(['role' => 'creator']));
+        $check(404);
+        $this->actingAs($owner);
+        $check(200);
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $check(200);
+    }
+
     public function test_signed_direct_upload_checks_ownership_ready_state_and_review(): void
     {
         $guid = '0fff2af0-44df-4229-99d2-a16d867ac238';

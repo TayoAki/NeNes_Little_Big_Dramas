@@ -44,6 +44,9 @@ return new class extends Migration
         Schema::dropIfExists('studio_assets');
         Schema::dropIfExists('shows');
         Schema::dropIfExists('studio_setup');
-        Schema::table('users', fn (Blueprint $t) => $t->dropColumn('role'));
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropIndex(['role']);
+            $table->dropColumn('role');
+        });
     }
 };
