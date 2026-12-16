@@ -440,3 +440,40 @@ dialog.unlock>.stack{gap:12px}
  .soundHint{top:64px}
 }
 
+
+/* High contrast layouts for the account pages and the two featured films. */
+.mark{clip-path:polygon(0 0,28% 0,70% 57%,70% 0,100% 0,100% 100%,72% 100%,30% 43%,30% 100%,0 100%)}
+.hero>img[src*="bunny.webp"]{object-position:91% 42%!important}
+.auth{min-height:100svh;display:flex;align-items:center;position:relative;isolation:isolate;padding:44px 8vw;background:#090609}
+.auth .scene{position:absolute;inset:0;height:100%;z-index:-2;object-position:78% 35%}
+.auth:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#090609f7 0%,#090609dc 26%,#09060933 64%,transparent),linear-gradient(0deg,#090609b0,transparent 30%)}
+.auth form{width:min(390px,39vw);gap:18px}
+.auth .brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:20px;letter-spacing:-.8px;margin-bottom:clamp(12px,4vh,46px)}
+.auth h1{font-size:clamp(34px,3.25vw,52px);letter-spacing:-.055em}
+.auth p{line-height:1.5;color:#d9d4d9}
+.auth label{font-size:14px;font-weight:600}
+.auth input{display:block;width:100%;font-size:16px;font-weight:400;padding:14px;border-radius:10px;background:#221d21d9;color:white;border:1px solid #ffffff42;margin-top:6px}
+.auth input:focus{outline:2px solid #ff6583;outline-offset:2px}
+.auth a{color:#ff809b;text-decoration:none;font-weight:650}
+.auth a:hover{text-decoration:underline}
+.auth .primary{font-size:16px;height:52px;background:linear-gradient(105deg,#ee234f,#d70d48)}
+.auth .switch{text-align:center;font-size:14px}
+.auth [role=alert]{color:#ff9eb0}
+@media(max-width:760px){
+.auth{align-items:flex-start;justify-content:center;padding:clamp(190px,33svh,340px) 6vw 32px}
+.auth .scene{height:clamp(295px,50svh,480px);object-position:88% 38%}
+.auth:before{height:clamp(295px,50svh,480px);background:linear-gradient(0deg,#090609 1%,#090609ed 22%,transparent 63%,#09060970)}
+.auth form{width:min(420px,100%);gap:14px}
+.auth .brand{position:absolute;left:6vw;top:22px;font-size:17px;text-shadow:0 1px 6px #000}
+.auth .brand .mark{width:22px;height:22px}
+.auth h1{font-size:34px}
+.auth p{font-size:14px}
+.auth input{padding:12px}
+.hero>img[src*="sintel.webp"]{object-position:98% 20%!important}
+}
+.home header:not(.scrolled){background:linear-gradient(#050508e0,rgba(5,5,8,.48) 56%,transparent);text-shadow:0 1px 4px #000}
+.home header button{text-shadow:inherit}
+@media(max-width:760px){
+.home .rail{grid-auto-columns:calc((100% - 10px)/2)}
+.home .poster{aspect-ratio:2/3}
+}

@@ -1,4 +1,4 @@
-Vela playback test clips
+NeNe’s Little Big Dramas playback test clips
 
 Sintel trailer, Durian Open Movie Team
 © copyright Blender Foundation | www.sintel.org
@@ -16,6 +16,8 @@ Original trailer credits retained in b2.
 
 Both sources are licensed under Creative Commons Attribution 3.0
 https://creativecommons.org/licenses/by/3.0/
-Sample posters and hero images are cropped and resized frames from the corresponding trailers.
+Episode stills are cropped and resized frames from the corresponding trailers.
+Series covers and feature banners are AI-generated interpretations of the films.
+The sign-in image is original AI-generated artwork.
 Clips have been segmented and encoded for web playback with H.264 video and AAC sound.
-The demo coins, ads, and playback options are simulated by Vela. No endorsement is implied.
+Test coins have no monetary value. No endorsement is implied.

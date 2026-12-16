@@ -18,8 +18,8 @@ Object.assign(s,{coins:viewer.coins,bonus:0,price:10,offers:[false,true,false,fa
 s.catalog.forEach(item=>item.status='Draft')
 const save=()=>localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(preferences.map(k=>[k,s[k]])))),cat=s.catalog,all=()=>cat.map((_,i)=>i).filter(i=>cat[i].status==='Published'&&(!cat[i].expiry||cat[i].expiry>=today())),today=()=>new Date().toISOString().slice(0,10)
 const sampleCatalog=[
- {sample:'s',name:'Sintel',genre:'Fantasy',plot:'A traveler crosses the mountains in search of a lost friend. Three clips from the Blender Foundation trailer.',img:'samples/s3.webp',banner:'samples/sintel.webp',durations:[16.5,12,23.71]},
- {sample:'b',name:'Big Buck Bunny',genre:'Comedy',plot:'One peaceful morning, three mischievous neighbors and a rabbit with a plan. Two clips from the Blender Foundation trailer.',img:'samples/b1.webp',banner:'samples/bunny.webp',durations:[17,16]}
+ {sample:'s',name:'Sintel',genre:'Fantasy',plot:'A traveler crosses the mountains in search of a lost friend. Three clips from the Blender Foundation trailer.',img:'art/scover.webp',banner:'art/sintel.webp',durations:[16.5,12,23.71]},
+ {sample:'b',name:'Big Buck Bunny',genre:'Comedy',plot:'One peaceful morning, three mischievous neighbors and a rabbit with a plan. Two clips from the Blender Foundation trailer.',img:'art/bcover.webp',banner:'art/bunny.webp',durations:[17,16]}
 ]
 const sampleIds=sampleCatalog.map(entry=>{
  let i=cat.findIndex(x=>x.sample===entry.sample)
@@ -57,7 +57,7 @@ function heroView(){
  hero=(hero+picks.length)%picks.length
  const i=picks[hero],c=cat[i],h=s.history[i]
  return `<section class="hero">
- <img src="${c.banner||c.img}" alt="" style="object-position:${i?'50% 28%':'75% 40%'}">
+ <img src="${c.banner||c.img}" alt="" style="object-position:${i?'96% 25%':'75% 40%'}">
  <div class="feature">
  <div class="eyebrow"><span class="mark"></span>${c.sample?'Sample video · Episode 1 free':'Vela Original'}</div>
  <h1>${esc(c.name)}</h1>
