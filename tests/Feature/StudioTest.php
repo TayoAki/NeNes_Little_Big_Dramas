@@ -12,6 +12,17 @@ class StudioTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_login_pages_are_separate(): void
+    {
+        foreach (['/login', '/login?join=1'] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('/creator/login')->assertDontSee('/admin/login');
+        }
+        foreach (['admin', 'creator'] as $role) {
+            $this->get("/$role/login")->assertOk()->assertViewIs("$role-login")
+                ->assertSee('action="/'.$role.'/login"', false)->assertDontSee('Create account');
+        }
+    }
+
     public function test_setup_sign_in_and_grant_are_guarded(): void
     {
         $admin = User::factory()->create();

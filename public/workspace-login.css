@@ -1,0 +1,21 @@
+.auth main { width: min(100%, 410px); }
+.auth main .brand { position: static; color: white; margin-bottom: 42px; font-size: clamp(16px, 4vw, 20px); }
+.auth main h1 { margin: 8px 0 12px; font-size: clamp(32px, 4vw, 44px); }
+.auth main form { width: 100%; margin: 26px 0 18px; gap: 18px; }
+.auth main small, .auth main .switch { display: block; text-align: center; }
+.auth main .switch { margin-top: 18px; }
+.workspace-label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .15em; color: #ff94ac; }
+.studio-entry .scene { width: 100%; object-fit: cover; }
+.admin-entry { justify-content: center; align-items: center; padding: 32px 5vw; background: radial-gradient(ellipse at top, #242337, #0a0a10 70%); }
+.admin-entry::before { display: none; }
+.admin-entry main { width: min(100%, 480px); padding: clamp(22px, 5vw, 42px); background: #15151d; border: 1px solid #ffffff21; border-radius: 22px; box-shadow: 0 24px 80px #0005; }
+.admin-entry .workspace-label, .admin-entry .switch { color: #c4bbff; }
+.admin-entry input { background: #0e0e16; }
+.admin-entry input:focus { outline-color: #b3a5ff; }
+.admin-entry .primary { background: #c4bbff; color: #141126; }
+@media (max-width: 760px) {
+    .studio-entry { padding: clamp(110px, 23svh, 200px) 6vw 32px; justify-content: center; }
+    .studio-entry .brand { text-shadow: 0 2px 10px #000; }
+    .auth main .brand { margin-bottom: 26px; }
+    .studio-entry::before { height: 100%; background: linear-gradient(transparent, #090609ea 29%, #090609 48%); }
+}

@@ -21,7 +21,7 @@ class StudioController extends Controller
             return redirect('/'.$portal);
         }
 
-        return view('access', compact('portal'));
+        return view($portal === 'admin' ? 'admin-login' : 'creator-login');
     }
 
     public function authenticate(Request $r, string $portal): RedirectResponse
@@ -42,7 +42,7 @@ class StudioController extends Controller
         }
         abort_unless(DB::table('studio_setup')->whereNotNull('digest')->where('expires_at', '>', now())->exists(), 410);
 
-        return view('access', ['portal' => 'setup']);
+        return view('access');
     }
 
     public function activate(Request $r): RedirectResponse
