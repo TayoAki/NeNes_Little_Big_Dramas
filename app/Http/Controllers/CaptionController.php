@@ -50,6 +50,6 @@ class CaptionController extends Controller
             DB::table('captions')->updateOrInsert($key, ['body' => $body]);
         });
 
-        return back()->with('notice','Subtitles updated.');
+        return back()->with('notice', 'Subtitles updated.');
     }
 }

@@ -106,12 +106,12 @@ class ViewingController extends Controller
             $next = $start->copy()->addDay()->toDateString();
             if ($next < $now->toDateString()) {
                 $eligible++;
-                if (($days[$viewer->audience] ?? collect())->contains('day',$next)) {
+                if (($days[$viewer->audience] ?? collect())->contains('day', $next)) {
                     $returned++;
                 }
             }
         }
 
-        return compact('total','finished','eligible','returned');
+        return compact('total', 'finished', 'eligible', 'returned');
     }
 }
