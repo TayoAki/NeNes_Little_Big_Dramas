@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\RefreshSeries;
 use App\Release;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -54,8 +55,11 @@ class ViewingController extends Controller
         }
 
         return DB::transaction(function () use ($key, $series, $data, $now) {
-            DB::table('viewing')->insertOrIgnore($key + ['series' => $series, 'duration_ms' => $data['duration'], 'cursor_ms' => 0, 'ranges' => '[]', 'created_at' => $now, 'updated_at' => $now]);
-            $row = DB::table('viewing')->where($key)->lockForUpdate()->firstOrFail();
+            $row = DB::table('viewing')->where($key)->lockForUpdate()->first();
+            if (! $row) {
+                DB::table('viewing')->insertOrIgnore($key + ['series' => $series, 'duration_ms' => $data['duration'], 'cursor_ms' => 0, 'ranges' => '[]', 'created_at' => $now, 'updated_at' => $now]);
+                $row = DB::table('viewing')->where($key)->lockForUpdate()->firstOrFail();
+            }
             $duration = $row->duration_ms;
             abort_if(abs($duration - $data['duration']) > max(1500, $duration * 0.02), 422);
             $ranges = array_merge(json_decode($row->ranges, true), $data['ranges']);
@@ -78,8 +82,11 @@ class ViewingController extends Controller
             }
             abort_if(count($merged) > 4096, 422);
             $done = $row->completed_at ?? ($watched >= 0.9 * $duration ? $now : null);
+            if (! $row->hidden && (int) $row->cursor_ms === min($data['cursor'], $duration) && $row->ranges === json_encode($merged) && substr($row->updated_at, 0, 10) === $now->toDateString()) {
+                return ['completed' => (bool) $done, 'watched' => $watched];
+            }
             DB::table('viewing')->where('id', $row->id)->update(['ranges' => json_encode($merged), 'cursor_ms' => min($data['cursor'], $duration), 'completed_at' => $done, 'hidden' => false, 'updated_at' => $now]);
-            if (count($data['ranges'])) {
+            if (count($data['ranges']) && ($row->ranges === '[]' || substr($row->updated_at, 0, 10) !== $now->toDateString())) {
                 DB::table('view_days')->insertOrIgnore(['audience' => $key['audience'], 'series' => $series, 'day' => $now->toDateString()]);
             }
 
@@ -89,14 +96,26 @@ class ViewingController extends Controller
 
     public static function stats(int $id): array
     {
-        $clips = DB::table('studio_assets')->where('show_id', $id)->where('position', '>', 0)->pluck('id')->map(fn ($n) => 'a'.$n);
+        $db = DB::connection(config('viewer.reports'));
+        $row = $db->table('series_reports')->where('series_id', $id)->first();
+        if ((! $row || $row->updated_at < now()->subMinutes(10)->toDateTimeString()) && ! app()->runningUnitTests()) {
+            RefreshSeries::dispatch($id)->onConnection(config('viewer.report_queue'));
+        }
+
+        return $row ? (array) $row : ['total' => 0, 'finished' => 0, 'eligible' => 0, 'returned' => 0, 'updated_at' => null];
+    }
+
+    public static function aggregate(int $id): array
+    {
+        $db = DB::connection(config('viewer.reader'));
+        $clips = $db->table('studio_assets')->where('show_id', $id)->where('position', '>', 0)->pluck('id')->map(fn ($n) => 'a'.$n);
         $series = 'a'.$id;
         $now = now('UTC');
-        $viewers = DB::table('viewing')->where('series', $series)->whereIn('clip', $clips)->where('ranges', '!=', '[]')
+        $viewers = $db->table('viewing')->where('series', $series)->whereIn('clip', $clips)->where('ranges', '!=', '[]')
             ->selectRaw('audience, min(created_at) as started, count(completed_at) as finished, max(completed_at) as last_completion')
             ->groupBy('audience');
         $total = $finished = $eligible = $returned = 0;
-        $days = DB::table('view_days')->where('series', $series)->get(['audience', 'day'])->groupBy('audience');
+        $days = $db->table('view_days')->where('series', $series)->get(['audience', 'day'])->groupBy('audience');
         foreach ($viewers->cursor() as $viewer) {
             $total++;
             $start = Carbon::parse($viewer->started, 'UTC');

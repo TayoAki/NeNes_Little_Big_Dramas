@@ -191,7 +191,7 @@ function player(i,e){
   active.t=v?v.currentTime:Math.min(active.d,active.t+.25*s.speed)
   paint()
   if(!active.finished&&(v?v.ended:active.t>=active.d))end()
-  else if(Date.now()-lastSave>=5000){persist();lastSave=Date.now()}
+  else if(Date.now()-lastSave>=30000){persist();lastSave=Date.now()}
  },250)
 }
 function expandStage(){

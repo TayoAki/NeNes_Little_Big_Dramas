@@ -31,6 +31,8 @@ return [
     */
 
     'connections' => [
+        'reporting' => ['driver' => 'pgsql', 'url' => env('REPORTING_URL'), 'sslmode' => 'require', 'charset' => 'utf8', 'prefix' => ''],
+        'analytics_reader' => ['driver' => 'pgsql', 'url' => env('ANALYTICS_READER_URL'), 'sslmode' => 'require', 'charset' => 'utf8', 'prefix' => ''],
 
         'sqlite' => [
             'driver' => 'sqlite',
@@ -41,7 +43,7 @@ return [
             'busy_timeout' => null,
             'journal_mode' => null,
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            'transaction_mode' => env('SQLITE_TRANSACTION_MODE', 'DEFERRED'),
         ],
 
         'mysql' => [

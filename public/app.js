@@ -62,7 +62,10 @@ const sampleIds=sampleCatalog.map(entry=>{
 for(const id of sampleIds) for(const clip of viewer.grants) {
  if(clip[0]===cat[id].sample)s.grants.push(id+':'+clip[1])
 }
-const creatorIds=viewer.shows.map(show=>{
+const creatorIds=[]
+let nextCatalog=viewer.next, fetching=null
+function registerShow(show){
+ if(cat[100+Number(show.id)])return
  const id=100+Number(show.id)
  // Positions can be reused after an editor replaces the last episode.
  const latest=s.history[id]
@@ -73,13 +76,15 @@ const creatorIds=viewer.shows.map(show=>{
  })
  cat[id]={...show,status:'Published',free:show.free??1}
  show.clips.forEach((clip,j)=>{if(viewer.grants.includes('a'+clip.id))s.grants.push(id+':'+(j+1))})
- return id
-})
+ creatorIds.push(id)
+}
+viewer.shows.forEach(registerShow)
 function clipId(i,e){return cat[i].sample?cat[i].sample+e:'a'+cat[i].clips[e-1].id}
+function restoreHistory(initial){
 if(!guest && Array.isArray(viewer.history)){
  const index=new Map()
  for(const i of all())for(let e=1;e<=cat[i].count;e++)index.set(clipId(i,e),[i,e])
- if(!viewer.importGuest){s.positions={};s.history={}}
+ if(initial&&!viewer.importGuest){s.positions={};s.history={}}
  for(const row of viewer.history){
   if(!index.has(row.clip))continue
   const [i,e]=index.get(row.clip)
@@ -89,6 +94,30 @@ if(!guest && Array.isArray(viewer.history)){
   if(!(s.history[i]?.at>=at))s.history[i]=h
  }
  for(const i of all())if(s.history[i])s.history[i].done=Array.from({length:cat[i].count},(_,j)=>s.positions[i+':'+(j+1)]?.watched).every(Boolean)
+}
+}
+restoreHistory(true)
+function moreButton(){return nextCatalog?B('More creator releases','loadReleases(false)','btn moreReleases'):''}
+function loadReleases(full){
+ if(!nextCatalog)return
+ if(!fetching)fetching=(async()=>{
+  const res=await fetch('/catalog?page='+nextCatalog,{headers:{Accept:'application/json'}})
+  if(!res.ok)throw Error('catalog')
+  const data=await res.json()
+  data.shows.forEach(registerShow)
+  for(const show of data.shows)if(!filters.includes(show.genre))filters.push(show.genre)
+  nextCatalog=data.next
+  restoreHistory(false)
+ })().finally(()=>fetching=null)
+ const hash=location.hash, y=window.scrollY
+ return fetching.then(()=>{
+  if(hash!==location.hash||active||dlg.open)return
+  if(full&&nextCatalog)return loadReleases(true)
+  const restoreQuery=document.activeElement?.id==='query'
+  render()
+  if(restoreQuery)document.querySelector('#query')?.focus()
+  window.scrollTo(0,y)
+ }).catch(()=>say('Could not load releases. Please retry.'))
 }
 const route=()=>location.hash.slice(1).split('/'),go=p=>{dlg.close();if(location.hash.replaceAll('%20',' ')==='#'+p)render();else location.hash=p}
 function say(t){(dlg.open?dlg:document.body).append(toast);toast.textContent=t;toast.className='show';clearTimeout(timer);timer=setTimeout(()=>toast.className='',2600)}
@@ -152,7 +181,7 @@ function shiftShelf(el,dir){
 }
 function home(){
 
- return heroView()+'<main class="page">'+rail('Continue watching',historyIds(),false,true)+rail('NeNe’s Picks',sampleIds.slice(1))+rail('Creator releases',creatorIds)+'</main>'
+ return heroView()+'<main class="page">'+rail('Continue watching',historyIds(),false,true)+rail('NeNe’s Picks',sampleIds.slice(1))+rail('Creator releases',creatorIds)+moreButton()+'</main>'
 }
 function browse(){filter='All';q='';sort='Featured';go('Explore')}
 const tabs=(arr,val,fn)=>'<div class="tabs">'+arr.map((x,j)=>B(esc(x),fn+'('+j+')','tab '+(x===val?'on':''))).join('')+'</div>'
@@ -172,9 +201,9 @@ function results(){
 function searchBox(){browse();setTimeout(()=>$('#query')?.focus(),100)}
 function explore(){
  return `<h1>Explore</h1><div class="row discovery">
- <input id="query" type="search" placeholder="Search titles, genres or plots" aria-label="Search dramas" value="${esc(q)}" oninput="q=this.value;$('#results').innerHTML=results()">
+ <input id="query" type="search" placeholder="Search titles, genres or plots" aria-label="Search dramas" value="${esc(q)}" oninput="q=this.value;if(nextCatalog&&q.trim())loadReleases(true);$('#results').innerHTML=results()">
  <select aria-label="Sort" onchange="sort=this.value;$('#results').innerHTML=results()">${['Featured','A–Z','Fewest episodes'].map(x=>'<option '+(sort===x?'selected':'')+'>'+x+'</option>').join('')}</select></div>
- ${tabs(filters,filter,'changeFilter')}<div id="results" aria-live="polite">${results()}</div>`
+ ${tabs(filters,filter,'changeFilter')}<div id="results" aria-live="polite">${results()}</div>${moreButton()}`
 }
 function library(){let ids=[historyIds(),s.saved,s.liked,[...new Set([...s.grants.map(x=>+x.split(':')[0])])],Object.keys(s.history).map(Number)][libs.indexOf(lib)];return '<h1>My List</h1>'+tabs(libs,lib,'changeLib')+(lib==='History'?B('Clear history',"confirmAction('Clear history?',clearHistory)"):'')+grid(ids.filter(i=>all().includes(i)),lib==='Continue watching')}
 async function clearHistory(){
@@ -195,7 +224,13 @@ function profile(){
  <section class="panel stack"><h2>Viewing data</h2><p>Playback progress helps measure completion and next-day returns. Guest history stays on this device. Signed-in progress syncs across devices.</p>
  ${B('Clear watch history',"confirmAction('Clear history?',clearHistory)")}</section></div>`
 }
-function render(){let fromPlayer=!!active;stop();dlg.close();let [p,i,e]=route();p=(p||'Home').replaceAll('%20',' ');window.scrollTo(0,0);app.className=p==='Home'?'home':'';if(!['Home','play','series','My List','Profile','Explore'].includes(p))p='Home';if(p==='play'&&all().includes(+i))return player(+i,Math.min(cat[i].count,Math.max(1,parseInt(e)||1)));let fn={'Explore':explore,'My List':library,'Profile':profile}[p];if(!['Explore','My List','Profile'].includes(p))fn=null;app.innerHTML=header(fn?p:'Home')+(fn?'<main class="page stack">'+fn()+'</main>':home());if((restoreBrowse||fromPlayer)&&p===previous){restoreBrowse=false;restorePosition()}if(p==='series'&&all().includes(+i))details(+i);if(['play','series'].includes(p)&&!all().includes(+i))say('Series unavailable')}
+function render(){
+ const [page,target]=route()
+ if(nextCatalog&&(['My%20List','My List'].includes(page)||(['series','play'].includes(page)&&+target>100&&!cat[+target]))){
+  stop();dlg.close();app.innerHTML=header('Home')+'<main class="page">Loading titles… '+moreButton()+'</main>'
+  return loadReleases(true)
+ }
+ let fromPlayer=!!active;stop();dlg.close();let [p,i,e]=route();p=(p||'Home').replaceAll('%20',' ');window.scrollTo(0,0);app.className=p==='Home'?'home':'';if(!['Home','play','series','My List','Profile','Explore'].includes(p))p='Home';if(p==='play'&&all().includes(+i))return player(+i,Math.min(cat[i].count,Math.max(1,parseInt(e)||1)));let fn={'Explore':explore,'My List':library,'Profile':profile}[p];if(!['Explore','My List','Profile'].includes(p))fn=null;app.innerHTML=header(fn?p:'Home')+(fn?'<main class="page stack">'+fn()+'</main>':home());if((restoreBrowse||fromPlayer)&&p===previous){restoreBrowse=false;restorePosition()}if(p==='series'&&all().includes(+i))details(+i);if(['play','series'].includes(p)&&!all().includes(+i))say('Series unavailable')}
 window.onhashchange=render
 
 window.addEventListener('keydown',ev=>{

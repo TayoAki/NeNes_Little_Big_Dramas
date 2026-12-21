@@ -7,6 +7,7 @@ use App\Release;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -74,18 +75,41 @@ class StudioController extends Controller
             ->selectSub(DB::table('studio_assets')->select('id')->whereColumn('show_id', 'shows.id')->where('position', 0), 'cover');
     }
 
-    public static function catalog(): array
+    public static function catalog(int $page = 1): array
     {
-        $published = self::shows()->where('shows.status', 'published')->orderByDesc('published_at')->get()->filter(fn ($show) => Release::available($show));
-        $media = DB::table('studio_assets')->whereIn('show_id', $published->pluck('id'))->where('position', '>', 0)->orderBy('position')->get(['id', 'show_id', 'label', 'stream_state'])->groupBy('show_id');
+        // Always apply licensing on primary. Only cache the shareable projection.
+        $today = now('UTC')->toDateString();
+        $country = strtoupper((string) (config('viewer.country_header') ? request()->header(config('viewer.country_header')) : ''));
+        $query = DB::table('shows')->where('status', 'published')->whereNotNull('approved_at')
+            ->whereNotNull('rights_ref')->where('rights_ref', '!=', '')->where('starts', '<=', $today)->where('ends', '>=', $today)
+            ->when(! session('adult'), fn ($q) => $q->where('rating', 'all'))
+            ->where(function ($q) use ($country) {
+                $q->where('territories', '*');
+                if (preg_match('/^[A-Z]{2}$/D', $country)) {
+                    $q->orWhere('territories', $country)->orWhere('territories', 'like', $country.',%')
+                        ->orWhere('territories', 'like', '%,'.$country)->orWhere('territories', 'like', '%,'.$country.',%');
+                }
+            });
+        $set = $query->orderByDesc('published_at')->orderByDesc('id')->simplePaginate(24, ['id', 'updated_at', 'approved_at', 'free_count'], 'page', $page);
+        $ids = collect($set->items())->pluck('id');
+        $load = function () use ($ids) {
+            if ($ids->isEmpty()) {
+                return [];
+            }
+            $published = self::shows()->whereIn('shows.id', $ids)->orderByDesc('published_at')->orderByDesc('shows.id')->get()->filter(fn ($s) => Release::available($s));
+            $media = DB::table('studio_assets')->whereIn('show_id', $ids)->where('position', '>', 0)->orderBy('position')->get(['id', 'show_id', 'label', 'stream_state'])->groupBy('show_id');
+            $clips = $media->flatten();
+            $languages = DB::table('captions')->whereIn('asset_id', $clips->pluck('id'))->get(['asset_id', 'lang'])->groupBy('asset_id');
+            foreach ($clips as $clip) {
+                $clip->languages = ($languages[$clip->id] ?? collect())->pluck('lang')->all();
+            }
 
-        $languages = DB::table('captions')->whereIn('asset_id', $media->flatten()->pluck('id'))->get(['asset_id', 'lang'])->groupBy('asset_id');
-        foreach ($media->flatten() as $clip) {
-            $clip->languages = ($languages[$clip->id] ?? collect())->pluck('lang');
-        }
+            return $published->filter(fn ($s) => isset($media[$s->id]))->values()->map(fn ($s) => ['id' => $s->id, 'name' => $s->title, 'plot' => $s->synopsis, 'genre' => $s->genre, 'img' => '/media/'.$s->cover, 'count' => (int) $s->episodes, 'rating' => $s->rating, 'free' => min($s->episodes, $s->free_count), 'clips' => $media[$s->id]->values()->map(fn ($clip) => (array) $clip)->all()])->all();
+        };
+        $key = 'catalog:v2:'.hash('sha256', json_encode($set->items()));
+        $shows = Cache::store(config('viewer.shared_store'))->remember($key, 90, $load);
 
-        return $published->values()
-            ->map(fn ($s) => ['id' => $s->id, 'name' => $s->title, 'plot' => $s->synopsis, 'genre' => $s->genre, 'img' => '/media/'.$s->cover, 'count' => (int) $s->episodes, 'rating' => $s->rating, 'free' => min($s->episodes, $s->free_count), 'clips' => $media[$s->id]->values()])->all();
+        return ['shows' => $shows, 'next' => $set->hasMorePages() ? $page + 1 : null];
     }
 
     public function admin(Request $r): View
@@ -108,9 +132,11 @@ class StudioController extends Controller
 
     public function creator(Request $r): View
     {
-        $shows = self::shows()->where('owner_id', $r->user()->id)->orderByDesc('shows.updated_at')->get();
+        $shows = self::shows()->where('owner_id', $r->user()->id)->orderByDesc('shows.updated_at')->orderByDesc('shows.id')->paginate(20);
+        $totals = DB::table('shows')->where('owner_id', $r->user()->id)->selectRaw("count(*) as total, count(case when status='review' then 1 end) as review, count(case when status='published' then 1 end) as published")->first();
+        $totals->episodes = DB::table('studio_assets')->join('shows', 'shows.id', '=', 'studio_assets.show_id')->where('owner_id', $r->user()->id)->where('position', '>', 0)->count();
 
-        return view('studio', compact('shows') + ['admin' => false]);
+        return view('studio', compact('shows', 'totals') + ['admin' => false]);
     }
 
     private function details(Request $r): array

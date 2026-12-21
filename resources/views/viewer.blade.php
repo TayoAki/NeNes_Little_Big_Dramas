@@ -5,6 +5,6 @@
 <body><form hidden id="logout" action="/logout" method="post">@csrf</form>
 <form id="audience" hidden action="/audience" method="post">@csrf<input name="adult" value="{{ session('adult') ? 0 : 1 }}"></form>
 <div id="app"></div><dialog></dialog><div id="toast" role="status"></div>
-<script>const viewer = {{ Js::from(['history'=>$history,'adult'=>session('adult',false),'price'=>$price,'importGuest'=>$importGuest,'id'=>$user?->id,'coins'=>$user?->coins,'grants'=>$grants,'role'=>$user?->role,'shows'=>$shows]) }};</script>
-<script src="/icons.js"></script><script src="/app.js?v=release6"></script><script src="/stream-player.js?v=release3"></script><script src="/player.js?v=release6"></script>
+<script>const viewer = {{ Js::from(['history'=>$history,'adult'=>session('adult',false),'price'=>$price,'importGuest'=>$importGuest,'id'=>$user?->id,'coins'=>$user?->coins,'grants'=>$grants,'role'=>$user?->role,'shows'=>$shows,'next'=>$next]) }};</script>
+<script src="/icons.js"></script><script src="/app.js?v=scale1"></script><script src="/stream-player.js?v=release3"></script><script src="/player.js?v=scale1"></script>
 <script>render();window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})</script></body></html>

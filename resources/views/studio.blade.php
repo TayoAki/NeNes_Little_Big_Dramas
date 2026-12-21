@@ -10,7 +10,7 @@
 @else<a class="btn hot" href="#new">＋ New series</a>@endif
 </div></section>
 <div class="metrics">
-@foreach(($admin?['Accounts'=>$counts->sum(),'Creators'=>$counts['creator']??0]:['Series'=>$shows->count(),'Episodes'=>$shows->sum('episodes')])+['In review'=>$shows->where('status','review')->count(),'Published'=>$shows->where('status','published')->count()] as $label=>$number)
+@foreach(($admin?['Accounts'=>$counts->sum(),'Creators'=>$counts['creator']??0]:['Series'=>$totals->total,'Episodes'=>$totals->episodes])+['In review'=>$totals->review??$shows->where('status','review')->count(),'Published'=>$totals->published??$shows->where('status','published')->count()] as $label=>$number)
 <div><small>{{ $label }}</small><strong>{{ $number }}</strong></div>
 @endforeach
 </div>
@@ -33,6 +33,9 @@
 <p class="empty">{{ $admin?match($state){'review'=>'No submissions waiting for review.','published'=>'Approved creator releases will appear here.',default=>'No creator drafts.'}:'Create a draft, add your cover and episodes, then submit for review.' }}</p>
 @endforelse</div></section>
 @endforeach
+@if(!$admin && $shows->hasPages())
+<nav class="actions">@if($shows->previousPageUrl())<a class="btn" href="{{ $shows->previousPageUrl() }}">Previous</a>@endif Page {{ $shows->currentPage() }} of {{ $shows->lastPage() }} @if($shows->nextPageUrl())<a class="btn" href="{{ $shows->nextPageUrl() }}">Next</a>@endif</nav>
+@endif
 @if($admin)
 <section id="members"><h2>Member access</h2>
 <p>Grant access only after confirming the account with its owner. Removing creator access leaves published titles available.</p>

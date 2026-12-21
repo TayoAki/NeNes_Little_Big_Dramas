@@ -7,9 +7,9 @@ use Illuminate\Support\Facades\Route;
 
 foreach (['admin', 'creator'] as $portal) {
     Route::get("/$portal/login", [Studio::class, 'login'])->defaults('portal', $portal);
-    Route::post("/$portal/login", [Studio::class, 'authenticate'])->defaults('portal', $portal)->middleware('throttle:6,1');
+    Route::post("/$portal/login", [Studio::class, 'authenticate'])->defaults('portal', $portal)->middleware('throttle:signin');
 }
-Route::get('/stream/{asset}', [StreamController::class, 'playback'])->whereNumber('asset')->middleware('throttle:90,1');
+Route::get('/stream/{asset}', [StreamController::class, 'playback'])->whereNumber('asset')->middleware('throttle:viewer');
 Route::get('/media/{asset}', [Studio::class, 'media'])->whereNumber('asset');
 
 Route::middleware('auth')->group(function () {

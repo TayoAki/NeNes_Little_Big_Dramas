@@ -64,8 +64,8 @@ class StudioTest extends TestCase
         $review = '/admin/series/'.$id;
         $this->get($url)->assertOk();
         $this->post($url, ['action' => 'submit'])->assertSessionHasErrors();
-        $this->post($url, ['action' => 'cover', 'file' => new UploadedFile(public_path('art/scover.webp'), 'cover.webp', null, null, true)])->assertSessionDoesntHaveErrors();
-        $this->post($url, ['action' => 'episode', 'label' => 'Home', 'file' => new UploadedFile(resource_path('media/s1.mp4'), 'clip.mp4', null, null, true)])->assertSessionDoesntHaveErrors();
+        $this->post($url, ['action' => 'cover', 'file' => new UploadedFile(public_path('brand/r1.webp'), 'cover.webp', null, null, true)])->assertSessionDoesntHaveErrors();
+        $this->post($url, ['action' => 'episode', 'label' => 'Home', 'file' => new UploadedFile(resource_path('media/w1.mp4'), 'clip.mp4', null, null, true)])->assertSessionDoesntHaveErrors();
         $asset = DB::table('studio_assets')->where('position', 1)->value('id');
         $this->assertNotNull($asset);
         $this->actingAs($other)->get($url)->assertNotFound();
@@ -81,7 +81,7 @@ class StudioTest extends TestCase
         $this->post($url, ['action' => 'submit'])->assertRedirect();
         $this->actingAs($admin)->post($review, ['decision' => 'publish', 'approve_rights' => 1])->assertRedirect();
         $this->actingAs($viewer)->get('/')->assertOk()->assertSee('Moonrise');
-        $this->get("/media/$asset", ['Range' => 'bytes=5-70'])->assertStatus(206)->assertContent(file_get_contents(resource_path('media/s1.mp4'), false, null, 5, 66));
+        $this->get("/media/$asset", ['Range' => 'bytes=5-70'])->assertStatus(206)->assertContent(file_get_contents(resource_path('media/w1.mp4'), false, null, 5, 66));
         $this->actingAs($admin)->post($review, ['decision' => 'unpublish', 'feedback' => 'Editing'])->assertRedirect();
         $this->actingAs($viewer)->get("/media/$asset")->assertNotFound();
     }

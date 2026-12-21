@@ -8,6 +8,7 @@
 @if($show->feedback)<div class="notice">Review notes · {{ $show->feedback }}</div>@endif
 @php($stats=\App\Http\Controllers\ViewingController::stats($show->id))
 <details class="panel"><summary>Audience insights · {{ $stats['total'] }} viewers</summary>
+<small>{{ $stats['updated_at'] ? 'Report updated '.$stats['updated_at'].' UTC' : 'First report pending. Refresh in a minute.' }}</small>
 <h3>Series completion · {{ $stats['total'] ? round(100*$stats['finished']/$stats['total'],1).'%' : '—' }}</h3>
 <p>{{ $stats['finished'] }} of {{ $stats['total'] }} watched at least 90% of every current episode within seven days of starting. Recent starts included.</p>
 <h3>Next-day retention · {{ $stats['eligible'] ? round(100*$stats['returned']/$stats['eligible'],1).'%' : '—' }}</h3>

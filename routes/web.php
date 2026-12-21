@@ -6,10 +6,17 @@ use App\Models\User;
 use App\Release;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 
+Route::get('/ready', function () {
+    DB::select('select 1');
+    Cache::store(config('viewer.shared_store'))->get('ready');
+
+    return response()->json(['ready' => true])->header('Cache-Control', 'no-store');
+})->middleware('throttle:60,1');
 Route::view('/login', 'login')->middleware('guest')->name('login');
 Route::post('/login', function (Request $request) {
     $credentials = $request->validate(['email' => 'required|email|max:254', 'password' => 'required|string|max:72']);
@@ -34,7 +41,7 @@ Route::post('/login', function (Request $request) {
     }
 
     return redirect()->intended('/');
-})->middleware(['guest', 'throttle:6,1']);
+})->middleware(['guest', 'throttle:signin']);
 
 Route::get('/', function (Request $request) {
     $user = $request->user();
@@ -42,11 +49,17 @@ Route::get('/', function (Request $request) {
 
     $price = config('viewer.unlock_price');
     $history = ViewingController::history($request);
-    $shows = StudioController::catalog();
+    ['shows' => $shows,'next' => $next] = StudioController::catalog();
     $importGuest = $user && $request->session()->pull('import_guest_for') === $user->id;
 
-    return response()->view('viewer', compact('user', 'grants', 'shows', 'importGuest', 'price', 'history'))->header('Cache-Control', 'private, no-store');
+    return response()->view('viewer', compact('user', 'grants', 'shows', 'next', 'importGuest', 'price', 'history'))->header('Cache-Control', 'private, no-store');
 });
+
+Route::get('/catalog', function (Request $r) {
+    $data = $r->validate(['page' => 'required|integer|min:1|max:100000']);
+
+    return response()->json(StudioController::catalog((int) $data['page']))->header('Cache-Control', 'private, no-store');
+})->middleware('throttle:viewer');
 
 Route::get('/samples/{clip}.mp4', function (Request $request, string $clip) {
     abort_unless(str_ends_with($clip, '1') || ($request->user() && DB::table('unlocks')
@@ -86,7 +99,7 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/studio.php';
 
-Route::post('/viewing', [ViewingController::class, 'record'])->middleware('throttle:90,1');
+Route::post('/viewing', [ViewingController::class, 'record'])->middleware('throttle:viewer');
 Route::delete('/viewing', [ViewingController::class, 'clear'])->middleware('auth');
 Route::post('/audience', function (Request $request) {
     $request->session()->put('adult', $request->boolean('adult'));
