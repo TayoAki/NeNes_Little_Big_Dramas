@@ -168,6 +168,7 @@ section{padding-block:38px}
  #economics .table:nth-of-type(-n+2) td:last-child{padding-bottom:14px}
  #economics .table:nth-of-type(-n+2) td:not(:first-child):before{content:attr(data-col);font-weight:400;color:var(--mute);text-align:left}
 }
+#meter>div:nth-child(3) strong{color:#a00e37}
 </style></head><body>
 <header><a href="#hero"><img src="../brand/bonita.webp" alt="Bonita"></a>
 <button id="menu" aria-expanded="false" aria-controls="contents">Menu</button>
@@ -404,8 +405,8 @@ function operatingPanel(x,a,d){
  const sale=direct?a:run({...x,mode:'pack'})[0]
  const be=targets(sale)
  const note=(['pack','direct'].includes(x.mode)?'':'Pack comparison · ')+(Number.isFinite(be.full)?(be.gap?count(be.gap)+' more paid unlocks to cover all modeled costs.':'Projected unlocks cover all modeled costs.'):'No viable unlock target at these inputs. Check viewing time, conversion and net price.')
- $('meter').innerHTML='<div><small>Monthly platform cost</small><strong>'+money(a.infra,2)+'</strong><small>'+n(p.peak)+' peak viewers · '+(x.profile==='low'?'lower':'higher')+' cost</small></div><div><small>Unlocks for platform costs</small><strong>'+count(be.platform)+'</strong><small>'+offer+' model · '+money(be.unit,3)+' net per episode</small></div><div><small>Unlocks for all costs</small><strong>'+count(be.full)+'</strong><small>'+n(sale.episodes)+' projected in month one</small></div><p>'+note+' <a href="#breakdown">View break-even details</a></p>'
- let html='<div id="economics" class="rule"><div class="eyebrow">Platform economics · Month one</div><h3>How many paid episodes cover the bills?</h3><p>The '+(x.profile==='low'?'lower':'higher')+' cost estimate for '+n(x.users)+' monthly viewers is '+money(a.infra,2)+' per month, or '+money(a.infra/30,2)+' per day. At '+n(x.minutes,1)+' minutes on '+n(x.days)+' days, that audience averages '+n(p.avg,1)+' simultaneous viewers and peaks at '+n(p.peak)+'.</p>'
+ $('meter').innerHTML='<div><small>Monthly platform cost</small><strong>'+money(a.infra,2)+'</strong><small>'+n(p.peak)+' peak viewers · '+(x.profile==='low'?'lower':'higher')+' cost</small></div><div><small>Monthly unlocks · platform only</small><strong>'+count(be.platform)+'</strong><small>'+offer+' model · '+money(be.unit,3)+' net per episode</small></div><div><small>Monthly unlocks · all costs</small><strong>'+count(be.full)+'</strong><small>'+n(sale.episodes)+' projected in month one</small></div><p>'+note+' <a href="#breakdown">View break-even details</a></p>'
+ let html='<div id="economics" class="rule"><div class="eyebrow">Platform economics · Month one · '+offer+' model</div><h3>How many paid episodes cover the bills?</h3><p>The '+(x.profile==='low'?'lower':'higher')+' cost estimate for '+n(x.users)+' monthly viewers is '+money(a.infra,2)+' per month, or '+money(a.infra/30,2)+' per day. At '+n(x.minutes,1)+' minutes on '+n(x.days)+' days, that audience averages '+n(p.avg,1)+' simultaneous viewers and peaks at '+n(p.peak)+'.</p>'
  const pack=run({...x,mode:'pack'})[0],single=run({...x,mode:'direct'})[0],pass=run({...x,mode:'pass'})[0]
  const rows=[['Pack unlock',pack],['Single unlock',single],['Story pass',pass]].map(([label,r])=>{
  const sales=r===pass?r.first:r.episodes,unit=sales?(r.contribution+r.video)/sales:0

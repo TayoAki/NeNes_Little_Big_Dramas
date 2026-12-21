@@ -5,6 +5,7 @@ return [
     'report_queue' => env('REPORT_QUEUE', 'background'),
     'reports' => env('REPORTING_URL') ? 'reporting' : null,
     'reader' => env('ANALYTICS_READER_URL') ? 'analytics_reader' : null,
+    'share_url' => env('BONITA_SHARE_URL'),
     'unlock_price' => 10,
     'country_header' => env('VIEWER_TRUSTED_COUNTRY_HEADER'),
 ];

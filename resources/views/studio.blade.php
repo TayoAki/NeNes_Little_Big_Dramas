@@ -25,7 +25,7 @@
 <section id="{{ $state }}"><h2>{{ $heading }}</h2><div class="panel list">
 @forelse($state==='all'?$shows:$shows->where('status',$state) as $series)
 <a class="entry" href="/creator/series/{{ $series->id }}">
-@if($series->cover)<img class="thumb" src="/media/{{ $series->cover }}" alt="">@else<span class="thumb placeholder">N</span>@endif
+@if($series->cover)<img class="thumb" src="/media/{{ $series->cover }}" alt="">@else<span class="thumb placeholder">B</span>@endif
 <div class="grow"><b>{{ $series->title }}</b><small>{{ $series->genre }} · {{ $series->episodes }} {{ Str::plural('episode',$series->episodes) }} @if($admin) · {{ $series->owner }} @endif</small></div>
 <span class="pill {{ $series->status }}">{{ $series->feedback?'Changes requested':ucfirst($series->status) }}</span><span aria-hidden="true">›</span>
 </a>
@@ -44,7 +44,7 @@
 @forelse($people as $member)
 <div class="entry"><div class="grow"><b>{{ $member->email }}</b><small>{{ ucfirst($member->role) }} · Member #{{ $member->id }}</small></div>
 @if($member->role!=='admin')
-<form action="/admin/members/{{ $member->id }}" method="post">@csrf<input type="hidden" name="role" value="{{ $member->role==='viewer'?'creator':'viewer' }}">
+<form action="/admin/members/{{ $member->id }}" method="post" onsubmit="return confirm('Change creator access for member #{{ $member->id }}?')">@csrf<input type="hidden" name="role" value="{{ $member->role==='viewer'?'creator':'viewer' }}">
 <button>{{ $member->role==='viewer'?'Grant creator':'Revoke creator' }}</button></form>
 @endif</div>
 @empty<p class="empty">No matching accounts.</p>@endforelse

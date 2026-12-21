@@ -62,7 +62,7 @@ test('the home page links to My List and the saved title can be found', () => {
 
 test('the lock and confirmation use the price supplied by the server', () => {
   const {dialog,run}=openViewer({storage:{getItem(){}}, viewer:{id:1,coins:30,price:12},hash:'#play/15/2'})
-  assert.match(dialog.innerHTML,/Unlock for 12 coins/)
+  assert.match(dialog.innerHTML,/Review unlock · 12 coins/)
   run('reviewSpend(15,2)')
   assert.match(dialog.innerHTML,/18 coins/)
 })
@@ -107,4 +107,17 @@ test('discovery separates teasers from episodes and account access from navigati
   run("location.hash='#Explore';render()")
   assert.match(app.innerHTML,/Available episodes/)
   assert.match(app.innerHTML,/Coming Soon/)
+})
+
+test('wedding search covers the featured title and teaser without duplicate collections', () => {
+  const {run}=openViewer({storage:{getItem(){}}})
+  assert.equal(run("q='wedding';filtered().join(',')"),'15,18')
+  assert.equal(run("collections().split('Play After Hours').length"),2)
+  assert.equal(run("collections().split('Play The Last Toast').length"),2)
+})
+
+test('empty history has no destructive action and unlocks lead directly to their episodes', () => {
+  const {run}=openViewer({storage:{getItem(){}},viewer:{id:1,grants:['w2']}})
+  assert.doesNotMatch(run("lib='History';library()"),/Clear history/)
+  assert.match(run("lib='Unlocked';library()"),/watch\(15,2\)/)
 })

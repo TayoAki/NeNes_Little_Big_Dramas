@@ -13,3 +13,9 @@ Use a current authenticated Laravel Cloud CLI outside the web server. Keep crede
 ## Local workload
 
 With a temporary empty SQLite database migrated, a local Laravel server on 127.0.0.1:8799, database sessions/cache and Python aiohttp, run `python tests/load/viewers.py`. The harness starts 100 distinct guest cookie sessions over ten seconds, waits 24 seconds per viewer, saves completion and checks the next lock. It intentionally restricts traffic to loopback. Do not extrapolate to production capacity.
+
+## Account recovery and viewing links
+
+Set APP_URL to the HTTPS origin serving the app. Configure a delivery mailer with a verified MAIL_FROM_ADDRESS and set MAIL_FROM_NAME to Bonita. Recovery requests are disabled when the default mailer is log or array outside testing. Verify a reset using a controlled mailbox before announcing email recovery. Sign in again through the original portal after resetting.
+
+Set BONITA_SHARE_URL only after the custom domain serves this same app over HTTPS. Leave it blank to use the viewer’s current origin. Preserve the original host for existing links. Refresh cached configuration on deployment.

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\RecoveryController;
 use App\Http\Controllers\StudioController;
 use App\Http\Controllers\ViewingController;
 use App\Models\User;
@@ -17,6 +18,13 @@ Route::get('/ready', function () {
 
     return response()->json(['ready' => true])->header('Cache-Control', 'no-store');
 })->middleware('throttle:60,1');
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [RecoveryController::class, 'form'])->name('password.request');
+    Route::post('/forgot-password', [RecoveryController::class, 'send'])->middleware('throttle:signin');
+    Route::get('/reset-password/{token}', [RecoveryController::class, 'form'])->name('password.reset');
+    Route::post('/reset-password', [RecoveryController::class, 'reset'])->middleware('throttle:signin');
+});
+
 Route::view('/login', 'login')->middleware('guest')->name('login');
 Route::post('/login', function (Request $request) {
     $credentials = $request->validate(['email' => 'required|email|max:254', 'password' => 'required|string|max:72']);
@@ -61,12 +69,16 @@ Route::get('/catalog', function (Request $r) {
     return response()->json(StudioController::catalog((int) $data['page']))->header('Cache-Control', 'private, no-store');
 })->middleware('throttle:viewer');
 
-Route::get('/samples/{clip}.mp4', function (Request $request, string $clip) {
+Route::get('/samples/{clip}.{format}', function (Request $request, string $clip, string $format) {
+    abort_if($format === 'vtt' && ! str_starts_with($clip, 'w'), 404);
     abort_unless(str_ends_with($clip, '1') || ($request->user() && DB::table('unlocks')
         ->where('user_id', $request->user()->id)->where('episode', $clip)->exists()), 403);
 
-    return response()->file(resource_path("media/$clip.mp4"), ['Cache-Control' => 'private, no-store']);
-})->where('clip', 'w[12]|[rhtdfc]1');
+    return response()->file(resource_path("media/$clip.$format"), [
+        'Content-Type' => $format === 'vtt' ? 'text/vtt' : 'video/mp4',
+        'Cache-Control' => 'private, no-store',
+    ]);
+})->where('clip', 'w[12]|[rhtdfc]1')->where('format', 'mp4|vtt');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', function (Request $request) {

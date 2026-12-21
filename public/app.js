@@ -259,17 +259,23 @@ function home(){
  '<a class="collectionLink" href="#Collections">Browse collections '+I('ChevronRight')+'</a></main>'
 }
 function collections(){
+ const shown=new Set()
+ function shelf(title,pattern){
+  const ids=all().filter(i=>!shown.has(i)&&pattern.test(cat[i].genre+' '+cat[i].plot))
+  ids.forEach(i=>shown.add(i))
+  return rail(title,ids,false,false,ids.every(i=>teaser(cat[i]))?'Free illustrated teasers':'Available episodes and teasers')
+ }
  return '<h1>Collections</h1><p>Big drama. Bigger secrets.</p>'+
- themed('Love, Lies & Betrayal',/romance|betrayal|wedding|love/i)+
- themed('Bonita After Dark',/thriller|mystery|midnight/i)+
- themed('Family Fortunes',/family|inheritance|company/i)+
- rail('Coming Soon',teaserIds,false,false,'Free illustrated teasers · Full series dates pending')+moreButton()
+ shelf('Love, Lies & Betrayal',/romance|betrayal|wedding|love/i)+
+ shelf('Bonita After Dark',/thriller|mystery|midnight/i)+
+ shelf('Family Fortunes',/family|inheritance|company/i)+
+ shelf('More stories',/.*/)+moreButton()
 }
 function releases(){
  const i=sampleIds[0]
  return '<h1>New Episodes</h1>'+rail('Latest creator releases',creatorIds)+moreButton()+
- '<h2>The Plus One</h2><p>Two illustrated episodes · Start free</p><div class="episodeRows">'+
- cat[i].durations.map((d,j)=>B('<span>Episode '+(j+1)+' · '+lengthText(d)+'</span><small>'+(openEp(i,j+1)?'Watch':'Unlock')+'</small>','watch('+i+','+(j+1)+')','listItem',openEp(i,j+1)?'Play':'LockKeyhole')).join('')+'</div>'
+ '<section class="releaseFeature"><img alt="" src="/brand/wedding.webp"><div><h2>The Plus One</h2><p>Two illustrated episodes · Start free</p><div class="episodeRows">'+
+ cat[i].durations.map((d,j)=>B('<span>Episode '+(j+1)+' · '+lengthText(d)+'</span><small>'+(openEp(i,j+1)?'Watch':'Unlock · '+priceText(s.price))+'</small>','watch('+i+','+(j+1)+')','listItem',openEp(i,j+1)?'Play':'LockKeyhole')).join('')+'</div></div></section>'
 }
 function browse(){filter='All';q='';sort='Featured';go('Explore')}
 const tabs=(arr,val,fn)=>'<div class="tabs">'+arr.map((x,j)=>B(esc(x),fn+'('+j+')','tab '+(x===val?'on':''))).join('')+'</div>'
@@ -277,7 +283,7 @@ const filters=['All',...new Set(all().map(i=>cat[i].genre))],libs=['Continue wat
 function changeFilter(j){filter=filters[j];render()}
 function changeLib(j){lib=libs[j];render()}
 function filtered(){
- const ids=[...creatorIds,...sampleIds].filter(i=>[cat[i].name,cat[i].genre,cat[i].plot].join(' ').toLowerCase().includes(q.trim().toLowerCase())&&(filter==='All'||cat[i].genre===filter))
+ const ids=[...creatorIds,...sampleIds].filter(i=>[cat[i].name,cat[i].genre,cat[i].plot,cat[i].sample==='w'?'wedding marriage groom ceremony':''].join(' ').toLowerCase().includes(q.trim().toLowerCase())&&(filter==='All'||cat[i].genre===filter))
  if(sort==='A–Z')ids.sort((a,b)=>cat[a].name.localeCompare(cat[b].name))
  if(sort==='Fewest episodes')ids.sort((a,b)=>cat[a].count-cat[b].count)
  return ids
@@ -285,33 +291,43 @@ function filtered(){
 function results(){
  const ids=filtered()
  const episodes=ids.filter(i=>!teaser(cat[i])), upcoming=ids.filter(i=>teaser(cat[i]))
- return ids.length?(episodes.length?'<h2>Available episodes</h2>'+grid(episodes):'')+(upcoming.length?'<h2>Coming Soon</h2><p>Watch the free illustrated teasers.</p>'+grid(upcoming):''):'<div class="center stack"><h2>No matching dramas</h2>'+B('Clear filters','browse()','primary')+'</div>'
+ return ids.length?(episodes.length?'<h2>Available episodes</h2>'+grid(episodes):'')+(upcoming.length?'<h2>Coming Soon</h2><p>Watch the free illustrated teasers.</p>'+grid(upcoming):''):'<div class="center stack"><h2>No matching dramas</h2>'+(q.trim()?'<p>Try a different title or genre for “'+esc(q.trim())+'”.</p>':'')+B('Clear filters','browse()','primary')+'</div>'
 }
 function searchBox(){browse();setTimeout(()=>$('#query')?.focus(),100)}
 function explore(){
  return `<h1>Explore</h1><div class="row discovery">
- <input id="query" type="search" placeholder="Search titles, genres or plots" aria-label="Search dramas" value="${esc(q)}" oninput="q=this.value;if(nextCatalog&&q.trim())loadReleases(true);$('#results').innerHTML=results()">
+ <input id="query" type="search" placeholder="Search stories" aria-label="Search dramas" value="${esc(q)}" oninput="q=this.value;if(nextCatalog&&q.trim())loadReleases(true);$('#results').innerHTML=results()">
  <select aria-label="Sort" onchange="sort=this.value;$('#results').innerHTML=results()">${['Featured','A–Z','Fewest episodes'].map(x=>'<option '+(sort===x?'selected':'')+'>'+x+'</option>').join('')}</select></div>
  ${tabs(filters,filter,'changeFilter')}<div id="results" aria-live="polite">${results()}</div>${moreButton()}`
 }
-function library(){let ids=[historyIds(),s.saved,s.liked,[...new Set([...s.grants.map(x=>+x.split(':')[0])])],Object.keys(s.history).map(Number)][libs.indexOf(lib)];return '<h1>My List</h1>'+(guest?'<p>Saved on this device. <a href="/login">Sign in</a> to sync viewing progress.</p>':'')+tabs(libs,lib,'changeLib')+(lib==='History'?B('Clear history',"confirmAction('Clear history?',clearHistory)"):'')+grid(ids.filter(i=>all().includes(i)),lib==='Continue watching')}
+function library(){let ids=[historyIds(),s.saved,s.liked,[...new Set([...s.grants.map(x=>+x.split(':')[0])])],Object.keys(s.history).map(Number)][libs.indexOf(lib)];return '<h1>My List</h1>'+(guest?'<p>Saved on this device. <a href="/login">Sign in</a> to sync viewing progress.</p>':'')+tabs(libs,lib,'changeLib')+(lib==='History'&&ids.length?B('Clear history',"confirmAction('Clear history?',clearHistory)"):'')+libraryCards(ids.filter(i=>all().includes(i)))}
+function libraryCards(ids){
+ if(!ids.length){
+  const tips=['Start an episode to pick up where you left off.','Choose My List on a story to save it.','Choose Like in the player to collect favorites.','Episodes you unlock will appear here.','Your recent stories will appear here.']
+  return '<div class="panel center stack"><p>'+tips[libs.indexOf(lib)]+'</p>'+B('Browse all stories','browse()','primary')+'</div>'
+ }
+ if(lib!=='Unlocked')return grid(ids,lib==='Continue watching')
+ return ids.map(i=>'<section class="episodeRows"><h2>'+esc(cat[i].name)+'</h2>'+
+  s.grants.filter(x=>x.startsWith(i+':')).map(x=>Number(x.split(':')[1])).filter(e=>valid(i,e)).sort((a,b)=>a-b)
+   .map(e=>B('Episode '+e+' · Unlocked','watch('+i+','+e+')','listItem','Play')).join('')+'</section>').join('')
+}
 async function clearHistory(){
  if(!guest){
   try{if(!(await fetch('/viewing',{method:'DELETE',headers:{Accept:'application/json','X-CSRF-TOKEN':$('meta[name=csrf-token]').content}})).ok)throw Error()}
   catch{return say('Could not clear account history. Try again.')}
  }
  s.history={};s.positions={};save();dlg.close();render()}
-function confirmAction(label,fn){modal(label,'<p>This clears your viewing list. Aggregate viewing statistics are retained.</p>'+B('Confirm','','primary')+B('Cancel','dlg.close()'));dlg.querySelector('.primary').onclick=fn}
+function confirmAction(label,fn){modal(label,'<p>This clears your viewing list. Aggregate viewing statistics are retained.</p>'+B('Clear history','','primary')+B('Cancel','dlg.close()'));dlg.querySelector('.primary').onclick=fn}
 function pref(key,label){return `<label class="between listItem"><span class="grow">${label}</span><input type="checkbox" ${s[key]?'checked':''} onchange="s['${key}']=this.checked;save()"></label>`}
 function profile(){
  const workspace=viewer.role==='admin'?'<a href="/admin">Admin console</a>':viewer.role==='creator'?'<a href="/creator">Creator Studio</a>':''
  return `<div class="profile stack wide"><h1>Profile</h1>
- <section class="panel stack">${guest?'<p>Sign in to sync playback across devices.</p><a class="primary" href="/login">Sign in</a><a href="/login?join=1">Create an account</a>':'<p>'+balance()+' · Test coins only</p>'+workspace+'<button form="logout" class="btn">Sign out</button>'}</section>
+ <section class="panel stack">${guest?'<p>Sign in to sync playback across devices.</p><a class="primary" href="/login">Sign in</a><a href="/login?join=1">Create an account</a>':'<p>Member #'+esc(viewer.id)+'</p><p>'+balance()+' · Test coins only</p>'+workspace+'<button form="logout" class="btn">Sign out</button>'}</section>
  <section class="panel stack"><h2>Playback</h2>${pref('autoplay','Autoplay unlocked episodes')}
- <p>18+ titles are ${viewer.adult?'visible':'hidden'} on this session.</p>
+ <p>18+ titles are ${viewer.adult?'visible':'hidden'} for this session. You can change this here at any time.</p>
  <button class="btn" form="audience">${viewer.adult?'Hide adult titles':'I am 18 or older · Show adult titles'}</button></section>
  <section class="panel stack"><h2>Viewing data</h2><p>Playback progress helps measure completion and next-day returns. Guest history stays on this device. Signed-in progress syncs across devices.</p>
- ${B('Clear watch history',"confirmAction('Clear history?',clearHistory)")}</section></div>`
+ ${Object.keys(s.history).length?B('Clear watch history',"confirmAction('Clear history?',clearHistory)") : ''}</section></div>`
 }
 let previousPage=''
 function render(){

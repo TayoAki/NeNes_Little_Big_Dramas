@@ -18,7 +18,7 @@ function episodes(i,current=s.history[i]?.e,group=Math.floor(((current||1)-1)/30
 function rangePage(el,i,e,j){el.closest('.episodeBlock').outerHTML=episodes(i,e,j)}
 function share(i){
  const episode=active?.i===i?active.e:null
- const url=location.href.split('#')[0]+(episode?'#play/'+i+'/'+episode:'#series/'+i)
+ const url=(viewer.shareUrl && viewer.shareUrl.replace(/\/+$/, '')+'/' || location.origin+'/')+(episode?'#play/'+i+'/'+episode:'#series/'+i)
  modal(episode?'Share episode '+episode:'Share series','<input readonly id="link" value="'+esc(url)+'">'+B('Copy link','copyLink()','primary','Copy'))
 }
 function watch(i,e=resumeEpisode(i)){
@@ -132,15 +132,15 @@ function player(i,e){
  if(!url&&active.t>=20)active.t=0
  paused=blocked||!!url
  const artwork=`<img src="${c.img}" style="object-position:${i?50:74}% 35%" alt="">`
- const top=`<div class="filmTop row">${X('ArrowLeft','exitPlayer()','Back')}<div class="grow"><b>${esc(c.name)}</b><br><small>Episode ${e} of ${c.count} ${c.clips?'· '+esc(c.clips[e-1].label):c.preview?'· Story preview':'· Trailer clip'}</small></div>${blocked?'':X('Settings2','settings()','Playback settings')}</div>`
- const lockView=`<div class="lockedView stack"><h2>${I('LockKeyhole')} Episode ${e}</h2><p>Unlock this episode to keep watching.</p>${B('Unlock episode','lock('+i+','+e+')','primary')+B('Choose another episode','drawer()','btn','LayoutGrid')}</div>`
+ const top=`<div class="filmTop row">${X('ArrowLeft','exitPlayer()','Back')}<div class="grow"><b>${esc(c.name)}</b><br><small>Episode ${e} of ${c.count} ${c.clips?'· '+esc(c.clips[e-1].label):teaser(c)?'· Teaser':c.preview?'· Story preview':'· Trailer clip'}</small></div>${blocked?'':X('Settings2','settings()','Playback settings')}</div>`
+ const lockView=`<div class="lockedView stack"><h2>${I('LockKeyhole')} Episode ${e}</h2><p>Unlock for ${priceText(s.price)} · Test coins only</p>${B('Unlock episode','lock('+i+','+e+')','primary')+B('Choose another episode','drawer()','btn','LayoutGrid')}</div>`
  const nav=`<div class="side stack">${X('ChevronUp','stepEpisode(-1)','Previous episode')+X('ChevronDown','stepEpisode(1)','Next episode')+B(flag(i,'liked'),"toggle("+i+",'liked')",'liked'+i)+B(flag(i,'saved'),'toggle('+i+')','saved'+i)+X('Share2','share('+i+')','Share episode')}</div>`
  const ctrl=`<button class="tap" aria-label="Toggle playback" onclick="pause(!paused)"></button>${nav}<div class="controls">
  <input aria-label="Seek" type="range" min="0" max="20" step=".1" id="seek" oninput="seekTo(+this.value)">
  <div class="row"><button id="pause" aria-label="Play or pause" onclick="pause(!paused)">${I('Pause')}</button>
  ${X('RotateCcw','seekTo(active.t-10)','Rewind 10 seconds','')}<small id="time" class="grow"></small>
  ${B(s.speed+'×','settings()','rate')+X('Maximize','fitVideo()','Change video framing','framing')+(url?X(s.muted?'VolumeX':'Volume2','mute(this)','Toggle audio','audio'):'')+X('Maximize','expandStage()','Toggle full screen','expand')}</div>
- ${B('Episodes · '+e+' / '+c.count,'drawer()','mobile wide episodeLink','LayoutGrid')}</div><p id="line"></p><span class="waiting" role="status"></span>${B('Tap for sound','mute()','soundHint','VolumeX')}`
+ ${B('Episodes · '+e+' / '+c.count,'drawer()','mobile wide episodeLink','LayoutGrid')+B('•••','playerActions()','mobile moreActions','','More actions')}</div><p id="line"></p><span class="waiting" role="status"></span>${B('Tap for sound','mute()','soundHint','VolumeX')}`
  app.innerHTML=header('')+`<main class="cinema ${!blocked?'withFilm':''}"><img class="backdrop" src="${poster}" alt=""><div class="screen">${url?'<video playsinline preload="metadata" poster="'+poster+'"></video>':artwork}${top}${blocked?lockView:ctrl}</div>${episodePanel(i,e)}</main>`
  if(blocked){lock(i,e);return}
  const v=$('video'),frame=$('.screen')
@@ -152,10 +152,10 @@ function player(i,e){
   $('.waiting').textContent='Loading video…'
   v.onvolumechange=()=>{if(active===view)audioState(v)}
   const episode=c.clips?.[e-1]
-  for(const language of episode?.languages||[]){
+  for(const language of trackLanguages(c,e)){
    const track=document.createElement('track')
    track.kind='subtitles';track.srclang=track.label=language
-   track.src='/captions/'+episode.id+'/'+language+'.vtt'
+   track.src=c.sample?'/samples/'+c.sample+e+'.vtt':'/captions/'+episode.id+'/'+language+'.vtt'
    v.append(track)
   }
   v.onloadedmetadata=()=>{
@@ -227,7 +227,7 @@ function credits(i){
 }
 function selectTrack(video){
  const tracks=Array.from(video.textTracks).filter(t=>t.kind==='subtitles')
- const selected=s.language==='off'?null:tracks.find(t=>t.language===s.language)||tracks[0]
+ const selected=s.language==='off'||(s.language==='auto'&&cat[active.i].sample==='w')?null:tracks.find(t=>t.language===s.language)||tracks[0]
  for(const track of tracks)track.mode=track===selected?'showing':'disabled'
 }
 function applyQuality(hls){
@@ -251,15 +251,23 @@ function stepEpisode(delta){
  if(e+delta<1||e+delta>cat[i].count)return say(delta>0?'Last episode':'First episode')
  watch(i,e+delta)
 }
+function playerActions(){
+ const {i,e}=active
+ modal(cat[i].name+' · Episode '+e,
+  B(flag(i,'liked'),"toggle("+i+",'liked')",'btn liked'+i)+
+  B(flag(i,'saved'),'toggle('+i+')','btn saved'+i)+
+  B('Share episode','share('+i+')','btn','Share2'))
+}
 function drawer(){
  const {i,e}=active
  modal(cat[i].name,'<small>Episode '+e+' of '+cat[i].count+' · '+cat[i].free+' free</small>'+episodes(i,e)+summary(i)+credits(i))
  dlg.className='drawer'
 }
+function trackLanguages(c,e){return c.sample==='w'?['en']:c.clips?.[e-1]?.languages||[]}
 function settings(){
  const {i,e,hls}=active
  const episode=cat[i].clips?.[e-1]
- const languages=episode?.languages||[]
+ const languages=trackLanguages(cat[i],e)
  const heights=[...new Set((hls?.levels||[]).map(x=>x.height).filter(Boolean))]
  const choice=(value,label,current)=>'<option value="'+esc(value)+'" '+(current===value?'selected':'')+'>'+esc(label)+'</option>'
  const quality=heights.length?'<label>Video quality<select onchange="chooseQuality(this.value)">'+choice('auto','Auto',s.quality)+choice('saver','Data saver',s.quality)+heights.map(n=>choice(String(n),n+'p',s.quality)).join('')+'</select></label>':
@@ -332,7 +340,7 @@ function lock(i,e){
  }
  modal('Unlock episode '+e,`<p>${esc(cat[i].name)} · ${balance()} available</p>
  <small>Test coins only. No real charges.</small>
- ${B('Unlock for '+priceText(s.price),'reviewSpend('+i+','+e+')','primary','LockKeyhole')}`)
+ ${B('Review unlock · '+priceText(s.price),'reviewSpend('+i+','+e+')','primary','LockKeyhole')}`)
  dlg.className='unlock'
 }
 async function spend(i,e){
@@ -349,7 +357,7 @@ async function spend(i,e){
   const result=await response.json()
   s.coins=result.coins
   if(!openEp(i,e))s.grants.push(key(i,e))
-  if(button.isConnected && dlg.open)grant(i,e)
+  if(button.isConnected && dlg.open){grant(i,e);say('Unlocked · '+balance()+' left')}
  }catch(err){say('Could not confirm unlock. Refresh and retry.')}
  finally{button.disabled=false}
 }

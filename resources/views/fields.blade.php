@@ -6,6 +6,8 @@
 <label>Free episodes from the start<input type="number" min="1" max="30" required name="free_count" value="{{ old('free_count',$show->free_count??1) }}"></label>
 <small>Each later episode costs {{ config('viewer.unlock_price') }} test coins. Set 30 for an entirely free series.</small>
 <label>Audience<select name="rating">@foreach(['all'=>'All audiences','18+'=>'Adults only · 18+'] as $value=>$label)<option value="{{ $value }}" @selected(old('rating',$show->rating??'all')===$value)>{{ $label }}</option>@endforeach</select></label>
+</fieldset>
+<fieldset class="stack"><legend>Rights · required before submission</legend>
 <label>License or rights reference<input name="rights_ref" maxlength="250" placeholder="Agreement ID or original work declaration" value="{{ old('rights_ref',$show->rights_ref??'') }}"></label>
 <label>First licensed day · UTC<input type="date" name="starts" value="{{ old('starts',$show->starts??'') }}"></label>
 <label>Last licensed day · UTC<input type="date" name="ends" value="{{ old('ends',$show->ends??'') }}"></label>

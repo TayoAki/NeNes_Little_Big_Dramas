@@ -5,6 +5,17 @@
 <a href="{{ $show->owner_id===auth()->id()?'/creator':'/admin' }}">← Back to series</a>
 <div class="actions"><h1>{{ $show->title }}</h1><span class="pill {{ $show->status }}">{{ ucfirst($show->status) }}</span></div>
 <p>{{ $show->genre }} · {{ $show->owner }}</p>
+@if($editing)
+<nav class="actions" aria-label="Draft sections">
+<a href="#details">Details</a><a href="#upload">Upload</a>
+@if(count($episodes))<a href="#episodes">Episodes &amp; subtitles</a>@endif
+<a href="#submit">Submit</a>
+</nav>
+@elseif($show->status==='published')
+<a href="/#series/{{ 100+$show->id }}">Open in viewer →</a>
+@elseif($show->status==='review' && !auth()->user()->can('admin'))
+<p>Awaiting a decision. Return here for review notes.</p>
+@endif
 @if($show->feedback)<div class="notice">Review notes · {{ $show->feedback }}</div>@endif
 @php($stats=\App\Http\Controllers\ViewingController::stats($show->id))
 <details class="panel"><summary>Audience insights · {{ $stats['total'] }} viewers</summary>
@@ -16,7 +27,7 @@
 <small>Counts use signed-in accounts and separate guest sessions. Replays and overlapping intervals count once toward completion.</small>
 </details>
 <div class="columns"><div>
-<section class="panel">
+<section class="panel" id="details">
 @if($show->cover)<img class="cover" alt="Series cover" src="/media/{{ $show->cover }}">@endif
 @if($editing)
 <form method="post" class="stack" enctype="multipart/form-data">@csrf
@@ -35,7 +46,7 @@
 </section></div>
 <div>
 @if($editing)
-<section class="panel">
+<section class="panel" id="upload">
 @if($stream)
 @include('stream-upload')
 @elseif($pending)
@@ -50,7 +61,7 @@
 @endif
 </section>
 @endif
-<section class="panel"><h2>Episodes · {{ count($episodes) }}</h2>
+<section id="episodes" class="panel"><h2>Episodes · {{ count($episodes) }}</h2>
 @forelse($episodes as $episode)
 <div class="episode"><b>{{ $episode->position }}. {{ $episode->label }}</b>
 @if($episode->stream_state==='ready')
@@ -69,7 +80,7 @@
 @empty<p>Upload your first episode to preview it here.</p>@endforelse
 </section>
 @if($editing)
-<section class="panel"><h2>Submit for review</h2><p>Save your edits first. Submitting locks this draft until an admin reviews it. The first {{ $show->free_count }} episodes are free.</p>
+<section id="submit" class="panel"><h2>Submit for review</h2><p>Save your edits first. Submitting locks this draft until an admin reviews it. Free episodes from the start · {{ $show->free_count }}</p>
 <form method="post">@csrf<input type="hidden" name="action" value="submit">
 <button class="hot" @disabled(!$show->episodes||!$show->cover||$pending)>Submit for review</button></form></section>
 @elseif($show->status==='review' && !auth()->user()->can('admin'))
@@ -81,7 +92,7 @@
 @if($show->status==='review')
 <p>Check the cover, playback and publishing rights before release.</p>
 <form method="post" action="/admin/series/{{ $show->id }}">@csrf<label><input type="checkbox" style="width:auto" required name="approve_rights" value="1"> I checked the license, territories, dates and rating.</label><button class="hot" name="decision"  value="publish">Publish series</button></form>
-@else<a href="/#series/{{ 100+$show->id }}">Open in viewer</a>@endif
+@else<p>Unpublishing removes viewer access, including previously unlocked episodes, while the series is offline.</p>@endif
 <form class="stack" method="post" action="/admin/series/{{ $show->id }}">@csrf
 <label>Feedback for creator<textarea name="feedback" required maxlength="600" rows="3"></textarea></label>
 <button name="decision" value="{{ $show->status==='review'?'return':'unpublish' }}">{{ $show->status==='review'?'Request changes':'Unpublish and return to draft' }}</button>

@@ -388,3 +388,21 @@ header .bar .worklink:hover{background:#ae0930}
  .showDetails .actions .btn svg{display:none}
  .showDetails .actions .primary{white-space:normal}
 }
+
+/* Give metadata its own line on narrow cards without losing the info target. */
+.card .caption .nameLink small{display:block;white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.card .caption .nameLink{height:auto}
+@media(max-width:760px){
+ .grid:not(.resumeGrid){grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr))}
+ .card:not(.resumeCard) .caption .nameLink{padding:6px 0;min-height:44px}
+ .card:not(.resumeCard) .caption .infoLink{width:40px;min-height:44px}
+ .withFilm .controls .episodeLink{width:calc(100% - 54px)}
+ .withFilm .controls .moreActions{position:absolute;bottom:max(9px,env(safe-area-inset-bottom));right:12px;width:46px;background:#ffffff20;border-radius:9px;letter-spacing:2px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .withFilm .controls .moreActions{display:flex;position:absolute;bottom:76px;right:12px;background:#080809bf}
+}
+.releaseFeature{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:4vw;margin-top:24px}
+.releaseFeature img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:75% center;border-radius:14px}
+.releaseFeature .episodeRows{max-width:none}
+@media(max-width:760px){.releaseFeature{grid-template-columns:1fr}.releaseFeature img{aspect-ratio:16/9}}

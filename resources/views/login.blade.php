@@ -17,6 +17,7 @@
 @else
 <p>Watch free episodes without an account. New accounts get 30 test coins.</p>
 @endif
+@if(session('status'))<p role="status">{{ session('status') }}</p>@endif
 @if($errors->any())<div role="alert">{{ $errors->first() }}</div>@endif
 <label>Email<input required type="email" name="email" autocomplete="email" value="{{ old('email') }}"></label>
 <label>Password<input required type="password" name="password" autocomplete="{{ request()->boolean('join')?'new-password':'current-password' }}"></label>
@@ -32,6 +33,7 @@ Keep guest watch history, likes and saves on this device
 @if(request()->boolean('join'))
 <button class="primary">Create account</button><p class="switch">Already registered? <a href="{{ url('/login').($play ? '?'.http_build_query($params) : '') }}">Sign in</a></p>
 @else
+<a href="/forgot-password{{ $params ? '?'.http_build_query($params) : '' }}">Forgot password?</a>
 <button class="primary">Sign in</button><p class="switch">New here? <a href="/login?{{ http_build_query(['join' => 1] + $params) }}">Create an account</a></p>
 @endif
 <a style="text-align:center" href="/">Keep browsing for free</a>
