@@ -270,7 +270,7 @@ function settings(){
 }
 function changeSpeed(value){s.speed=Number(value);save();$('.rate').textContent=s.speed+'×'}
 
-function details(i){let c=cat[i],h=s.history[i];modal(c.name,`<img class="cover" style="object-position:${i?'50':'75'}% 30%" src="${c.img}" alt="">${meta(i)}<p>${esc(c.plot)}</p><div class="actions">${B(h&&!h.done?'Resume E'+resumeEpisode(i):'Watch now','watch('+i+')','primary solid','Play')+B(flag(i,'saved'),'toggle('+i+')','btn saved'+i)+X('Share2','share('+i+')','Share')}</div>${summary(i)}<h3>Episodes</h3>${episodes(i)}${credits(i)}`)}
+function details(i){let c=cat[i],h=s.history[i];modal(c.name,`${teaser(c)?'<div class="artCover">'+art(c)+'</div>':'<img class="cover" style="object-position:65% 32%" src="'+esc(c.img)+'" alt="">'}${meta(i)}<p>${esc(c.plot)}</p><div class="actions">${B(!openEp(i,resumeEpisode(i))?'Unlock E'+resumeEpisode(i):h&&!h.done?'Resume E'+resumeEpisode(i):teaser(c)?'Play teaser':'Watch now','watch('+i+')','primary solid','Play')+B(flag(i,'saved'),'toggle('+i+')','btn saved'+i)+X('Share2','share('+i+')','Share')}</div>${summary(i)}<h3>Episodes</h3>${episodes(i)}${credits(i)}`)}
 function summary(i){
  const c=cat[i],left=Array.from({length:c.count},(_,j)=>j+1).filter(e=>!openEp(i,e)).length
  return `<div class="panel"><b>Finish this story</b><p>${c.sample?Math.ceil(remaining(i))+'s left · ':''}${c.free} free episode${c.free===1?'':'s'}</p><small>${left?left+' locked · '+priceText(left*s.price)+' total':c.count===c.free?'All episodes are free':'All episodes unlocked'}</small></div>`

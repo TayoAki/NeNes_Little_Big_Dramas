@@ -125,63 +125,146 @@ function modal(title,html){dlg.className="";if(active)holdVideo();document.body.
 dlg.onclick=e=>{if(e.target===dlg&&e.clientX<dlg.getBoundingClientRect().left||e.target===dlg&&e.clientX>dlg.getBoundingClientRect().right)dlg.close()}
 const logo=()=>B('<span>NeNes</span>',"go('Home')",'logo')
 function header(page){
- const nav=[['Home','House'],['Explore','Compass'],['My List','Bookmark'],['Profile','User']].map(([name,icon])=>
-  `<a href="#${encodeURIComponent(name)}" ${name===page?'aria-current="page"':''}>${I(icon)}${name}</a>`).join('')
- const access=guest?'<a class="worklink" href="/login">Sign in</a>':`<b class="gold">${balance()}</b>`
- return `<header>${logo()}<nav class="viewerNav" aria-label="Main">${nav}</nav><div class="bar">${X('Search','searchBox()','Search dramas')}${access}</div></header>`
+ const nav=[['Home','House'],['Explore','Compass'],['New Episodes','Clapperboard'],['Collections','LayoutGrid'],['My List','Bookmark']].map(([name,icon])=>
+  `<a href="#${encodeURIComponent(name)}" aria-label="${name}" ${name===page?'aria-current="page"':''}>${I(icon)}${name==='New Episodes'?'New<span> Episodes</span>':name}</a>`).join('')
+ const access=guest?'<a class="worklink" href="/login">Sign in</a>':''
+ const account=`<details class="account"><summary aria-label="Account menu">${I('User')}</summary><div class="accountSheet">
+ <strong>${guest?'Guest on this device':balance()+' · Test balance'}</strong>
+ ${guest?'<small>Your list and progress stay on this device.</small><a href="/login?join=1">Create an account</a>':''}
+ <a href="#Profile">${guest?'Playback settings':'Profile & settings'}</a>
+ ${viewer.role==='admin'?'<a href="/admin">Admin console</a>':viewer.role==='creator'?'<a href="/creator">Creator Studio</a>':''}
+ ${guest?'':'<button form="logout">Sign out</button>'}</div></details>`
+ return `<header>${logo()}<nav class="viewerNav" aria-label="Main">${nav}</nav><div class="bar">${X('Search','searchBox()','Search dramas')}${access}${account}</div></header>`
 }
+document.addEventListener('click',ev=>{
+ const menu=$('.account[open]')
+ if(menu&&(!menu.contains(ev.target)||ev.target.closest('a,button')))menu.open=false
+})
+document.addEventListener('keydown',ev=>{
+ const menu=$('.account[open]')
+ if(ev.key==='Escape'&&menu){menu.open=false;menu.querySelector('summary').focus()}
+})
 window.addEventListener('scroll',()=>document.querySelector('header')?.classList.toggle('scrolled',window.scrollY>32),{passive:true})
 
-const balance=()=>s.coins+s.bonus+' coins',meta=i=>`<div class="meta">${esc(cat[i].genre)} <span>·</span> ${cat[i].count} episodes <span>·</span> <b>${cat[i].preview?'Story preview':cat[i].free+' free'}</b></div>`
+const balance=()=>s.coins+s.bonus+' coins',meta=i=>`<div class="meta">${esc(cat[i].genre)} <span>·</span> ${episodesText(cat[i])} <span>·</span> <b>${cat[i].preview?(teaser(cat[i])?'Illustrated teaser':'Illustrated story'):cat[i].free+' free'}</b></div>`
 const mark=(i,k='saved')=>s[k].includes(i)
 function toggle(i,k='saved'){s[k]=mark(i,k)?s[k].filter(x=>x!==i):[...s[k],i];save();document.querySelectorAll('.'+k+i).forEach(el=>el.innerHTML=flag(i,k));say(mark(i,k)?k==='saved'?'Saved to My List':'Liked':'Removed')}
 const flag=(i,k)=>k==='liked'?I('Heart')+(mark(i,k)?'Liked':'Like'):I(mark(i)?'Check':'Plus')+(mark(i)?'Saved':'My List')
 function resumeEpisode(i){
  const h=s.history[i]
  if(!h||h.done)return 1
- return Math.min(cat[i].count,h.e+(h.t>=h.duration-.25?1:0))
+ return Math.min(cat[i].count,h.e+(h.t>=h.duration-.25||h.watched?1:0))
 }
+const teaser=c=>c.preview&&c.sample!=='w'
+const lengthText=sec=>sec>=60?Math.ceil(sec/60)+' min':Math.ceil(sec)+'s'
+const episodesText=c=>c.count+' episode'+(c.count===1?'':'s')
+function progressFor(i){
+ const e=resumeEpisode(i),c=cat[i],h=position(i,e)
+ const duration=h?.duration||c.durations?.[e-1]||0
+ const left=Math.max(0,duration-(h?.t||0))
+ const label=c.clips?.[e-1]?.label
+ return {e,pct:duration?Math.max(0,Math.min(100,(h?.t||0)/duration*100)):0,
+  title:'Episode '+e+(label?' · '+esc(label):''),
+  time:!openEp(i,e)?'Locked':left?lengthText(left)+' left':'Up next'}
+}
+const track=p=>`<span class="watchTrack"><span style="width:${p.pct}%"></span></span>`
 function heroView(){
- const i=sampleIds[0],c=cat[i],h=s.history[i]
- const e=resumeEpisode(i)
- const label=h&&!h.done?(openEp(i,e)?'Resume E'+e:'Unlock E'+e):'Watch free'
+ const i=sampleIds[0],c=cat[i],p=progressFor(i),unfinished=historyIds().includes(i)
+ const label=unfinished?(!openEp(i,p.e)?'Unlock episode '+p.e:p.pct?'Resume watching':'Watch episode '+p.e):s.history[i]?.done?'Watch again':'Watch free'
  return `<section class="hero premiere">
- <picture><source media="(max-width:760px)" srcset="/brand/portrait.webp?v=2"><img fetchpriority="high" src="/brand/wedding.webp" alt=""></picture>
- <div class="feature"><div class="eyebrow">Tonight’s pick</div>
+ <picture><img fetchpriority="high" src="/brand/wedding.webp" alt=""></picture>
+ <div class="feature"><div class="eyebrow">${unfinished?'Continue watching':'NeNe’s pick of the week'}</div>
  <h1><button onclick="details(${i})" aria-label="The Plus One series details">The <span>Plus One</span></button></h1>
- <p>${c.plot}</p>
- <div class="meta">Romance &nbsp; · &nbsp; 2-part preview &nbsp; · &nbsp; Episode 1 free</div>
- <div class="actions">${B(label,'watch('+i+')','playpill solid','Play')+B(flag(i),'toggle('+i+')','btn saved'+i)}</div>
+ <p>${esc(c.plot)}</p>
+ <div class="meta">Romance · 2 illustrated episodes · E1 free</div>
+ ${unfinished?`<div class="heroResume">${p.title} · ${p.time}${track(p)}</div>`:''}
+ <div class="actions">${B(label,'watch('+i+')','playpill solid',openEp(i,p.e)?'Play':'LockKeyhole')+B('More info','details('+i+')','btn','Info')+B(flag(i),'toggle('+i+')','btn saved'+i)}</div>
  </div></section>`
 }
-function card(i,n=0,cont=false){
- const c=cat[i],h=s.history[i]
- return `<article class="card ${c.preview?'story':''}">
- <button class="playCard" aria-label="Play ${esc(c.name)}" onclick="watch(${i})">
- <span class="poster"><img loading="lazy" src="${c.img}" alt="" style="object-position:${i?50:74}% 35%">
- ${n?'<span class="rank">'+n+'</span>':''}
- ${c.preview?(c.sample==='w'?'<span class="storyTitle">The Plus One</span>':''):'<span class="tag">'+c.free+' free</span>'}
- <span class="quickPlay solid">${I('Play')}</span>
- ${cont?'<span class="progress" style="width:'+Math.min(100,h.t/(h.duration||20)*100)+'%"></span>':''}</span>
- </button>
- <div class="caption">${B('<strong>'+esc(c.name)+'</strong><small>'+(cont?'Resume · E'+resumeEpisode(i)+' of '+c.count:esc(c.genre)+' · '+(c.preview?'Preview':c.count+' eps'))+'</small>','details('+i+')','nameLink')+X('Info','details('+i+')','Details for '+c.name,'infoLink')}</div></article>`
+const titles={r:'Reunion<br>Rules',h:'After Hours',t:'The Last<br>Toast',d:'Double Life',f:'Family<br>Money',c:'Second<br>Chances'}
+function art(c){
+ if(teaser(c))return `<span class="keyart key-${c.sample}" aria-hidden="true"><span class="still"></span><span class="lettering">${titles[c.sample]}</span></span>`
+ return `<img loading="lazy" src="${esc(c.img)}" alt="">${c.sample==='w'?'<span class="storyTitle">The Plus One</span>':''}`
 }
-
-const grid=(ids,cont=false)=>ids.length?'<div class="grid">'+ids.map(i=>card(i,0,cont)).join('')+'</div>':'<div class="panel center stack"><h3>Nothing here yet</h3>'+B('Browse all stories',"browse('All')",'primary')+'</div>'
+function badge(c){
+ const age=(Date.parse(today())-Date.parse(c.published))/86400000
+ return age>=0&&age<14?'New series':c.free?c.free+' free':'Locked'
+}
+function card(i,n=0,cont=false){
+ const c=cat[i],p=progressFor(i)
+ const label=cont?(openEp(i,p.e)?'Resume ':'Unlock '):'Play '
+ const sub=cont?p.title+' · '+p.time:esc(c.genre)+' · '+(teaser(c)?lengthText(c.durations[0]):episodesText(c))
+ return `<article class="card ${c.preview?'story':''} ${cont?'resumeCard':''}">
+ <button class="playCard" aria-label="${label+esc(c.name)}" onclick="watch(${i})">
+ <span class="poster">${art(c)}
+ ${n?'<span class="rank">'+n+'</span>':''}
+ ${!cont&&!c.preview?'<span class="tag">'+badge(c)+'</span>':''}
+ <span class="quickPlay solid">${I(openEp(i,p.e)?'Play':'LockKeyhole')}</span>
+ ${cont?track(p):'<span class="synopsis">'+esc(c.plot)+'</span>'}</span>
+ </button>
+ <div class="caption">${B('<strong>'+esc(c.name)+'</strong><small>'+sub+'</small>','details('+i+')','nameLink')+X('Info','details('+i+')','Details for '+c.name,'infoLink')}</div></article>`
+}
+const grid=(ids,cont=false)=>ids.length?'<div class="grid '+(cont?'resumeGrid':'')+'">'+ids.map(i=>card(i,0,cont)).join('')+'</div>':'<div class="panel center stack"><h3>Nothing here yet</h3>'+B('Browse all stories',"browse('All')",'primary')+'</div>'
 const remaining=i=>Math.max(0,cat[i].durations.slice((s.history[i]?.e||1)-1).reduce((x,y)=>x+y,0)-(s.history[i]?.t||0))
-function rail(title,ids,rank=false,cont=false){
+function rail(title,ids,rank=false,cont=false,note=''){
  if(!ids.length)return ''
- return `<section class="section"><div class="between"><h2>${title}</h2><div class="row">
- ${ids.length>6?X('ChevronLeft','shiftShelf(this,-1)','Scroll left','desktop')+X('ChevronRight','shiftShelf(this,1)','Scroll right','desktop'):''}</div></div>
+ return `<section class="section ${cont?'resumeShelf':''}"><div class="between"><div><h2>${esc(title)}</h2>${note?'<p class="shelfNote">'+esc(note)+'</p>':''}</div><div class="row">
+ ${ids.length>(cont?3:4)?X('ChevronLeft','shiftShelf(this,-1)','Scroll left','desktop')+X('ChevronRight','shiftShelf(this,1)','Scroll right','desktop'):''}</div></div>
  <div class="rail">${ids.map((i,j)=>card(i,rank?j+1:0,cont)).join('')}</div></section>`
 }
 function shiftShelf(el,dir){
  const rail=el.closest('section').querySelector('.rail')
  rail.scrollBy({left:rail.clientWidth*.9*dir,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 }
+function resumeShelf(ids){
+ if(ids.length!==1)return rail('Continue watching',ids,false,true)
+ const i=ids[0],c=cat[i],p=progressFor(i)
+ return `<section class="soloResume" aria-label="Continue watching">
+ <button class="playCard" onclick="watch(${i})" aria-label="Resume ${esc(c.name)}"><span class="poster">${art(c)}<span class="quickPlay solid">${I(openEp(i,p.e)?'Play':'LockKeyhole')}</span>${track(p)}</span></button>
+ <button class="resumeText" onclick="watch(${i})"><small>Continue watching</small><strong>${esc(c.name)}</strong><span>${p.title} · ${p.time}</span></button>
+ <p>${esc(c.plot)}</p>${X('Info','details('+i+')','Details for '+c.name)}
+ </section>`
+}
+const teaserIds=sampleIds.slice(1)
+function picks(){
+ return rail('NeNe’s Picks',teaserIds,false,false,'Coming soon · Free 24-second teasers')
+}
+function themed(title,pattern,ids=all()){
+ return rail(title,ids.filter(i=>pattern.test(cat[i].genre+' '+cat[i].plot)),false,false,'Illustrated teasers and available episodes')
+}
+function recommendations(){
+ const recent=Object.keys(s.history).map(Number).filter(i=>all().includes(i)&&
+  (s.history[i].watched||s.history[i].t>=Math.min(10,s.history[i].duration/2))).sort((a,b)=>s.history[b].at-s.history[a].at)
+ for(const i of recent){
+  const similar=all().filter(j=>!s.history[j]&&cat[j].genre===cat[i].genre)
+  if(similar.length)return rail('Because you watched '+cat[i].name,similar,false,false,'More '+cat[i].genre.toLowerCase()+' stories')
+ }
+ return ''
+}
 function home(){
-
- return heroView()+'<main class="page">'+rail('Continue watching',historyIds(),false,true)+rail('NeNe’s Picks',sampleIds.slice(1))+rail('Creator releases',creatorIds)+moreButton()+'</main>'
+ const unfinished=historyIds().filter(i=>i!==sampleIds[0])
+ const trending=creatorIds.filter(i=>cat[i].trend).sort((a,b)=>cat[b].trend-cat[a].trend)
+ const long=creatorIds.filter(i=>cat[i].count>=5)
+ return heroView()+'<main class="page">'+resumeShelf(unfinished)+picks()+
+ (trending.length>=3?rail('Trending Now',trending.slice(0,10),false,false,'Most viewed creator series this week'):'')+
+ rail('New Episodes',creatorIds.slice(0,12),false,false,'Latest creator releases')+
+ (creatorIds.length?themed('Love, Lies & Betrayal',/romance|betrayal|wedding|love/i,creatorIds):'')+
+ recommendations()+rail('Bingeworthy Series',long,false,false,'Five episodes or more')+
+ (creatorIds.length>12?rail('More creator releases',creatorIds.slice(12)):'')+moreButton()+
+ '<a class="collectionLink" href="#Collections">Browse collections '+I('ChevronRight')+'</a></main>'
+}
+function collections(){
+ return '<h1>Collections</h1><p>Big drama. Bigger secrets.</p>'+
+ themed('Love, Lies & Betrayal',/romance|betrayal|wedding|love/i)+
+ themed('NeNe’s After Dark',/thriller|mystery|midnight/i)+
+ themed('Family Fortunes',/family|inheritance|company/i)+
+ rail('Coming Soon',teaserIds,false,false,'Free illustrated teasers · Full series dates pending')+moreButton()
+}
+function releases(){
+ const i=sampleIds[0]
+ return '<h1>New Episodes</h1>'+rail('Latest creator releases',creatorIds)+moreButton()+
+ '<h2>The Plus One</h2><p>Two illustrated episodes · Start free</p><div class="episodeRows">'+
+ cat[i].durations.map((d,j)=>B('<span>Episode '+(j+1)+' · '+lengthText(d)+'</span><small>'+(openEp(i,j+1)?'Watch':'Unlock')+'</small>','watch('+i+','+(j+1)+')','listItem',openEp(i,j+1)?'Play':'LockKeyhole')).join('')+'</div>'
 }
 function browse(){filter='All';q='';sort='Featured';go('Explore')}
 const tabs=(arr,val,fn)=>'<div class="tabs">'+arr.map((x,j)=>B(esc(x),fn+'('+j+')','tab '+(x===val?'on':''))).join('')+'</div>'
@@ -196,7 +279,8 @@ function filtered(){
 }
 function results(){
  const ids=filtered()
- return ids.length?'<p class="total">'+ids.length+' series</p>'+grid(ids):'<div class="center stack"><h2>No matching dramas</h2>'+B('Clear filters','browse()','primary')+'</div>'
+ const episodes=ids.filter(i=>!teaser(cat[i])), upcoming=ids.filter(i=>teaser(cat[i]))
+ return ids.length?(episodes.length?'<h2>Available episodes</h2>'+grid(episodes):'')+(upcoming.length?'<h2>Coming Soon</h2><p>Watch the free illustrated teasers.</p>'+grid(upcoming):''):'<div class="center stack"><h2>No matching dramas</h2>'+B('Clear filters','browse()','primary')+'</div>'
 }
 function searchBox(){browse();setTimeout(()=>$('#query')?.focus(),100)}
 function explore(){
@@ -205,7 +289,7 @@ function explore(){
  <select aria-label="Sort" onchange="sort=this.value;$('#results').innerHTML=results()">${['Featured','A–Z','Fewest episodes'].map(x=>'<option '+(sort===x?'selected':'')+'>'+x+'</option>').join('')}</select></div>
  ${tabs(filters,filter,'changeFilter')}<div id="results" aria-live="polite">${results()}</div>${moreButton()}`
 }
-function library(){let ids=[historyIds(),s.saved,s.liked,[...new Set([...s.grants.map(x=>+x.split(':')[0])])],Object.keys(s.history).map(Number)][libs.indexOf(lib)];return '<h1>My List</h1>'+tabs(libs,lib,'changeLib')+(lib==='History'?B('Clear history',"confirmAction('Clear history?',clearHistory)"):'')+grid(ids.filter(i=>all().includes(i)),lib==='Continue watching')}
+function library(){let ids=[historyIds(),s.saved,s.liked,[...new Set([...s.grants.map(x=>+x.split(':')[0])])],Object.keys(s.history).map(Number)][libs.indexOf(lib)];return '<h1>My List</h1>'+(guest?'<p>Saved on this device. <a href="/login">Sign in</a> to sync viewing progress.</p>':'')+tabs(libs,lib,'changeLib')+(lib==='History'?B('Clear history',"confirmAction('Clear history?',clearHistory)"):'')+grid(ids.filter(i=>all().includes(i)),lib==='Continue watching')}
 async function clearHistory(){
  if(!guest){
   try{if(!(await fetch('/viewing',{method:'DELETE',headers:{Accept:'application/json','X-CSRF-TOKEN':$('meta[name=csrf-token]').content}})).ok)throw Error()}
@@ -230,7 +314,7 @@ function render(){
   stop();dlg.close();app.innerHTML=header('Home')+'<main class="page">Loading titles… '+moreButton()+'</main>'
   return loadReleases(true)
  }
- let fromPlayer=!!active;stop();dlg.close();let [p,i,e]=route();p=(p||'Home').replaceAll('%20',' ');window.scrollTo(0,0);app.className=p==='Home'?'home':'';if(!['Home','play','series','My List','Profile','Explore'].includes(p))p='Home';if(p==='play'&&all().includes(+i))return player(+i,Math.min(cat[i].count,Math.max(1,parseInt(e)||1)));let fn={'Explore':explore,'My List':library,'Profile':profile}[p];if(!['Explore','My List','Profile'].includes(p))fn=null;app.innerHTML=header(fn?p:'Home')+(fn?'<main class="page stack">'+fn()+'</main>':home());if((restoreBrowse||fromPlayer)&&p===previous){restoreBrowse=false;restorePosition()}if(p==='series'&&all().includes(+i))details(+i);if(['play','series'].includes(p)&&!all().includes(+i))say('Series unavailable')}
+ let fromPlayer=!!active;stop();dlg.close();let [p,i,e]=route();p=(p||'Home').replaceAll('%20',' ');window.scrollTo(0,0);app.className=p==='Home'?'home':'';if(!['Home','play','series','My List','Profile','Explore','Collections','New Episodes'].includes(p))p='Home';if(p==='play'&&all().includes(+i))return player(+i,Math.min(cat[i].count,Math.max(1,parseInt(e)||1)));let fn={'Explore':explore,'My List':library,'Profile':profile,'Collections':collections,'New Episodes':releases}[p];if(!['Explore','My List','Profile','Collections','New Episodes'].includes(p))fn=null;app.innerHTML=header(fn?p:'Home')+(fn?'<main class="page stack">'+fn()+'</main>':home());if((restoreBrowse||fromPlayer)&&p===previous){restoreBrowse=false;restorePosition()}if(p==='series'&&all().includes(+i))details(+i);if(['play','series'].includes(p)&&!all().includes(+i))say('Series unavailable')}
 window.onhashchange=render
 
 window.addEventListener('keydown',ev=>{

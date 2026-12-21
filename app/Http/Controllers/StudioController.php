@@ -104,10 +104,28 @@ class StudioController extends Controller
                 $clip->languages = ($languages[$clip->id] ?? collect())->pluck('lang')->all();
             }
 
-            return $published->filter(fn ($s) => isset($media[$s->id]))->values()->map(fn ($s) => ['id' => $s->id, 'name' => $s->title, 'plot' => $s->synopsis, 'genre' => $s->genre, 'img' => '/media/'.$s->cover, 'count' => (int) $s->episodes, 'rating' => $s->rating, 'free' => min($s->episodes, $s->free_count), 'clips' => $media[$s->id]->values()->map(fn ($clip) => (array) $clip)->all()])->all();
+            return $published->filter(fn ($s) => isset($media[$s->id]))->values()->map(fn ($s) => ['id' => $s->id, 'published' => $s->published_at ? substr($s->published_at, 0, 10) : null, 'name' => $s->title, 'plot' => $s->synopsis, 'genre' => $s->genre, 'img' => '/media/'.$s->cover, 'count' => (int) $s->episodes, 'rating' => $s->rating, 'free' => min($s->episodes, $s->free_count), 'clips' => $media[$s->id]->values()->map(fn ($clip) => (array) $clip)->all()])->all();
         };
-        $key = 'catalog:v2:'.hash('sha256', json_encode($set->items()));
+        $key = 'catalog:v3:'.hash('sha256', json_encode($set->items()));
         $shows = Cache::store(config('viewer.shared_store'))->remember($key, 90, $load);
+
+        // Only aggregate the already licensed, visible titles in this page.
+        if ($shows) {
+            $series = array_map(fn ($show) => 'a'.$show['id'], $shows);
+            $trendKey = 'discovery:week:'.$today.':'.hash('sha256', implode(',', $series));
+            $order = Cache::store(config('viewer.shared_store'))->remember($trendKey, 900, function () use ($series) {
+                return DB::table('view_days')->whereIn('series', $series)
+                    ->whereBetween('day', [now('UTC')->subDays(6)->toDateString(), now('UTC')->toDateString()])
+                    ->groupBy('series')->havingRaw('count(distinct audience) >= 10')
+                    ->selectRaw('series, count(distinct audience) as viewers')
+                    ->pluck('viewers', 'series')->all();
+            });
+            foreach ($shows as $index => $show) {
+                if (isset($order['a'.$show['id']])) {
+                    $shows[$index]['trend'] = $order['a'.$show['id']];
+                }
+            }
+        }
 
         return ['shows' => $shows, 'next' => $set->hasMorePages() ? $page + 1 : null];
     }
