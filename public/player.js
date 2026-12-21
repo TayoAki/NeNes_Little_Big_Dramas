@@ -270,13 +270,29 @@ function settings(){
 }
 function changeSpeed(value){s.speed=Number(value);save();$('.rate').textContent=s.speed+'×'}
 
-function details(i){let c=cat[i],h=s.history[i];modal(c.name,`${teaser(c)?'<div class="artCover">'+art(c)+'</div>':'<img class="cover" style="object-position:65% 32%" src="'+esc(c.img)+'" alt="">'}${meta(i)}<p>${esc(c.plot)}</p><div class="actions">${B(!openEp(i,resumeEpisode(i))?'Unlock E'+resumeEpisode(i):h&&!h.done?'Resume E'+resumeEpisode(i):teaser(c)?'Play teaser':'Watch now','watch('+i+')','primary solid','Play')+B(flag(i,'saved'),'toggle('+i+')','btn saved'+i)+X('Share2','share('+i+')','Share')}</div>${summary(i)}<h3>Episodes</h3>${episodes(i)}${credits(i)}`)}
+function details(i){
+ const c=cat[i],h=s.history[i],e=resumeEpisode(i),locked=!openEp(i,e)
+ const cover=teaser(c)?'<div class="artCover">'+art(c)+'</div>':'<img class="cover" src="'+esc(c.img)+'" alt="">'
+ const label=locked?'Unlock episode '+e:h&&!h.done?'Resume episode '+e:teaser(c)?'Play teaser':h?.done?'Watch again':guest?'Watch free':'Watch now'
+ const description=teaser(c)?'Free illustrated teaser · '+lengthText(c.durations[0]):episodesText(c)+(c.sample?' · Illustrated story':'')
+ const choices=c.sample==='w'?c.durations.map((dur,j)=>{
+  const ep=j+1,pos=position(i,ep),available=openEp(i,ep)
+  const status=available?(pos?.watched?'Watched':ep<=c.free?'Free':'Unlocked'):priceText(s.price)+' · Test credits'
+  return B('<span>Episode '+ep+' · '+lengthText(dur)+'</span><small>'+status+'</small>','watch('+i+','+ep+')','episodeChoice',available?'CirclePlay':'LockKeyhole')
+ }).join(''):episodes(i)
+ modal(c.name,`${cover}<div class="showFacts">${esc(c.genre)} · ${description}</div>
+ <p>${esc(c.plot)}</p>
+ <div class="actions">${B(label,'watch('+i+')','primary',locked?'LockKeyhole':'Play')+listAction(i)+X('Share2','share('+i+')','Share')}</div>
+ ${teaser(c)?'':(c.sample?'':summary(i))+'<h3>Episodes</h3><div class="choices">'+choices+'</div>'}
+ ${credits(i)}`)
+ dlg.className='showDetails'
+}
 function summary(i){
  const c=cat[i],left=Array.from({length:c.count},(_,j)=>j+1).filter(e=>!openEp(i,e)).length
  return `<div class="panel"><b>Finish this story</b><p>${c.sample?Math.ceil(remaining(i))+'s left · ':''}${c.free} free episode${c.free===1?'':'s'}</p><small>${left?left+' locked · '+priceText(left*s.price)+' total':c.count===c.free?'All episodes are free':'All episodes unlocked'}</small></div>`
 }
 async function copyLink(){try{await navigator.clipboard.writeText($('#link').value);say('Link copied')}catch{$('#link').select();say('Copy the selected link')}}
-function end(final=false){if(active.finished)return;active.finished=true;pause(true);persist();let {i,e}=active;if(e===cat[i].count||final){let rec=all().find(j=>j!==i&&cat[i].sample&&cat[j].sample)??all().find(j=>j!==i&&cat[j].genre===cat[i].genre)??all().find(j=>j!==i);modal('Series complete',credits(i)+(rec!==undefined?item('Up next · '+cat[rec].name,'Play','watch('+rec+')'):'')+B('Replay',"dlg.close();seekTo(0);pause(false)") +B('Share','share('+i+')')+B('Find another story',"browse('All')",'primary'));return}
+function end(final=false){if(active.finished)return;active.finished=true;pause(true);persist();let {i,e}=active;if(e===cat[i].count||final){let rec=all().find(j=>j!==i&&cat[i].sample&&cat[j].sample)??all().find(j=>j!==i&&cat[j].genre===cat[i].genre)??all().find(j=>j!==i);modal(teaser(cat[i])?'Teaser complete':'Series complete',credits(i)+(rec!==undefined?item('Up next · '+cat[rec].name,'Play','watch('+rec+')'):'')+B('Replay',"dlg.close();seekTo(0);pause(false)") +B('Share','share('+i+')')+B('Find another story',"browse('All')",'primary'));return}
 if(!openEp(i,e+1))return lock(i,e+1)
 modal('Episode complete',B('Next episode','stepEpisode(1)','primary','Play')+'<small id="countdown"></small>'+B('Stop watching','exitPlayer()'))
 if(s.autoplay){let count=3,el=$('#countdown');el.textContent='Playing in 3…';let id=setInterval(()=>{if(!dlg.open||!el.isConnected)return clearInterval(id);if(document.hidden)return;if(--count===0){clearInterval(id);stepEpisode(1)}else el.textContent='Playing in '+count+'…'},1000)}}

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NeNe’s Little Big Dramas</title><link rel="stylesheet" href="/style.css?v=art1">
+<link rel="icon" type="image/webp" href="/brand/bonita.webp"><title>Bonita</title><link rel="stylesheet" href="/style.css?v=art1">
 </head>
 <body class="auth"><img class="scene" src="/art/login.webp" alt="" fetchpriority="high"><form method="post" action="/login" class="stack">
 @csrf
@@ -10,7 +10,7 @@
     $params = $play ? ['play' => $play] : [];
 @endphp
 @if($play)<input type="hidden" name="play" value="{{ $play }}">@endif
-<b class="brand"><span class="mark"></span>NeNe’s Little Big Dramas</b>
+<b class="brand"><img src="/brand/bonita.webp" alt="Bonita" style="width:125px;height:auto"></b>
 <h1>{{ request()->boolean('join') ? 'Create your account' : 'Welcome back' }}</h1>
 @if($play)
 <p>Return to episode {{ explode('/', $play)[1] }} to confirm your unlock. New accounts get 30 test coins. No real charges.</p>

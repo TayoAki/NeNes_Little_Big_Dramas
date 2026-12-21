@@ -123,7 +123,7 @@ const route=()=>location.hash.slice(1).split('/'),go=p=>{dlg.close();if(location
 function say(t){(dlg.open?dlg:document.body).append(toast);toast.textContent=t;toast.className='show';clearTimeout(timer);timer=setTimeout(()=>toast.className='',2600)}
 function modal(title,html){dlg.className="";if(active)holdVideo();document.body.append(toast);dlg.innerHTML=`<div class="stack"><div class="between"><h2>${esc(title)}</h2>${X('X','dlg.close()','Close')}</div>${html}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 dlg.onclick=e=>{if(e.target===dlg&&e.clientX<dlg.getBoundingClientRect().left||e.target===dlg&&e.clientX>dlg.getBoundingClientRect().right)dlg.close()}
-const logo=()=>B('<span>NeNes</span>',"go('Home')",'logo')
+const logo=()=>B('<span>Bonita</span>',"go('Home')",'logo','','Bonita home')
 function header(page){
  const nav=[['Home','House'],['Explore','Compass'],['New Episodes','Clapperboard'],['Collections','LayoutGrid'],['My List','Bookmark']].map(([name,icon])=>
   `<a href="#${encodeURIComponent(name)}" aria-label="${name}" ${name===page?'aria-current="page"':''}>${I(icon)}${name==='New Episodes'?'New<span> Episodes</span>':name}</a>`).join('')
@@ -148,12 +148,15 @@ window.addEventListener('scroll',()=>document.querySelector('header')?.classList
 
 const balance=()=>s.coins+s.bonus+' coins',meta=i=>`<div class="meta">${esc(cat[i].genre)} <span>·</span> ${episodesText(cat[i])} <span>·</span> <b>${cat[i].preview?(teaser(cat[i])?'Illustrated teaser':'Illustrated story'):cat[i].free+' free'}</b></div>`
 const mark=(i,k='saved')=>s[k].includes(i)
-function toggle(i,k='saved'){s[k]=mark(i,k)?s[k].filter(x=>x!==i):[...s[k],i];save();document.querySelectorAll('.'+k+i).forEach(el=>el.innerHTML=flag(i,k));say(mark(i,k)?k==='saved'?'Saved to My List':'Liked':'Removed')}
+function toggle(i,k='saved'){s[k]=mark(i,k)?s[k].filter(x=>x!==i):[...s[k],i];save();document.querySelectorAll('.'+k+i).forEach(el=>{el.innerHTML=flag(i,k);el.setAttribute('aria-pressed',String(mark(i,k)))});say(mark(i,k)?k==='saved'?'Saved to My List':'Liked':'Removed')}
 const flag=(i,k)=>k==='liked'?I('Heart')+(mark(i,k)?'Liked':'Like'):I(mark(i)?'Check':'Plus')+(mark(i)?'Saved':'My List')
 function resumeEpisode(i){
  const h=s.history[i]
  if(!h||h.done)return 1
  return Math.min(cat[i].count,h.e+(h.t>=h.duration-.25||h.watched?1:0))
+}
+function listAction(i){
+ return `<button type="button" class="btn saved${i}" onclick="toggle(${i})" aria-label="My List" aria-pressed="${mark(i)}">${flag(i)}</button>`
 }
 const teaser=c=>c.preview&&c.sample!=='w'
 const lengthText=sec=>sec>=60?Math.ceil(sec/60)+' min':Math.ceil(sec)+'s'
@@ -173,12 +176,13 @@ function heroView(){
  const label=unfinished?(!openEp(i,p.e)?'Unlock episode '+p.e:p.pct?'Resume watching':'Watch episode '+p.e):s.history[i]?.done?'Watch again':'Watch free'
  return `<section class="hero premiere">
  <picture><img fetchpriority="high" src="/brand/wedding.webp" alt=""></picture>
- <div class="feature"><div class="eyebrow">${unfinished?'Continue watching':'NeNe’s pick of the week'}</div>
+ <div class="feature"><div class="eyebrow">${unfinished?'Continue watching':'Bonita spotlight'}</div>
  <h1><button onclick="details(${i})" aria-label="The Plus One series details">The <span>Plus One</span></button></h1>
  <p>${esc(c.plot)}</p>
- <div class="meta">Romance · 2 illustrated episodes · E1 free</div>
+ <div class="meta">Romance · 2 illustrated episodes · 24s each</div>
  ${unfinished?`<div class="heroResume">${p.title} · ${p.time}${track(p)}</div>`:''}
- <div class="actions">${B(label,'watch('+i+')','playpill solid',openEp(i,p.e)?'Play':'LockKeyhole')+B('More info','details('+i+')','btn','Info')+B(flag(i),'toggle('+i+')','btn saved'+i)}</div>
+ <div class="actions">${B(label,'watch('+i+')','playpill solid',openEp(i,p.e)?'Play':'LockKeyhole')+B('More info','details('+i+')','btn','Info')+listAction(i)}</div>
+ ${guest&&!unfinished?'<small class="startNote">Episode 1 is free. No sign-in needed.</small>':''}
  </div></section>`
 }
 const titles={r:'Reunion<br>Rules',h:'After Hours',t:'The Last<br>Toast',d:'Double Life',f:'Family<br>Money',c:'Second<br>Chances'}
@@ -209,6 +213,7 @@ const remaining=i=>Math.max(0,cat[i].durations.slice((s.history[i]?.e||1)-1).red
 function rail(title,ids,rank=false,cont=false,note=''){
  if(!ids.length)return ''
  return `<section class="section ${cont?'resumeShelf':''}"><div class="between"><div><h2>${esc(title)}</h2>${note?'<p class="shelfNote">'+esc(note)+'</p>':''}</div><div class="row">
+ ${ids===teaserIds&&title==='Bonita Picks'?'<a class="seeAll" onclick="browse();return false" href="#Explore">See all '+I('ChevronRight')+'</a>':''}
  ${ids.length>(cont?3:4)?X('ChevronLeft','shiftShelf(this,-1)','Scroll left','desktop')+X('ChevronRight','shiftShelf(this,1)','Scroll right','desktop'):''}</div></div>
  <div class="rail">${ids.map((i,j)=>card(i,rank?j+1:0,cont)).join('')}</div></section>`
 }
@@ -227,7 +232,7 @@ function resumeShelf(ids){
 }
 const teaserIds=sampleIds.slice(1)
 function picks(){
- return rail('NeNe’s Picks',teaserIds,false,false,'Coming soon · Free 24-second teasers')
+ return rail('Bonita Picks',teaserIds,false,false,'Free 24-second teasers')
 }
 function themed(title,pattern,ids=all()){
  return rail(title,ids.filter(i=>pattern.test(cat[i].genre+' '+cat[i].plot)),false,false,'Illustrated teasers and available episodes')
@@ -256,7 +261,7 @@ function home(){
 function collections(){
  return '<h1>Collections</h1><p>Big drama. Bigger secrets.</p>'+
  themed('Love, Lies & Betrayal',/romance|betrayal|wedding|love/i)+
- themed('NeNe’s After Dark',/thriller|mystery|midnight/i)+
+ themed('Bonita After Dark',/thriller|mystery|midnight/i)+
  themed('Family Fortunes',/family|inheritance|company/i)+
  rail('Coming Soon',teaserIds,false,false,'Free illustrated teasers · Full series dates pending')+moreButton()
 }
@@ -308,13 +313,14 @@ function profile(){
  <section class="panel stack"><h2>Viewing data</h2><p>Playback progress helps measure completion and next-day returns. Guest history stays on this device. Signed-in progress syncs across devices.</p>
  ${B('Clear watch history',"confirmAction('Clear history?',clearHistory)")}</section></div>`
 }
+let previousPage=''
 function render(){
  const [page,target]=route()
  if(nextCatalog&&(['My%20List','My List'].includes(page)||(['series','play'].includes(page)&&+target>100&&!cat[+target]))){
   stop();dlg.close();app.innerHTML=header('Home')+'<main class="page">Loading titles… '+moreButton()+'</main>'
   return loadReleases(true)
  }
- let fromPlayer=!!active;stop();dlg.close();let [p,i,e]=route();p=(p||'Home').replaceAll('%20',' ');window.scrollTo(0,0);app.className=p==='Home'?'home':'';if(!['Home','play','series','My List','Profile','Explore','Collections','New Episodes'].includes(p))p='Home';if(p==='play'&&all().includes(+i))return player(+i,Math.min(cat[i].count,Math.max(1,parseInt(e)||1)));let fn={'Explore':explore,'My List':library,'Profile':profile,'Collections':collections,'New Episodes':releases}[p];if(!['Explore','My List','Profile','Collections','New Episodes'].includes(p))fn=null;app.innerHTML=header(fn?p:'Home')+(fn?'<main class="page stack">'+fn()+'</main>':home());if((restoreBrowse||fromPlayer)&&p===previous){restoreBrowse=false;restorePosition()}if(p==='series'&&all().includes(+i))details(+i);if(['play','series'].includes(p)&&!all().includes(+i))say('Series unavailable')}
+ let fromPlayer=!!active;stop();dlg.close();let [p,i,e]=route();p=(p||'Home').replaceAll('%20',' ');window.scrollTo(0,0);app.className=p==='Home'?'home':'';if(!['Home','play','series','My List','Profile','Explore','Collections','New Episodes'].includes(p))p='Home';if(p==='My List'&&!historyIds().length&&lib==='Continue watching'&&s.saved.length&&previousPage!=='My List')lib='Saved';previousPage=p;if(p==='play'&&all().includes(+i))return player(+i,Math.min(cat[i].count,Math.max(1,parseInt(e)||1)));let fn={'Explore':explore,'My List':library,'Profile':profile,'Collections':collections,'New Episodes':releases}[p];if(!['Explore','My List','Profile','Collections','New Episodes'].includes(p))fn=null;app.innerHTML=header(fn?p:'Home')+(fn?'<main class="page stack">'+fn()+'</main>':home());if((restoreBrowse||fromPlayer)&&p===previous){restoreBrowse=false;restorePosition()}if(p==='series'&&all().includes(+i))details(+i);if(['play','series'].includes(p)&&!all().includes(+i))say('Series unavailable')}
 window.onhashchange=render
 
 window.addEventListener('keydown',ev=>{

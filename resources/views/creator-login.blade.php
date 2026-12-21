@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Creator sign-in · NeNe’s Little Big Dramas</title>
+<link rel="icon" type="image/webp" href="/brand/bonita.webp"><title>Creator sign-in · Bonita</title>
 <link rel="stylesheet" href="/style.css?v=studio1">
 <link rel="stylesheet" href="/workspace-login.css?v=1">
 </head>
 <body class="auth studio-entry">
 <img class="scene" src="/brand/wedding.webp" alt="" fetchpriority="high">
 <main>
-    <a class="brand" href="/"><span class="mark"></span>NeNe’s Little Big Dramas</a>
+    <a class="brand" href="/"><img src="/brand/bonita.webp" alt="Bonita" style="width:125px;height:auto"></a>
     <div class="workspace-label">Creator Studio</div>
     <h1>Creator sign-in</h1>
     <p>Upload episodes, manage your series and track reviews.</p>

@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Activate admin · NeNe’s Little Big Dramas</title><link rel="stylesheet" href="/style.css?v=studio1"></head>
+<link rel="icon" type="image/webp" href="/brand/bonita.webp"><title>Activate admin · Bonita</title><link rel="stylesheet" href="/style.css?v=studio1"></head>
 <body class="auth"><img class="scene" src="/art/login.webp" alt="">
 <form method="post" action="/admin/setup" class="stack">
 @csrf
-<b class="brand"><span class="mark"></span>NeNe’s Little Big Dramas</b>
+<b class="brand"><img src="/brand/bonita.webp" alt="Bonita" style="width:125px;height:auto"></b>
 <h1>Activate admin</h1>
 <p>Grant full admin access to <strong>{{ auth()->user()->email }}</strong>. Only continue if this is your account.</p>
 <label>One-time setup code<input name="current_password" required autocomplete="off" type="password"></label>
