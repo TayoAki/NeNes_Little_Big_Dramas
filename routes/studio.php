@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CaptionController;
 use App\Http\Controllers\StreamController;
 use App\Http\Controllers\StudioController as Studio;
 use Illuminate\Support\Facades\Route;
@@ -28,3 +29,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/creator/series/{id}', [Studio::class, 'save'])->whereNumber('id')->middleware('throttle:50,1');
     });
 });
+
+Route::get('/captions/{asset}/{lang}.vtt', [CaptionController::class, 'show'])->whereNumber('asset');
+Route::post('/creator/series/{id}/captions/{asset}', [CaptionController::class, 'save'])->whereNumber(['id', 'asset'])->middleware(['auth', 'can:studio', 'throttle:30,1']);

@@ -6,6 +6,14 @@
 <div class="actions"><h1>{{ $show->title }}</h1><span class="pill {{ $show->status }}">{{ ucfirst($show->status) }}</span></div>
 <p>{{ $show->genre }} · {{ $show->owner }}</p>
 @if($show->feedback)<div class="notice">Review notes · {{ $show->feedback }}</div>@endif
+@php($stats=\App\Http\Controllers\ViewingController::stats($show->id))
+<details class="panel"><summary>Audience insights · {{ $stats['total'] }} viewers</summary>
+<h3>Series completion · {{ $stats['total'] ? round(100*$stats['finished']/$stats['total'],1).'%' : '—' }}</h3>
+<p>{{ $stats['finished'] }} of {{ $stats['total'] }} watched at least 90% of every current episode within seven days of starting. Recent starts included.</p>
+<h3>Next-day retention · {{ $stats['eligible'] ? round(100*$stats['returned']/$stats['eligible'],1).'%' : '—' }}</h3>
+<p>{{ $stats['returned'] }} of {{ $stats['eligible'] }} returned to this series the following UTC day. Only complete follow-up days count.</p>
+<small>Counts use signed-in accounts and separate guest sessions. Replays and overlapping intervals count once toward completion.</small>
+</details>
 <div class="columns"><div>
 <section class="panel">
 @if($show->cover)<img class="cover" alt="Series cover" src="/media/{{ $show->cover }}">@endif
@@ -20,6 +28,8 @@
 @include('fields')<button>Save changes</button></form>
 @else
 <p>{{ $show->synopsis }}</p>
+<p>{{ $show->free_count }} free · Audience {{ $show->rating }}</p>
+<p>Rights reference · {{ $show->rights_ref ?: 'Missing' }}</p><p>Territories · {{ $show->territories }} · {{ $show->starts }} through {{ $show->ends }} UTC</p>
 @endif
 </section></div>
 <div>
@@ -43,13 +53,14 @@
 @forelse($episodes as $episode)
 <div class="episode"><b>{{ $episode->position }}. {{ $episode->label }}</b>
 @if($episode->stream_state==='ready')
-<video playsinline controls preload="none" data-stream="{{ $episode->id }}"></video>
+<video playsinline controls preload="none" data-stream="{{ $episode->id }}">@foreach($subtitles[$episode->id]??[] as $track)<track kind="subtitles" label="{{ $track->lang }}" srclang="{{ $track->lang }}" src="/captions/{{ $episode->id }}/{{ $track->lang }}.vtt">@endforeach</video>
 <button type="button" data-preview="{{ $episode->id }}">Preview episode</button>
 @elseif($episode->stream_state)
 <small>{{ ucfirst($episode->stream_state) }}</small>
 @else
-<video playsinline controls preload="none" src="/media/{{ $episode->id }}"></video>
+<video playsinline controls preload="none" src="/media/{{ $episode->id }}">@foreach($subtitles[$episode->id]??[] as $track)<track kind="subtitles" label="{{ $track->lang }}" srclang="{{ $track->lang }}" src="/captions/{{ $episode->id }}/{{ $track->lang }}.vtt">@endforeach</video>
 @endif
+@include('caption-tools')
 @if($editing && $loop->last)
 <form method="post" onsubmit="return confirm('Remove the last episode from this draft?')">@csrf<input type="hidden" name="action" value="remove"><input type="hidden" name="position" value="{{ $episode->position }}"><button class="link">Remove last episode</button></form>
 @if($episode->stream_state)<small>Removing an episode leaves the source in Bunny Stream.</small>@endif
@@ -57,7 +68,7 @@
 @empty<p>Upload your first episode to preview it here.</p>@endforelse
 </section>
 @if($editing)
-<section class="panel"><h2>Submit for review</h2><p>Save your edits first. Submitting locks this draft until an admin reviews it. Approved episodes are free to signed-in viewers.</p>
+<section class="panel"><h2>Submit for review</h2><p>Save your edits first. Submitting locks this draft until an admin reviews it. The first {{ $show->free_count }} episodes are free.</p>
 <form method="post">@csrf<input type="hidden" name="action" value="submit">
 <button class="hot" @disabled(!$show->episodes||!$show->cover||$pending)>Submit for review</button></form></section>
 @elseif($show->status==='review' && !auth()->user()->can('admin'))
@@ -68,7 +79,7 @@
 <section class="panel"><h2>{{ $show->status==='review'?'Review series':'Publication' }}</h2>
 @if($show->status==='review')
 <p>Check the cover, playback and publishing rights before release.</p>
-<form method="post" action="/admin/series/{{ $show->id }}">@csrf<button class="hot" name="decision" value="publish">Publish series</button></form>
+<form method="post" action="/admin/series/{{ $show->id }}">@csrf<label><input type="checkbox" style="width:auto" required name="approve_rights" value="1"> I checked the license, territories, dates and rating.</label><button class="hot" name="decision"  value="publish">Publish series</button></form>
 @else<a href="/#series/{{ 100+$show->id }}">Open in viewer</a>@endif
 <form class="stack" method="post" action="/admin/series/{{ $show->id }}">@csrf
 <label>Feedback for creator<textarea name="feedback" required maxlength="600" rows="3"></textarea></label>
@@ -77,5 +88,5 @@
 @endif
 @endcan
 </div></div>
-@if($episodes->contains('stream_state','ready'))<script src="/stream-player.js"></script>@endif
+@if($episodes->contains('stream_state','ready'))<script src="/stream-player.js?v=release3"></script>@endif
 @endsection

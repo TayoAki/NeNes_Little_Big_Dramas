@@ -58,7 +58,7 @@ class StudioTest extends TestCase
         $other = User::factory()->create(['role' => 'creator']);
         $admin = User::factory()->create(['role' => 'admin']);
         $viewer = User::factory()->create();
-        $this->actingAs($owner)->post('/creator/series', ['title' => 'Moonrise', 'genre' => 'Drama', 'synopsis' => 'A test series'])->assertRedirect();
+        $this->actingAs($owner)->post('/creator/series', ['title' => 'Moonrise', 'rights_ref' => 'Original', 'territories' => '*', 'starts' => '2020-01-01', 'ends' => '2099-12-31', 'genre' => 'Drama', 'synopsis' => 'A test series'])->assertRedirect();
         $id = DB::table('shows')->value('id');
         $url = '/creator/series/'.$id;
         $review = '/admin/series/'.$id;
@@ -72,14 +72,14 @@ class StudioTest extends TestCase
         $this->get("/media/$asset")->assertNotFound();
         $this->post($url, ['action' => 'submit'])->assertNotFound();
         $this->actingAs($owner)->post($url, ['action' => 'submit'])->assertRedirect();
-        $this->post($review, ['decision' => 'publish'])->assertForbidden();
+        $this->post($review, ['decision' => 'publish', 'approve_rights' => 1])->assertForbidden();
         $this->post($url, ['action' => 'remove', 'position' => 1])->assertConflict();
         $this->actingAs($viewer)->get('/')->assertDontSee('Moonrise');
         $this->actingAs($admin)->get($url)->assertOk();
         $this->post($review, ['decision' => 'return', 'feedback' => 'Check audio'])->assertRedirect();
         $this->actingAs($owner)->get($url)->assertSee('Check audio');
         $this->post($url, ['action' => 'submit'])->assertRedirect();
-        $this->actingAs($admin)->post($review, ['decision' => 'publish'])->assertRedirect();
+        $this->actingAs($admin)->post($review, ['decision' => 'publish', 'approve_rights' => 1])->assertRedirect();
         $this->actingAs($viewer)->get('/')->assertOk()->assertSee('Moonrise');
         $this->get("/media/$asset", ['Range' => 'bytes=5-70'])->assertStatus(206)->assertContent(file_get_contents(resource_path('media/s1.mp4'), false, null, 5, 66));
         $this->actingAs($admin)->post($review, ['decision' => 'unpublish', 'feedback' => 'Editing'])->assertRedirect();

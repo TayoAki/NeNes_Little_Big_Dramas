@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\StudioController;
+use App\Http\Controllers\ViewingController;
 use App\Models\User;
+use App\Release;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -39,10 +41,11 @@ Route::get('/', function (Request $request) {
     $grants = $user ? DB::table('unlocks')->where('user_id', $user->id)->pluck('episode') : [];
 
     $price = config('viewer.unlock_price');
+    $history = ViewingController::history($request);
     $shows = StudioController::catalog();
     $importGuest = $user && $request->session()->pull('import_guest_for') === $user->id;
 
-    return response()->view('viewer', compact('user', 'grants', 'shows', 'importGuest', 'price'))->header('Cache-Control', 'private, no-store');
+    return response()->view('viewer', compact('user', 'grants', 'shows', 'importGuest', 'price', 'history'))->header('Cache-Control', 'private, no-store');
 });
 
 Route::get('/samples/{clip}.mp4', function (Request $request, string $clip) {
@@ -50,7 +53,7 @@ Route::get('/samples/{clip}.mp4', function (Request $request, string $clip) {
         ->where('user_id', $request->user()->id)->where('episode', $clip)->exists()), 403);
 
     return response()->file(resource_path("media/$clip.mp4"), ['Cache-Control' => 'private, no-store']);
-})->where('clip', 's[123]|b[12]');
+})->where('clip', 's[123]|b[12]|w[12]|[rhtdfc]1');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', function (Request $request) {
@@ -64,6 +67,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/unlock/{clip}', function (Request $request, string $clip) {
         return DB::transaction(function () use ($request, $clip) {
             $user = User::lockForUpdate()->findOrFail($request->user()->id);
+            if (str_starts_with($clip, 'a')) {
+                $a = Release::asset((int) substr($clip, 1), true);
+                abort_unless($a && Release::available($a) && $a->position > $a->free_count && (! $a->stream_video || $a->stream_state === 'ready'), 404);
+            }
             $key = ['user_id' => $user->id, 'episode' => $clip];
             if (! DB::table('unlocks')->where($key)->exists()) {
                 $price = config('viewer.unlock_price');
@@ -74,7 +81,15 @@ Route::middleware('auth')->group(function () {
 
             return ['coins' => $user->coins, 'clip' => $clip];
         }, 3);
-    })->where('clip', 's[23]|b2')->middleware('throttle:30,1');
+    })->where('clip', 's[23]|b2|w2|a[1-9][0-9]{0,17}')->middleware('throttle:30,1');
 });
 
 require __DIR__.'/studio.php';
+
+Route::post('/viewing', [ViewingController::class, 'record'])->middleware('throttle:90,1');
+Route::delete('/viewing', [ViewingController::class, 'clear'])->middleware('auth');
+Route::post('/audience', function (Request $request) {
+    $request->session()->put('adult', $request->boolean('adult'));
+
+    return redirect('/#Profile');
+});

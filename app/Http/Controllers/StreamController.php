@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Release;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
@@ -93,12 +95,14 @@ class StreamController extends Controller
 
     public function playback(Request $request, int $asset): JsonResponse
     {
-        $row = DB::table('studio_assets as a')->join('shows as s', 's.id', '=', 'a.show_id')->where('a.id', $asset)
-            ->where('a.stream_state', 'ready')->first(['s.owner_id', 's.status', 'a.stream_video', 'a.stream_library']);
-        abort_unless($row && Gate::allows('view-studio-asset', $row), 404);
+        $row = Release::asset($asset);
+        abort_unless($row && $row->stream_state === 'ready' && Gate::allows('view-studio-asset', $row), 404);
         abort_unless(self::enabled() && $row->stream_library === config('stream.library'), 503);
         $path = '/'.$row->stream_video.'/';
-        $expires = now()->addHours(3)->timestamp;
+        $expires = now()->addMinutes(60)->timestamp;
+        if ($row->status === 'published' && $row->ends && Release::available($row)) {
+            $expires = min($expires, Carbon::parse($row->ends, 'UTC')->addDay()->timestamp);
+        }
         $mac = hash_hmac('sha256', $path.$expires.'token_path='.$path, config('stream.token'), true);
         $token = 'HS256-'.rtrim(strtr(base64_encode($mac), '+/', '-_'), '=');
         $url = 'https://'.config('stream.host').'/bcdn_token='.$token.'&expires='.$expires.'&token_path='.rawurlencode($path).$path.'playlist.m3u8';

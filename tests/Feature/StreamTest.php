@@ -29,7 +29,7 @@ class StreamTest extends TestCase
             $this->getJson('/stream/'.$stream)->assertStatus($status);
         };
         $check(404);
-        DB::table('shows')->where('id', $id)->update(['status' => 'published']);
+        DB::table('shows')->where('id', $id)->update(['status' => 'published', 'approved_at' => now(), 'rights_ref' => 'Own', 'starts' => '2020-01-01', 'ends' => '2099-12-31', 'territories' => '*', 'free_count' => 2]);
         $check(200);
         DB::table('shows')->where('id', $id)->update(['status' => 'draft']);
         $check(404);
@@ -73,7 +73,7 @@ class StreamTest extends TestCase
         $this->get('/media/'.$asset)->assertNotFound();
         $this->actingAs($viewer)->getJson('/stream/'.$asset)->assertNotFound();
         $this->actingAs($admin)->getJson('/stream/'.$asset)->assertOk()->assertDontSee('fake-token');
-        DB::table('shows')->where('id', $id)->update(['status' => 'published']);
+        DB::table('shows')->where('id', $id)->update(['status' => 'published', 'approved_at' => now(), 'rights_ref' => 'Own', 'starts' => '2020-01-01', 'ends' => '2099-12-31', 'territories' => '*', 'free_count' => 2]);
         $play = $this->actingAs($viewer)->getJson('/stream/'.$asset)->assertOk()->json('url');
         $this->assertStringStartsWith('https://vz-example.b-cdn.net/bcdn_token=HS256-', $play);
         $this->assertStringEndsWith('/'.$guid.'/playlist.m3u8', $play);

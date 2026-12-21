@@ -15,10 +15,11 @@ async function attachStream(video,id,fail,remember){
   if(!r.ok)throw Error()
   const {url}=await r.json()
   if(!video.isConnected)return
-  if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=url;return}
-  await loadHls()
+  const native=video.canPlayType('application/vnd.apple.mpegurl')
+  if(native&&!window.MediaSource){video.src=url;return}
+  try{await loadHls()}catch(e){if(native){video.src=url;return}throw e}
   if(!video.isConnected)return
-  if(!Hls.isSupported())throw Error()
+  if(!Hls.isSupported()){if(native){video.src=url;return}throw Error()}
   const hls=new Hls()
   remember(hls)
   hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal&&video.isConnected){hls.destroy();fail()}})

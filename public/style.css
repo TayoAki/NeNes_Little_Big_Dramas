@@ -484,3 +484,17 @@ dialog.unlock>.stack{gap:12px}
 .libraryLink:hover,.libraryLink:focus-visible{color:#ff809b}
 @media(max-width:600px){.libraryLink span{display:none}.bar:has(.libraryLink){gap:8px;font-size:12px}header:has(.libraryLink) .logo{font-size:18px}}
 @media(max-width:370px){.bar:has(.libraryLink) .gold{display:none}}
+.viewerNav a{color:#d7cdd0;text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
+.viewerNav a[aria-current],.viewerNav a:hover{color:#ff5876}
+.viewerNav a[aria-current]{text-decoration:underline;text-underline-offset:9px}
+.discovery select{max-width:39%}
+.profile .panel a{text-align:center}
+.screen video::cue{background:#100409db;color:white;font-family:Arial,sans-serif}
+@media(max-width:900px){
+ .viewerNav{position:fixed;bottom:0;left:0;right:0;background:#130e12fa;padding:8px 0 calc(8px + env(safe-area-inset-bottom));justify-content:space-evenly;gap:0;border-top:1px solid #ffffff22}
+ .viewerNav a{display:flex;align-items:center;flex:1;flex-direction:column;font-size:12px;gap:5px}
+ .viewerNav a[aria-current]{text-decoration:none}
+ .viewerNav a svg{display:block}
+ .bar{gap:10px}
+ .page{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+}

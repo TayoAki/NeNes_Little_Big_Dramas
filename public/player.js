@@ -1,6 +1,6 @@
-let clock,active=null,paused=false,media={},previous='Home',tracks={},variants={},hideTimer
+let clock,active=null,paused=false,previous='Home',hideTimer
 const key=(i,e)=>i+':'+e
-const openEp=(i,e)=>e<=cat[i].free||s.vip||s.passes.includes(i)||s.grants.includes(key(i,e))
+const openEp=(i,e)=>e<=cat[i].free||s.grants.includes(key(i,e))
 const valid=(i,e)=>all().includes(i)&&Number.isInteger(e)&&e>=1&&e<=cat[i].count
 const position=(i,e)=>s.positions?.[key(i,e)]||(s.history[i]?.e===e?s.history[i]:null)
 const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
@@ -9,7 +9,7 @@ function episodes(i,current=s.history[i]?.e,group=Math.floor(((current||1)-1)/30
  const c=cat[i],count=Math.ceil(c.count/30),start=group*30+1
  const pages=Array.from({length:count},(_,j)=>B((j*30+1)+'–'+Math.min(c.count,(j+1)*30),'rangePage(this,'+i+','+(current||0)+','+j+')','tab '+(group===j?'on':''))).join('')
  const keys=Array.from({length:Math.min(c.count-start+1,30)},(_,j)=>{
-  const e=start+j,pos=position(i,e),locked=!openEp(i,e),seen=pos?.t>=pos?.duration*.9
+  const e=start+j,pos=position(i,e),locked=!openEp(i,e),seen=pos?.watched
   const state=locked?'Locked':seen?'Watched':e<=c.free?'Free':'Unlocked'
   return B(e,'watch('+i+','+e+')',current===e?'primary':'btn '+(locked?'locked':'available'),locked?'LockKeyhole':seen?'Check':'','Episode '+e+' · '+state+(current===e?' · Current':''))
  }).join('')
@@ -30,13 +30,64 @@ function watch(i,e=resumeEpisode(i)){
  go('play/'+i+'/'+e)
 }
 function exitPlayer(){restoreBrowse=true;go(previous)}
+// Only count the browser's played ranges. A seek changes the cursor, not coverage.
+function rangesSince(video,view){
+ const ranges=[]
+ for(let j=0;j<video.played.length;j++){
+  let start=Math.round(video.played.start(j)*1000)
+  const end=Math.min(Math.round(view.d*1000),Math.round(video.played.end(j)*1000))
+  for(const [a,b] of view.sent||[]){
+   if(b<=start || a>=end)continue
+   if(a>start)ranges.push([start,a])
+   start=Math.max(start,b)
+  }
+  while(start<end){
+   const to=Math.min(start+30000,end)
+   ranges.push([start,to]);start=to
+  }
+ }
+ return ranges.slice(0,32)
+}
 function persist(){
  if(!active||active.blocked||!active.loaded)return
- const v=$('video')
- if(v&&Number.isFinite(v.currentTime)&&!active.finished)active.t=v.currentTime
- let {i,e,t,d}=active
- const h={e,t,asset:cat[i].clips?.[e-1]?.id,duration:d,done:e===cat[i].count&&t>=d*.9,at:Date.now()}
- s.positions??={};s.positions[key(i,e)]=h;s.history[i]=h;save()
+ const v=$('video'), view=active
+ if(!v||!Number.isFinite(v.duration)||v.duration<=0)return
+ if(!active.finished)active.t=v.currentTime
+ const {i,e,t,d}=active
+ const ranges=rangesSince(v,view)
+ const cursor=Math.round(Math.min(t,d)*1000)
+ if(!ranges.length && (view.cursor===cursor||view.cursor==null))return
+ view.cursor=cursor
+ const watched=!!position(i,e)?.watched
+ const h={e,t,asset:cat[i].clips?.[e-1]?.id,duration:d,watched,at:Date.now()}
+ s.positions[key(i,e)]=h;s.history[i]=h
+ const complete=()=>Array.from({length:cat[i].count},(_,j)=>s.positions[key(i,j+1)]?.watched).every(Boolean)
+ h.done=complete();save()
+ const sent=view.sent??=[]
+ sent.push(...ranges)
+ const payload={clip:clipId(i,e),duration:Math.round(d*1000),cursor,ranges}
+ fetch('/viewing',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':$('meta[name=csrf-token]').content},body:JSON.stringify(payload),keepalive:true})
+ .then(r=>{if(!r.ok)throw Error();return r.json()})
+ .then(result=>{
+  view.sent=mergeRanges(view.sent)
+  if(result.completed&&s.positions[key(i,e)]){
+   s.positions[key(i,e)].watched=true
+   if(s.history[i])s.history[i].done=complete()
+   save()
+  }
+ }).catch(()=>{
+  view.sent=[];view.cursor=null
+  if(!guest&&!view.warned){view.warned=true;say('Progress saved locally. Sync interrupted.')}
+ })
+}
+function mergeRanges(ranges){
+ const merged=[]
+ for(const [start,end] of [...ranges].sort((a,b)=>a[0]-b[0])){
+  const last=merged.at(-1)
+  if(last && last[1]>=start)last[1]=Math.max(last[1],end)
+  else merged.push([start,end])
+ }
+ return merged
 }
 function holdVideo(){const v=$('video');if(v)v.pause()}
 function stop(){clearInterval(clock);clearTimeout(hideTimer);persist();holdVideo();active?.hls?.destroy();active=null}
@@ -74,39 +125,44 @@ function pause(v){
  wake()
 }
 function player(i,e){
- const c=cat[i],id=key(i,e),blocked=!openEp(i,e),h=position(i,e)
- const builtIn=!!((c.sample||c.clips)&&!media[id])
- const url=blocked?null:(media[id]||(c.clips?'/media/'+c.clips[e-1].id:builtIn?'samples/'+c.sample+e+'.mp4':null))
- const poster=c.sample&&builtIn?'samples/'+c.sample+e+'.webp':c.img
- active={i,e,t:h&&h.t<h.duration-.25?h.t:0,d:url?(c.sample&&builtIn?c.durations[e-1]:h?.duration||20):20,blocked,builtIn,loaded:!url,finished:false}
+ const c=cat[i],blocked=!openEp(i,e),h=position(i,e)
+ const url=blocked?null:(c.clips?'/media/'+c.clips[e-1].id:'samples/'+c.sample+e+'.mp4')
+ const poster=c.preview?c.img:c.sample?'samples/'+c.sample+e+'.webp':c.img
+ active={i,e,t:h&&h.t<h.duration-.25?h.t:0,d:url?(c.sample?c.durations[e-1]:h?.duration||20):20,blocked,loaded:!url,finished:false}
  if(!url&&active.t>=20)active.t=0
  paused=blocked||!!url
  const artwork=`<img src="${c.img}" style="object-position:${i?50:74}% 35%" alt="">`
- const top=`<div class="filmTop row">${X('ArrowLeft','exitPlayer()','Back')}<div class="grow"><b>${esc(c.name)}</b><br><small>Episode ${e} of ${c.count} ${c.clips?'· '+esc(c.clips[e-1].label):builtIn?'· Trailer clip':url||blocked?'':'· Storyboard demo'}</small></div>${blocked?'':X('Settings2','settings()','Playback settings')}</div>`
+ const top=`<div class="filmTop row">${X('ArrowLeft','exitPlayer()','Back')}<div class="grow"><b>${esc(c.name)}</b><br><small>Episode ${e} of ${c.count} ${c.clips?'· '+esc(c.clips[e-1].label):c.preview?'· Story preview':'· Trailer clip'}</small></div>${blocked?'':X('Settings2','settings()','Playback settings')}</div>`
  const lockView=`<div class="lockedView stack"><h2>${I('LockKeyhole')} Episode ${e}</h2><p>Unlock this episode to keep watching.</p>${B('Unlock episode','lock('+i+','+e+')','primary')+B('Choose another episode','drawer()','btn','LayoutGrid')}</div>`
  const nav=`<div class="side stack">${X('ChevronUp','stepEpisode(-1)','Previous episode')+X('ChevronDown','stepEpisode(1)','Next episode')+B(flag(i,'liked'),"toggle("+i+",'liked')",'liked'+i)+B(flag(i,'saved'),'toggle('+i+')','saved'+i)+X('Share2','share('+i+')','Share episode')}</div>`
  const ctrl=`<button class="tap" aria-label="Toggle playback" onclick="pause(!paused)"></button>${nav}<div class="controls">
  <input aria-label="Seek" type="range" min="0" max="20" step=".1" id="seek" oninput="seekTo(+this.value)">
  <div class="row"><button id="pause" aria-label="Play or pause" onclick="pause(!paused)">${I('Pause')}</button>
  ${X('RotateCcw','seekTo(active.t-10)','Rewind 10 seconds','')}<small id="time" class="grow"></small>
- ${B(s.speed+'×','settings()','rate')+(builtIn?X('Maximize','fitVideo()','Change video framing','framing'):X('Captions','captions()','Captions',''))+(url?X(s.muted?'VolumeX':'Volume2','mute(this)','Toggle audio','audio'):'')+X('Maximize','expandStage()','Toggle full screen','expand')}</div>
- ${B('Episodes · '+e+' / '+c.count,'drawer()','mobile wide episodeLink','LayoutGrid')}</div><p id="line"></p><span class="waiting" role="status"></span>${builtIn?B('Tap for sound','mute()','soundHint','VolumeX'):''}`
- app.innerHTML=header('')+`<main class="cinema ${builtIn&&!blocked?'withFilm':''}"><img class="backdrop" src="${poster}" alt=""><div class="screen">${url?'<video playsinline preload="metadata" poster="'+poster+'"></video>':artwork}${top}${blocked?lockView:ctrl}</div>${episodePanel(i,e)}</main>`
+ ${B(s.speed+'×','settings()','rate')+X('Maximize','fitVideo()','Change video framing','framing')+(url?X(s.muted?'VolumeX':'Volume2','mute(this)','Toggle audio','audio'):'')+X('Maximize','expandStage()','Toggle full screen','expand')}</div>
+ ${B('Episodes · '+e+' / '+c.count,'drawer()','mobile wide episodeLink','LayoutGrid')}</div><p id="line"></p><span class="waiting" role="status"></span>${B('Tap for sound','mute()','soundHint','VolumeX')}`
+ app.innerHTML=header('')+`<main class="cinema ${!blocked?'withFilm':''}"><img class="backdrop" src="${poster}" alt=""><div class="screen">${url?'<video playsinline preload="metadata" poster="'+poster+'"></video>':artwork}${top}${blocked?lockView:ctrl}</div>${episodePanel(i,e)}</main>`
  if(blocked){lock(i,e);return}
  const v=$('video'),frame=$('.screen')
  if(v){
   const view=active
   v.muted=!!s.muted
-  if(builtIn)frame.classList.toggle('fillVideo',s.fill??false)
+  frame.classList.toggle('fillVideo',s.fill??false)
   audioState(v)
   $('.waiting').textContent='Loading video…'
   v.onvolumechange=()=>{if(active===view)audioState(v)}
-  if(tracks[id]){let track=document.createElement('track');track.kind='subtitles';track.src=tracks[id];track.default=true;track.label='Local captions';v.append(track)}
+  const episode=c.clips?.[e-1]
+  for(const language of episode?.languages||[]){
+   const track=document.createElement('track')
+   track.kind='subtitles';track.srclang=track.label=language
+   track.src='/captions/'+episode.id+'/'+language+'.vtt'
+   v.append(track)
+  }
   v.onloadedmetadata=()=>{
    if(v!==$('video')||active!==view)return
    active.loaded=true;active.d=Number.isFinite(v.duration)?v.duration:active.d
    v.currentTime=Math.min(active.t,active.d);v.playbackRate=s.speed
-   if(v.textTracks[0])v.textTracks[0].mode=s.cc?'showing':'disabled'
+   selectTrack(v)
    paint();if(document.hidden)pause(true);else pause(false)
   }
   v.onwaiting=()=>{if(v===$('video'))$('.waiting').textContent='Buffering…'}
@@ -119,8 +175,8 @@ function player(i,e){
    pause(true);$('.waiting').textContent=''
    modal('Video unavailable','<p>Your progress is saved. Retry playback or return to the episode list.</p>'+B('Retry','render()','primary')+B('Episodes','drawer()')+B('Back to browsing','exitPlayer()'))
   }
-  if(c.clips?.[e-1].stream_state==='ready'&&!media[id]){
-   attachStream(v,c.clips[e-1].id,()=>v.onerror(),instance=>{view.hls=instance})
+  if(c.clips?.[e-1].stream_state==='ready'){
+   attachStream(v,c.clips[e-1].id,()=>v.onerror(),instance=>{view.hls=instance;instance.on(Hls.Events.MANIFEST_PARSED,()=>applyQuality(instance))})
   }else v.src=url
  }
  let y
@@ -166,23 +222,30 @@ function fitVideo(){
  say(s.fill?'Fill screen · edges cropped':'Original framing')
 }
 function credits(i){
+ if(cat[i].preview)return '<small class="source">Fictional story preview · AI artwork with original text and music</small>'
  if(!cat[i].sample)return ''
  const source=cat[i].sample==='s'?'www.sintel.org':'www.bigbuckbunny.org'
  return '<small class="source">Trailer excerpts · © Blender Foundation · '+source+' · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · Split and resized for playback.</small>'
 }
-function captions(){
- const v=$('video')
- if(v&&!v.textTracks.length)return settings()
- s.cc=!s.cc;save()
- if(v)v.textTracks[0].mode=s.cc?'showing':'disabled'
- paint();say(s.cc?'Captions on':'Captions off')
+function selectTrack(video){
+ const tracks=Array.from(video.textTracks).filter(t=>t.kind==='subtitles')
+ const selected=s.language==='off'?null:tracks.find(t=>t.language===s.language)||tracks[0]
+ for(const track of tracks)track.mode=track===selected?'showing':'disabled'
 }
+function applyQuality(hls){
+ if(!hls?.levels.length)return
+ const levels=hls.levels
+ const lowest=levels.reduce((idx,x,i)=>x.bitrate<levels[idx].bitrate?i:idx,0)
+ hls.autoLevelCapping=s.quality==='saver'?lowest:-1
+ hls.nextLevel=s.quality==='saver'?lowest:levels.findIndex(x=>String(x.height)===s.quality)
+}
+function chooseQuality(value){s.quality=value;save();applyQuality(active.hls)}
+function chooseLanguage(value){s.language=value;save();selectTrack($('video'))}
 function paint(){
  let {i,e,t,d}=active
  $('#seek').max=d;$('#seek').value=t
  $('#time').textContent=stamp(t)+' / '+stamp(d)
- let lines=[cat[i].name+' · '+e,cat[i].plot,'“You knew all along?”','“I wanted you to hear it from me.”','“Then tell me the truth.”']
- $('#line').textContent=s.cc&&!$('video')?lines[Math.min(4,Math.floor(t/4))]:''
+
 }
 function seekTo(t){active.finished=false;active.t=Math.min(active.d,Math.max(t,0));if($('video'))$('video').currentTime=active.t;paint();wake()}
 function stepEpisode(delta){
@@ -196,39 +259,29 @@ function drawer(){
  dlg.className='drawer'
 }
 function settings(){
- const id=key(active.i,active.e)
- const options=variants[id]||{}
- modal('Playback settings',credits(active.i)+pref('autoplay','Autoplay unlocked episodes')+
- '<label>Speed<select onchange="s.speed=+this.value;save();$(\'.rate\').textContent=s.speed+\'×\'">'+[.75,1,1.25,1.5,2].map(x=>'<option '+(s.speed===x?'selected':'')+' value="'+x+'">'+x+'×</option>').join('')+'</select></label>'+
- (Object.keys(options).length?'<label>Quality<select onchange="switchTrack(this.value)">'+Object.keys(options).map(x=>'<option '+(options[x]===media[id]?'selected':'')+'>'+x+'</option>').join('')+'</select></label>':'')+
- '<label>Load a local video or several resolutions<input type="file" multiple accept="video/*" onchange="localClip(this)"></label>'+
- (media[id]?'<label>Load WebVTT captions<input type="file" accept=".vtt" onchange="loadText(this)"></label>':'')+
- '<small>Files stay on this device until reload. Quality choices reflect the files you load.</small>')
+ const {i,e,hls}=active
+ const episode=cat[i].clips?.[e-1]
+ const languages=episode?.languages||[]
+ const heights=[...new Set((hls?.levels||[]).map(x=>x.height).filter(Boolean))]
+ const choice=(value,label,current)=>'<option value="'+esc(value)+'" '+(current===value?'selected':'')+'>'+esc(label)+'</option>'
+ const quality=heights.length?'<label>Video quality<select onchange="chooseQuality(this.value)">'+choice('auto','Auto',s.quality)+choice('saver','Data saver',s.quality)+heights.map(n=>choice(String(n),n+'p',s.quality)).join('')+'</select></label>':
+ '<small>'+(episode?.stream_state==='ready'?'Quality adjusts automatically in this player.':'Original video · single quality')+'</small>'
+ const captions=languages.length?'<label>Subtitles<select onchange="chooseLanguage(this.value)">'+choice('off','Off',s.language)+choice('auto','Default',languages.includes(s.language)?s.language:s.language==='off'?'off':'auto')+languages.map(x=>choice(x,x,s.language)).join('')+'</select></label>':'<small>No subtitles for this episode.</small>'
+ modal('Playback settings',quality+captions+pref('autoplay','Autoplay unlocked episodes')+
+ '<label>Speed<select onchange="changeSpeed(this.value)">'+[.75,1,1.25,1.5,2].map(x=>choice(x,x+'×',s.speed)).join('')+'</select></label>'+credits(i))
 }
-function localClip(input){
- const id=key(active.i,active.e)
- if(!input.files.length)return
- const options=variants[id]={}
- for(const [index,f] of Array.from(input.files).entries()){
-  const match=f.name.match(/(360|480|540|720|1080|1440|2160)p?/i)
-  const label=match?match[1]+'p':'Source '+(index+1)
-  options[label in options?label+' · '+(index+1):label]=URL.createObjectURL(f)
- }
- seekTo(0);switchTrack(Object.keys(options)[0])
-}
-function switchTrack(label){const id=key(active.i,active.e);media[id]=variants[id][label];render()}
-function loadText(input){if(input.files[0]){tracks[key(active.i,active.e)]=URL.createObjectURL(input.files[0]);s.cc=true;render()}}
+function changeSpeed(value){s.speed=Number(value);save();$('.rate').textContent=s.speed+'×'}
 
 function details(i){let c=cat[i],h=s.history[i];modal(c.name,`<img class="cover" style="object-position:${i?'50':'75'}% 30%" src="${c.img}" alt="">${meta(i)}<p>${esc(c.plot)}</p><div class="actions">${B(h&&!h.done?'Resume E'+resumeEpisode(i):'Watch now','watch('+i+')','primary solid','Play')+B(flag(i,'saved'),'toggle('+i+')','btn saved'+i)+X('Share2','share('+i+')','Share')}</div>${summary(i)}<h3>Episodes</h3>${episodes(i)}${credits(i)}`)}
-function summary(i){let c=cat[i];if(c.clips)return '<div class="panel">All episodes are free</div>';let left=Array.from({length:c.count},(_,j)=>j+1).filter(e=>!openEp(i,e)).length,h=s.history[i],mins=Math.ceil((c.count-(h?.e||1)+1-(h?.t||0)/(h?.duration||20))/3);return `<div class="panel"><b>Finish this story</b><p>${c.sample?Math.ceil(remaining(i))+'s':Math.max(0,mins)+' min'} left · ${c.free} free episode${c.free===1?"":"s"}</p><small>${left?left+' locked'+(s.offers[1]?' · '+left*s.price+' coins':'')+(s.offers[2]?' · $2.99 series pass':''):'All episodes unlocked'}</small></div>`}
+function summary(i){
+ const c=cat[i],left=Array.from({length:c.count},(_,j)=>j+1).filter(e=>!openEp(i,e)).length
+ return `<div class="panel"><b>Finish this story</b><p>${c.sample?Math.ceil(remaining(i))+'s left · ':''}${c.free} free episode${c.free===1?'':'s'}</p><small>${left?left+' locked · '+priceText(left*s.price)+' total':c.count===c.free?'All episodes are free':'All episodes unlocked'}</small></div>`
+}
 async function copyLink(){try{await navigator.clipboard.writeText($('#link').value);say('Link copied')}catch{$('#link').select();say('Copy the selected link')}}
 function end(final=false){if(active.finished)return;active.finished=true;pause(true);persist();let {i,e}=active;if(e===cat[i].count||final){let rec=all().find(j=>j!==i&&cat[i].sample&&cat[j].sample)??all().find(j=>j!==i&&cat[j].genre===cat[i].genre)??all().find(j=>j!==i);modal('Series complete',credits(i)+(rec!==undefined?item('Up next · '+cat[rec].name,'Play','watch('+rec+')'):'')+B('Replay',"dlg.close();seekTo(0);pause(false)") +B('Share','share('+i+')')+B('Find another story',"browse('All')",'primary'));return}
 if(!openEp(i,e+1))return lock(i,e+1)
 modal('Episode complete',B('Next episode','stepEpisode(1)','primary','Play')+'<small id="countdown"></small>'+B('Stop watching','exitPlayer()'))
 if(s.autoplay){let count=3,el=$('#countdown');el.textContent='Playing in 3…';let id=setInterval(()=>{if(!dlg.open||!el.isConnected)return clearInterval(id);if(document.hidden)return;if(--count===0){clearInterval(id);stepEpisode(1)}else el.textContent='Playing in '+count+'…'},1000)}}
-function rewards(){let claimed=s.claim===today();return `<div class="profile stack wide"><h1>Rewards</h1><div class="panel between"><h2 class="gold">${balance()}</h2>${B('Wallet','wallet()','btn','Coins')}</div><div class="panel stack"><h2>Daily check-in</h2><p>Collect bonus coins every day. Resets at midnight UTC.</p><div class="tabs">${[10,10,15,15,20,20,30].map((x,j)=>'<div class="tab '+(j<(s.streak||0)?'on':'')+'">Day '+(j+1)+' · +'+x+'</div>').join('')}</div>${claimed?'<b>Claimed today</b>':B('Claim daily reward','claim()','primary','Gift')}</div>${B('Explore dramas',"browse('All')")}</div>`}
-function claim(){if(s.claim===today())return;s.streak=s.claim===new Date(Date.now()-86400000).toISOString().slice(0,10)?(s.streak||0)%7:0;let n=[10,10,15,15,20,20,30][s.streak++];s.bonus+=n;s.claim=today();s.ledger.unshift('Check-in · +'+n);save();render();say('+'+n+' coins')}
-
 function episodePanel(i,e){
  const c=cat[i]
  return `<aside class="episodePanel">
@@ -236,7 +289,7 @@ function episodePanel(i,e){
  <small>EPISODE ${e} OF ${c.count}</small>
  <h2>${esc(c.name)}</h2>
  <p>${esc(c.plot)}</p>
- <div class="tabs">${[c.genre,castTags[i],arcs[i]].filter(Boolean).map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
+ <div class="tabs">${[c.genre,c.rating==='18+'?'18+':''].filter(Boolean).map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
  <div class="between engagement">
  ${B(flag(i,'liked'),"toggle("+i+",'liked')",'liked'+i)}
  ${B(flag(i,'saved'),'toggle('+i+')','saved'+i)}
@@ -255,11 +308,11 @@ function lock(i,e){
  if(guest){
   const play=encodeURIComponent(i+'/'+e)
   modal('Unlock episode '+e,`<p>${esc(cat[i].name)}</p>
-  <p>Create an account to keep watching. You’ll get 30 free test coins. This episode costs ${priceText(s.price)}.</p>
+  <p>Get 30 free test coins when you join. This episode costs ${priceText(s.price)}.</p>
   <small>No payment needed. You’ll confirm before spending coins.</small>
   ${B('Create free account',"location.assign('/login?join=1&play="+play+"')",'primary')}
-  ${B('Already registered? Sign in',"location.assign('/login?play="+play+"')")}
-  ${B('Watch episode 1 again','watch('+i+',1)','mut','Play')}`)
+  ${B('Sign in',"location.assign('/login?play="+play+"')")}
+  ${B('Replay episode 1','watch('+i+',1)','mut','Play')}`)
   dlg.className='unlock'
   return
  }
@@ -269,13 +322,15 @@ function lock(i,e){
  dlg.className='unlock'
 }
 async function spend(i,e){
- const clip=cat[i].sample+e
+ const clip=clipId(i,e)
  const button=dlg.querySelector('.primary')
  if(button.disabled)return
  button.disabled=true
  try{
   const response=await fetch('/unlock/'+clip,{method:'POST',headers:{Accept:'application/json','X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content}})
   if([401,419].includes(response.status))return location.reload()
+  if(response.status===409)return say('Insufficient coins')
+  if(response.status===404)return say('Episode unavailable. Refresh the catalog.')
   if(!response.ok)throw new Error('Could not confirm unlock. Refresh and retry.')
   const result=await response.json()
   s.coins=result.coins

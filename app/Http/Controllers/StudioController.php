@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Release;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -75,11 +76,16 @@ class StudioController extends Controller
 
     public static function catalog(): array
     {
-        $published = self::shows()->where('shows.status', 'published')->orderByDesc('published_at')->get();
+        $published = self::shows()->where('shows.status', 'published')->orderByDesc('published_at')->get()->filter(fn ($show) => Release::available($show));
         $media = DB::table('studio_assets')->whereIn('show_id', $published->pluck('id'))->where('position', '>', 0)->orderBy('position')->get(['id', 'show_id', 'label', 'stream_state'])->groupBy('show_id');
 
-        return $published
-            ->map(fn ($s) => ['id' => $s->id, 'name' => $s->title, 'plot' => $s->synopsis, 'genre' => $s->genre, 'img' => '/media/'.$s->cover, 'count' => (int) $s->episodes, 'clips' => $media[$s->id]->values()])->all();
+        $languages = DB::table('captions')->whereIn('asset_id', $media->flatten()->pluck('id'))->get(['asset_id', 'lang'])->groupBy('asset_id');
+        foreach ($media->flatten() as $clip) {
+            $clip->languages = ($languages[$clip->id] ?? collect())->pluck('lang');
+        }
+
+        return $published->values()
+            ->map(fn ($s) => ['id' => $s->id, 'name' => $s->title, 'plot' => $s->synopsis, 'genre' => $s->genre, 'img' => '/media/'.$s->cover, 'count' => (int) $s->episodes, 'rating' => $s->rating, 'free' => min($s->episodes, $s->free_count), 'clips' => $media[$s->id]->values()])->all();
     }
 
     public function admin(Request $r): View
@@ -109,7 +115,17 @@ class StudioController extends Controller
 
     private function details(Request $r): array
     {
-        return $r->validate(['title' => 'required|string|max:100', 'genre' => 'required|in:'.implode(',', self::GENRES), 'synopsis' => 'required|string|max:800']);
+        $data = $r->validate([
+            'free_count' => 'sometimes|required|integer|min:1|max:30', 'rating' => 'sometimes|required|in:all,18+',
+            'starts' => 'nullable|date_format:Y-m-d', 'ends' => 'nullable|date_format:Y-m-d|after_or_equal:starts',
+            'rights_ref' => 'nullable|string|max:250',
+            'territories' => ['nullable', 'string', 'max:512', 'regex:/^(?:\*|[A-Za-z]{2}(?:,[A-Za-z]{2})*)$/D'],
+            'title' => 'required|string|max:100', 'genre' => 'required|in:'.implode(',', self::GENRES), 'synopsis' => 'required|string|max:800']);
+        if (isset($data['territories'])) {
+            $data['territories'] = strtoupper($data['territories']);
+        }
+
+        return $data;
     }
 
     public function create(Request $r): RedirectResponse
@@ -125,10 +141,11 @@ class StudioController extends Controller
         abort_unless($show && ($show->owner_id === $r->user()->id || $r->user()->can('admin')), 404);
         $episodes = DB::table('studio_assets')->where('show_id', $id)->where('position', '>', 0)->orderBy('position')->get(['id', 'label', 'position', 'bytes', 'stream_state']);
 
+        $subtitles = DB::table('captions')->whereIn('asset_id', $episodes->pluck('id'))->get(['asset_id', 'lang'])->groupBy('asset_id');
         $stream = StreamController::enabled();
         $pending = $episodes->first(fn ($episode) => $episode->stream_state !== null && $episode->stream_state !== 'ready');
 
-        return view('editor', compact('show', 'episodes', 'stream', 'pending'));
+        return view('editor', compact('show', 'episodes', 'stream', 'pending', 'subtitles'));
     }
 
     public function save(Request $r, int $id): RedirectResponse
@@ -179,6 +196,7 @@ class StudioController extends Controller
                     $assets->where('position', $last)->delete();
                     break;
                 case 'submit':
+                    Release::check($show);
                     if ((clone $assets)->whereNotNull('stream_state')->where('stream_state', '!=', 'ready')->exists()) {
                         throw ValidationException::withMessages(['file' => 'Wait for video processing to finish before submitting.']);
                     }
@@ -200,8 +218,12 @@ class StudioController extends Controller
         $data = $r->validate(['decision' => 'required|in:publish,return,unpublish', 'feedback' => 'required_unless:decision,publish|nullable|string|max:600']);
         $publish = $data['decision'] === 'publish';
         $expected = $data['decision'] === 'unpublish' ? 'published' : 'review';
+        if ($publish) {
+            $r->validate(['approve_rights' => 'accepted']);
+            Release::check(DB::table('shows')->where('id', $id)->where('status', 'review')->firstOrFail());
+        }
         $ok = DB::table('shows')->where('id', $id)->where('status', $expected)->update([
-            'status' => $publish ? 'published' : 'draft', 'updated_at' => now(), 'published_at' => $publish ? now() : null,
+            'approved_at' => $publish ? now() : null, 'status' => $publish ? 'published' : 'draft', 'updated_at' => now(), 'published_at' => $publish ? now() : null,
             'feedback' => $publish ? null : $data['feedback'],
         ]);
         abort_unless($ok, 409);
@@ -211,8 +233,8 @@ class StudioController extends Controller
 
     public function media(Request $r, int $asset): Response
     {
-        $info = DB::table('studio_assets as a')->join('shows as s', 's.id', '=', 'a.show_id')->where('a.id', $asset)->whereNull('a.stream_video')->first(['s.owner_id', 's.status', 'a.bytes', 'a.mime']);
-        abort_unless($info && Gate::allows('view-studio-asset', $info), 404);
+        $info = Release::asset($asset);
+        abort_unless($info && ! $info->stream_video && Gate::allows('view-studio-asset', $info), 404);
         $size = $info->bytes;
         $start = 0;
         $end = $size - 1;

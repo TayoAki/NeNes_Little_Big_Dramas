@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@yield('title') · NeNe’s</title><link rel="stylesheet" href="/workspace.css"></head>
+<title>@yield('title') · NeNe’s</title><link rel="stylesheet" href="/workspace.css?v=release3"></head>
 <body>
 <header><div class="container top"><a href="/" class="brand"><i></i>NeNe’s</a>
 <nav>@can('admin')<a href="/admin" class="{{ request()->is('admin')?'current':'' }}">Admin</a>@endcan
