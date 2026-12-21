@@ -74,3 +74,30 @@ dialog.unlock{max-width:470px;padding:28px}
  .unlock h2{font-size:clamp(23px,7vw,32px)}
 }
 @media(min-width:500px) and (max-width:760px){.premiere picture img{object-position:50% 52%}.premiere.hero{min-height:540px}}
+
+/* Viewer type, focus and touch targets */
+.premiere.hero h1{letter-spacing:-.035em}
+.premiere .eyebrow{color:#ff7689;font:700 13px/1.4 system-ui,sans-serif;letter-spacing:.14em}
+.premiere.hero p{font-weight:500;line-height:1.45}
+.premiere .meta,.story .caption small{color:#e0cdd1}
+.story .caption small{font-size:13px;line-height:1.45}
+.story .caption{margin-top:8px}
+.storyTitle{font-size:clamp(17px,1.62vw,30px);text-wrap:balance;padding:30% 6% 9%;background:linear-gradient(transparent,#110409ed)}
+.viewerNav a,header .bar .icon{min-height:44px}
+header .bar .icon{min-width:44px}
+.viewerNav a{display:inline-flex;align-items:center;justify-content:center}
+:where(button,a,input,select):focus-visible{outline:3px solid #ff8b9c;outline-offset:3px}
+@media(max-width:900px){
+ .viewerNav a[aria-current]{color:#ff7588}
+ .viewerNav a{gap:4px}
+}
+@media(max-width:760px){
+ .home header:not(.scrolled) .logo>span{width:clamp(116px,36vw,150px);transform:none}
+ .premiere.hero p{font-size:clamp(15px,4vw,17px);margin-bottom:14px}
+ .premiere .actions button{height:48px}
+ .home .page{padding-top:20px}
+ .home .rail{grid-auto-columns:calc((100% - 22px)/2.12);gap:12px}
+ .story .caption small{font-size:12px}
+ .storyTitle{font-size:clamp(16px,4.55vw,23px)}
+}
+@media(prefers-reduced-motion:reduce){.poster img,.rail,.premiere button{transition:none;scroll-behavior:auto}}

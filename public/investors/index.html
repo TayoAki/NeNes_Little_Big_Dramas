@@ -16,7 +16,7 @@ label{display:flex;justify-content:space-between;align-items:center;gap:12px;bor
 input{min-width:0;width:39%;padding:8px;background:white;border:1px solid #d5c3be;text-align:right;border-radius:6px;font-weight:650}input:invalid{border-color:red}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #fc4e61;outline-offset:3px}
 details{margin-top:20px}summary{cursor:pointer;font-weight:bold;padding:8px 0}.results{background:linear-gradient(140deg,#421326,#1b0c14);color:#fff2df;border-radius:18px;padding:clamp(19px,3vw,48px);--mute:#e0c6c5;--line:#fff3;min-width:0}
 .row{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding:13px 0;gap:10px}.row b{overflow-wrap:anywhere;min-width:0;text-align:right;font-variant-numeric:tabular-nums}.results .big{font-size:clamp(27px,3.5vw,58px);overflow-wrap:anywhere;margin:8px 0 16px}.results .eyebrow{color:#ffb3b8!important}.bar{height:12px;border-radius:8px;overflow:hidden;display:flex;background:#fff1;margin:16px 0}.bar div{transition:width .25s}.links{display:grid;grid-template-columns:1fr 1fr;gap:16px 36px;margin:30px 0}.links a{display:block;font-weight:650}.links div{border-top:1px solid var(--line);padding-top:14px}footer{padding-block:32px}
-@media(max-width:800px){header{gap:16px}header a:not(:first-child):not(.pill){display:none}header img{width:108px}.grid,.split,.links{grid-template-columns:1fr}.split{margin-top:22px}#hero{padding-top:270px;background:linear-gradient(0deg,#130a0e 43%,transparent 82%),url(../brand/wedding.webp) 76% top/auto 420px no-repeat;min-height:auto}h1{font-size:clamp(35px,11.4vw,68px)}.lead{max-width:35ch}.posters{max-width:510px;margin:auto}.row{font-size:14px}.actions button,.pill{padding-inline:14px}}
+@media(max-width:800px){header{gap:16px}header img{width:108px}.grid,.split,.links{grid-template-columns:1fr}.split{margin-top:22px}#hero{padding-top:270px;background:linear-gradient(0deg,#130a0e 43%,transparent 82%),url(../brand/wedding.webp) 76% top/auto 420px no-repeat;min-height:auto}h1{font-size:clamp(35px,11.4vw,68px)}.lead{max-width:35ch}.posters{max-width:510px;margin:auto}.row{font-size:14px}.actions button,.pill{padding-inline:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar div{transition:none}}
 @media print{body{background:white;color:#23101a;--mute:#30272b;--line:#ccc}header,.actions,.posters{display:none}section,#market,#hero,#model,.results{background:white;color:#151015;min-height:0;padding:20px;--mute:#30272b;--line:#ccc}.lead,.eyebrow,.num,#market a,.links a{color:#581532;text-shadow:none}h1,h2,.big{font-size:32px}.grid,.split{break-inside:avoid}.split{grid-template-columns:1fr 1fr}.results .big{font-size:32px}}
 #meter{margin:24px 0;display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));padding:clamp(16px,3vw,36px);background:#391323;color:#fff2df;border-radius:16px;--mute:#f0d8db}
@@ -38,28 +38,161 @@ th{font-size:13px}tr:hover{background:#a33d5612}
 #model .row span{max-width:65%}
 [hidden]{display:none!important}
 @media print{#model .results{position:static}.table{overflow:visible}td,th{font-size:9px;padding:5px;white-space:normal}td:first-child,th:first-child,#model :is(td,th):first-child{background:white}#model .split{display:block}tr{break-inside:avoid}}
+html{scroll-padding-top:88px;scrollbar-color:#995868 #211017}
+::selection{background:#be1840;color:white}
+:focus-visible{outline:3px solid #ff8196;outline-offset:3px}
+#model :focus-visible{outline-color:#9d1743}
+header{position:sticky;top:0;background:#15090dfc;z-index:5;padding-block:8px;gap:26px}
+header img{width:116px}header nav{display:flex;align-items:center;gap:clamp(16px,2vw,32px)}
+header nav a{display:flex;align-items:center;min-height:44px;font-weight:550;color:#f1e5df}
+header nav a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:#ff5571;text-underline-offset:8px}
+#menu{display:none}
+button,a.pill{border-radius:8px;padding:10px 18px}
+a.hot{background:#d70b38}
+#hero{min-height:clamp(550px,75svh,800px);background-position:center,center,center 34%}
+#hero .lead{max-width:38ch;color:#fff5ee}
+#hero .note{color:#ddcfd0}
+#hero a.hot{gap:9px}
+h1{font-size:clamp(52px,5.6vw,90px);line-height:1.03;letter-spacing:-.04em}
+h2{font-size:clamp(32px,3.6vw,56px);max-width:28ch;line-height:1.09}
+h3{font-size:clamp(20px,1.7vw,25px);line-height:1.22;text-wrap:balance}
+section{padding-block:clamp(44px,5vw,80px)}
+.eyebrow,.num{letter-spacing:.075em;font-size:12px}
+.lead{line-height:1.5;max-width:62ch;text-shadow:none}
+p{line-height:1.6;text-wrap:pretty}
+.rule p,#scale p,#pilot>p,#revenue>p,#audit>p,#report p,details p{max-width:80ch}
+.big{font-size:clamp(38px,3.75vw,60px);margin-bottom:10px}
+.grid{gap:clamp(16px,2.6vw,42px);margin-top:28px}
+.rule{padding-block:24px 0;margin-top:32px}
+.posters img:nth-child(n){transform:none;border-radius:6px;box-shadow:none}
+.posters{padding:0;align-self:center}
+#model{background:#fcf8f5;color:#24131b;--line:#39142329;--mute:#5a4750;scrollbar-color:#965364 #f0e7e6}
+#model .lead{font-size:18px;max-width:68ch}
+#model h3{margin-top:20px}
+#model .split{gap:clamp(32px,5vw,80px);margin-top:28px}
+#model .split>div:last-child{position:sticky;top:88px}
+#model .results{position:static;background:#32101e;padding:clamp(20px,2.4vw,38px);border-radius:12px}
+.results .big{font-size:clamp(34px,3vw,48px);margin:6px 0 10px}
+.results .row{font-size:15px;padding:9px 0}
+.results>p{margin:12px 0}
+.results .eyebrow{margin-bottom:0}
+#meter{background:transparent;color:#2d101e;padding:22px 0 16px;border-block:1px solid #cfbdc0;border-radius:0;gap:18px;--mute:#593a49}
+#meter small{font-size:14px;color:#5c4350}#meter small:first-child{font-weight:650;color:#32101e}
+#meter strong{font-size:clamp(29px,3vw,46px);line-height:1.2;margin:6px 0;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+#meter p{border-color:#e2d6d9;font-size:15px;line-height:1.5;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#meter a,#model p a{color:#921039;font-weight:650}
+#presets{gap:6px}
+#presets button{border-color:#bca8b0;padding:8px 16px;font-size:14px}
+#presets button[aria-pressed=true]{background:#421428;border-color:#421428}
+#model input,#model select{font-size:16px;font-weight:550;color:#23121a;font-variant-numeric:tabular-nums;border:1px solid #b7a6ac;min-height:44px;border-radius:6px;background:white;caret-color:#b20c38}
+#model input:invalid{border:2px solid #b71132;background:#fff0f2}
+#model button:disabled{opacity:.55;cursor:not-allowed}
+#model label{padding:8px 0;font-size:15px}
+#model label:has(+details),#model label:last-child{border:0}
+details{margin:0;border-bottom:1px solid var(--line)}
+details[open]{padding-bottom:18px}
+summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 0;line-height:1.35;font-weight:650;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'';width:8px;height:8px;flex:none;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:0 5px 4px 0}
+details[open]>summary:after{transform:rotate(225deg);margin-bottom:-4px}
+summary:hover{color:#ff97a6}#model summary:hover{color:#920534}
+#report{margin-top:44px}
+#report>details>summary,#audit>details>summary,#model>details>summary{font-size:clamp(17px,1.65vw,22px);padding:22px 0;letter-spacing:-.015em}
+#report>details:first-child{border-top:1px solid var(--line)}
+#report .rule{border:none;margin:0;padding:0}
+#report .eyebrow{display:none}
+#report details>h3:first-of-type{margin-top:10px}
+#model :is(td,th):first-child{background:#fcf8f5}
+.table{border-top:none;scrollbar-width:thin;overscroll-behavior-inline:contain;scrollbar-color:#ae8490 transparent}
+th{color:var(--mute);white-space:normal;min-width:88px;font-weight:600}
+td,th{padding:13px 12px;font-size:14px}
+td:first-child,th:first-child{padding-left:0;font-weight:600}
+#revenue tr:nth-child(3),#economics .table:first-of-type tbody tr:first-child{font-weight:700}
+#economics .table:first-of-type tbody tr:first-child{color:#911039}
+#model .table tr:hover{background:#42142808}
+#sources h3{margin-top:32px}
+.links div{padding:16px 0 4px}
+#audit .links h3{margin:0}
+#audit .links a{display:inline}
+#audit .links div>a{display:block;margin-top:8px;font-weight:500}
+#sources a,#audit a{text-decoration-thickness:1px}
+#sources small{display:block;margin-top:8px}
+@media(max-width:960px){
+header{gap:12px}#menu{display:flex;padding:10px 12px;border:0;background:none}
+#menu:hover{color:#fff}header nav{display:none}header nav.open{display:grid;position:absolute;left:0;right:0;top:100%;padding:8px 6vw 18px;gap:0;background:#190b11;border-top:1px solid var(--line);max-height:75svh;overflow:auto}
+header nav a{padding:12px 0;border-bottom:1px solid var(--line)}
+#hero .lead{max-width:34ch}
+}
+@media(max-width:800px){
+header{gap:6px}header img{width:96px}header .pill{padding:9px 12px}
+#hero{background:linear-gradient(0deg,#130a0e 4%,transparent 46%) 0 0/100% 340px no-repeat,url(../brand/wedding.webp) 77% top/auto 340px no-repeat;min-height:0;padding-top:268px;padding-bottom:42px}
+#hero h1{font-size:clamp(40px,10vw,60px);margin:0 0 16px}
+#hero .eyebrow{margin-bottom:12px}
+#hero .actions{margin-top:20px;gap:14px}#hero .actions a:first-child{padding-inline:12px}
+#hero .actions a:first-child{font-size:15px}
+#hero .actions a:last-child{font-size:13px;border:0;background:transparent;padding:0;text-decoration:underline;color:inherit}
+#hero .note{margin-top:14px;font-size:13px}
+#model .split>div:last-child{position:static}
+#model .split{gap:24px}
+#presets{display:grid;grid-template-columns:1fr 1fr}
+#presets button{padding:9px 4px}
+#meter{gap:14px;margin:18px 0}
+#meter strong{font-size:25px;margin:0}
+#meter small{font-size:13px}
+#meter>div{column-gap:10px;grid-template-columns:1fr minmax(0,auto)}
+#meter>div strong{font-size:clamp(20px,6vw,26px)}
+#meter p{gap:4px}
+#model .lead{font-size:16px}
+#model select{max-width:54%;padding-inline:6px}
+#model .results .row{font-size:14px}
+.grid>div{padding-top:16px}
+.posters{max-width:480px}
+.table{margin-right:-6vw;padding-right:6vw}
+th,td{padding:11px 9px;font-size:13px}
+td:first-child,th:first-child{max-width:122px;min-width:92px}
+#model .table td:not(:first-child){white-space:normal;min-width:94px}
+section{padding-block:38px}
+}
+@media(max-width:365px){header img{width:82px}header .pill,#menu{font-size:13px;padding:8px}#hero .actions{gap:8px}#hero .actions .pill{font-size:14px;padding:10px}#model label{font-size:14px}}
+@media print{header,#menu,.actions{display:none!important}html{scroll-padding-top:0}#model .split>div:last-child{position:static}#hero,#model,#model .results,#market,.band,.results{background:white;color:#23101a}section{padding:15px 0}#model input,#model select{min-height:0}td,th,.table td:first-child,.table th:first-child{min-width:0!important;font-size:9px;padding:4px;background:white!important;overflow-wrap:anywhere}h2,h3,summary{break-after:avoid}#meter{break-inside:avoid}#hero .lead,#hero .note,.results .eyebrow,small,.num,.eyebrow{color:#351525!important}#model .split{break-inside:auto}}
+@media(min-width:801px) and (max-width:1100px){
+ #hero{background-image:linear-gradient(90deg,#10080cf5,#140a10bd 38%,transparent 72%),linear-gradient(0deg,#130a0e,transparent 37%),url(../brand/wedding.webp)}
+ #hero .lead{max-width:32ch}
+}
+@media screen and (max-width:740px){
+ #economics .table:nth-of-type(-n+2){margin-right:0;padding-right:0}
+ #economics .table:nth-of-type(-n+2) :is(table,tbody,tr){display:block}
+ #economics .table:nth-of-type(-n+2) thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ #economics .table:nth-of-type(-n+2) td{display:flex;align-items:baseline;justify-content:space-between;gap:12px;max-width:none;width:100%;padding:6px 0;font-size:14px;font-weight:600;border:0}
+ #economics .table:nth-of-type(-n+2) td:first-child{font-size:16px;position:static;border-top:1px solid var(--line);padding-top:14px}
+ #economics .table:nth-of-type(-n+2) td:last-child{padding-bottom:14px}
+ #economics .table:nth-of-type(-n+2) td:not(:first-child):before{content:attr(data-col);font-weight:400;color:var(--mute);text-align:left}
+}
 </style></head><body>
-<header><a href="#hero"><img src="../brand/nenes.webp" alt="NeNes"></a><a href="#market">Market</a><a href="#product">Product</a><a href="#revenue">Revenue</a><a href="#pilot">Pilot</a><a href="#audit">Research</a><a class="pill" href="#model">Run the numbers ↘</a></header>
+<header><a href="#hero"><img src="../brand/nenes.webp" alt="NeNes"></a>
+<button id="menu" aria-expanded="false" aria-controls="contents">Menu</button>
+<nav id="contents" aria-label="Investor sections"><a href="#offer">Offer</a><a href="#market">Market</a><a href="#product">Viewer</a><a href="#revenue">Pricing</a><a href="#scale">Costs</a><a href="#pilot">Pilot</a><a href="#audit">Research</a></nav>
+<a class="pill hot" href="#model">Calculator</a></header>
 <main>
-<section id="hero"><div class="eyebrow">Investment thesis &nbsp; / &nbsp; December 2026</div>
+<section id="hero"><div class="eyebrow">Investor brief · December 2026</div>
 <h1>One wedding.<br>Two wives.<br><em>Now what?</em></h1>
-<p class="lead">NeNes turns a moment worth sharing into a series worth following. Start a short drama in your browser. Decide whether to join at the first cliffhanger.</p>
-<div class="actions"><a class="pill hot" href="https://nenes-little-big-dramas-production-dw4lna.laravel.cloud/#play/15/1">▶ &nbsp; Watch The Plus One</a><a class="pill" href="#model">Explore the economics</a></div>
-<p class="note">Working prototype · Illustrated previews · Payments off · Test credits only</p></section>
-<section class="band"><div class="eyebrow">Launch decision · US web pilot</div>
+<p class="lead">NeNes brings short dramas to the mobile web. Watch the opening episodes free, then pay to see what happens next.</p>
+<div class="actions"><a class="pill hot" href="https://nenes-little-big-dramas-production-dw4lna.laravel.cloud/#play/15/1"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1L15 8 3 15Z"/></svg>Watch The Plus One</a><a class="pill" href="#offer">See the offer</a></div>
+<p class="note">Prototype with illustrated previews. Test credits only.</p></section>
+<section class="band" id="offer"><div class="eyebrow">Launch decision · US web pilot</div>
 <h2>Five unlocks for $2.49.<br><em>Or $8.99 to finish.</em></h2>
-<p class="lead">Give everyone five free episodes. At the first cliffhanger, test a five-unlock pack against a one-time story pass. The pass has the stronger launch economics if enough viewers buy. Let the viewer choose each one. After four packs’ worth of paid unlocks on a story, include the ending.</p>
+<p class="lead">After five free episodes, offer five more for $2.49 or the full story for $8.99. Viewers who use 20 paid unlocks on one story get the ending included.</p>
 <div class="grid"><div><span class="big">$9.96</span><h3>Maximum with packs</h3><p>Thirty 90-second episodes. Show the dollar total before signup. A viewer sees “5 unlocks” while the wallet tracks 50 credits. No auto-spend. Unused paid credits carry across stories.</p></div>
 <div><span class="big">42¢</span><h3>Kept per redeemed episode</h3><p>At full use, one $2.49 web charge leaves $2.12 after standard US card fees. Five separate 59¢ charges leave $1.36 combined, before refunds, rights and overhead. <a href="#s7">[7]</a></p></div>
 <div><span class="big">2 titles</span><h3>When membership wins</h3><p>One finish costs $9.96. Two cost $19.92. Test $14.99 monthly once repeat demand is visible. A heavy viewer saves $4.93, which the business must recover through better conversion or retention.</p></div></div>
-<div class="rule"><h3>The risk is paying to acquire a one-story audience.</h3><p id="memo"></p><p>The $8.99 pass is the stronger day-one test. Use the calculator to compare daily break-even with recovering the full launch budget. Test demand with a licensed pilot and trackable creator links. Require a positive 30-day contribution after acquisition and rights costs, plus fresh payments on a second story from at least 20% of first buyers within 30 days. Hold membership until two full stories are available each month and a randomized test beats packs on 30-day contribution per start.</p></div></section>
-<section id="market"><div class="eyebrow">01 &nbsp; / &nbsp; The opportunity</div><h2>People already pay<br>for short drama.</h2>
+<div class="rule"><h3>Will a first-time buyer come back?</h3><p id="memo"></p><p>The $8.99 pass is the stronger day-one test. Use the calculator to compare daily break-even with recovering the full launch budget. Test demand with a licensed pilot and trackable creator links. Require a positive 30-day contribution after acquisition and rights costs, plus fresh payments on a second story from at least 20% of first buyers within 30 days. Hold membership until two full stories are available each month and a randomized test beats packs on 30-day contribution per start.</p></div></section>
+<section id="market"><div class="eyebrow">Market opportunity</div><h2>People already pay<br>for short drama.</h2>
 <div class="grid">
 <div><span class="big">$1.5B</span><p>Omdia’s forecast for US microdrama revenue in 2026. This is the whole US category, not our obtainable market. <a href="#s1">[1]</a></p></div>
 <div><span class="big">$750M</span><p>Estimated worldwide short-drama app purchases in Q1 2026, up 20% year over year. Downloads grew 140%. Turning attention into revenue is the harder problem. <a href="#s2">[2]</a></p></div>
 <div><span class="big">44%</span><p>Of fans in Deloitte’s survey typically discover content on social platforms and go elsewhere for the full experience. Our first experiment measures how many make that jump into episode two. <a href="#s3">[3]</a></p></div>
 </div><p class="note">These measures have different markets, periods and definitions. They cannot be added together. Omdia’s latest global forecast is $14.1B for 2026, including China. <a href="#s4">[4]</a></p></section>
-<section id="product"><div class="eyebrow">02 &nbsp; / &nbsp; The product</div><h2>A familiar voice.<br>A shorter path to play.</h2>
+<section id="product"><div class="eyebrow">Viewer experience</div><h2>From a shared clip to episode one.</h2>
 <div class="split"><div class="posters"><img src="../brand/r1.webp" alt="Reunion Rules"><img src="../brand/h1.webp" alt="After Hours"><img src="../brand/f1.webp" alt="Family Money"></div>
 <div><h3>The first audience</h3><p>Start with US fans of Black-led romance, family intrigue and Atlanta social drama. Nielsen found 52% of Black respondents reported greater purchase interest around creator partnerships tied to their fandoms, versus 45% overall. That makes creator-led discovery worth testing. It does not predict subscription conversion. <a href="#s5">[5]</a></p>
 <div class="rule"><h3>Why a viewer might switch</h3><p>ReelShort and DramaBox each generated close to $140M in estimated Q1 2026 in-app revenue. <a href="#s2">[2]</a> We would compete with a small, distinct slate and links that open straight into a free episode. The proposed advantage is exclusive rights and repeat creator distribution. Both still need to be secured.</p></div></div></div>
@@ -67,9 +200,9 @@ th{font-size:13px}tr:hover{background:#a33d5612}
 <div><span class="num">02 / WATCH</span><h3>Let the story sell</h3><p>Visitors can watch for free. The next locked episode asks for an account. The current wallet uses test coins and takes no payment.</p></div>
 <div><span class="num">03 / RETURN</span><h3>Earn the next visit</h3><p>Signed-in viewers can resume on another device. Creators can set free episodes and inspect completion and next-day return rates.</p></div></div>
 </section>
-<section id="revenue"><div class="eyebrow">Pricing experiment · Proposed US receipts</div><h2>What would a viewer pay?</h2>
+<section id="revenue"><div class="eyebrow">Proposed US pricing</div><h2>What does it cost to finish?</h2>
 <p>Three offers for a 30-episode story. Compare a single paid episode, one full story and three full stories in 30 days. Prices exclude tax.</p>
-<div class="table"><table><tr><th>Offer</th><th>Free</th><th>First charge</th><th>One finish</th><th>Three</th></tr>
+<div class="table" tabindex="0"><table><tr><th>Offer</th><th>Free</th><th>First charge</th><th>One finish</th><th>Three</th></tr>
 <tr><td>Direct · 59¢ each</td><td>5</td><td>$0.59</td><td>$11.80 cap</td><td>$35.40</td></tr>
 <tr><td>5 unlocks · 49.8¢ each</td><td>5</td><td>$2.49</td><td>$9.96 cap</td><td>$29.88</td></tr>
 <tr><td>Story pass or monthly</td><td>5</td><td>$8.99 pass</td><td>$8.99</td><td>$14.99 monthly</td></tr></table></div>
@@ -79,22 +212,22 @@ th{font-size:13px}tr:hover{background:#a33d5612}
 <div><span class="num">03 / FREEREELS</span><h3>Keep a free route open</h3><p>FreeReels advertises free access and discloses ads and in-app purchases on Google Play. The listing gives no revenue split or ad rate. <a href="#s11">[11]</a></p><p><strong>Our test</strong> · Offer a voluntary ad unlock to nonbuyers. Cap frequency and compare next-day returns against a group with no ads.</p></div></div>
 <p class="note">Prices observed in December 2026 may differ by market, device and promotion. NeNes has no active ad sales or paid plans. All proposed prices and conversion rates below are assumptions.</p>
 </section>
-<section class="band" id="scale"><div class="eyebrow">Operating costs · Infrastructure only</div><h2>A million viewers spread across a month.</h2><p class="lead">At 20 minutes a day on three days a month, a million viewers average 1,389 people watching at once. A fourfold peak brings that to 5,556.</p>
-<div class="table"><table><tr><th>Peak viewers</th><th>Lower / month</th><th>Higher / month</th><th>Always at peak</th></tr>
+<section class="band" id="scale"><div class="eyebrow">Operating costs · Infrastructure only</div><h2>What does it cost to serve a million viewers?</h2><p class="lead">At 20 minutes a day on three days a month, a million viewers average 1,389 people watching at once. A fourfold peak brings that to 5,556.</p>
+<div class="table" tabindex="0"><table><tr><th>Peak viewers</th><th>Lower / month</th><th>Higher / month</th><th>Always at peak</th></tr>
 <tr><td>1,000</td><td>$212</td><td>$366</td><td>$497</td></tr><tr><td>10,000</td><td>$1,082</td><td>$1,961</td><td>$3,275</td></tr><tr><td>100,000</td><td>$10,611</td><td>$19,413</td><td>$32,553</td></tr></table></div>
 <p>These reference budgets assume progress saves every 30 seconds. The first two columns average 25% of peak. The last keeps the higher configuration busy around the clock. At 100,000 simultaneous viewers, we need a different write architecture and a custom quote.</p><p>A proposed $500 launch budget takes about 79 story passes a month at $6.35 contribution per pass. That covers the platform alone. The calculator separates it from the cost of making and selling the shows.</p></section>
-<section id="model"><div class="eyebrow">03 / Revenue calculator · US dollars</div><h2>Can the first day pay for itself?</h2>
-<p class="lead">Change audience size and viewing time to see platform costs and the number of paid episodes needed to break even.</p>
+<section id="model"><div class="eyebrow">Revenue calculator · USD</div><h2>What does it take to break even?</h2>
+<p class="lead">Choose a scenario or enter your own audience and viewing time. All figures are estimates.</p>
 <div class="actions" id="presets"></div>
 <div id="meter" aria-live="polite"></div>
 <div class="split"><div><label>Offer<select id="mode"><option value="pack">5-unlock packs</option><option value="direct">Single charges</option><option value="pass">Story pass</option><option value="sub">Monthly only</option><option value="mix">Packs + monthly + ads</option></select></label>
-<label>Platform cost estimate<select id="profile"><option value="high">Higher</option><option value="low">Lower</option></select></label><div id="basic"></div>
-<details open><summary>From first play to purchase</summary><div id="funnel"></div></details>
+<label>Cost estimate<select id="profile"><option value="high">Higher</option><option value="low">Lower</option></select></label><div id="basic"></div><details><summary>Story length and unlock rules</summary><div id="story"></div></details>
+<details><summary>Purchase conversion</summary><div id="funnel"></div></details>
 <details><summary>Prices, retention and ads</summary><div id="prices"></div></details>
 <details><summary>Marketing, rights and operations</summary><div id="costs"></div></details>
 <details><summary>Platform cost settings</summary><div id="infra"></div></details>
 <details><summary>Processing and risk</summary><label>Channel<select id="channel"><option value="0">Web card</option><option value="15">Store 15%</option><option value="30">Store 30%</option></select></label><div id="risk"></div></details>
-<div class="actions"><button id="export">Download CSV ↓</button><button onclick="window.print()">Print</button></div></div>
+<div class="actions"><button id="export">Download CSV</button><button onclick="window.print()">Print</button></div></div>
 <div><div class="results" aria-live="polite" id="out"></div><p class="note">Illustrative operating result before tax and excluded costs. The cash view assumes immediate settlement and reserves for losses. Actual bank deposits can arrive later. Payments are disabled.</p></div></div>
 <div id="report"></div>
 <details><summary>How to read the model</summary>
@@ -104,7 +237,7 @@ th{font-size:13px}tr:hover{background:#a33d5612}
 <p>Steady monthly audience replaces lapsed viewers. Only returning payers bypass the funnel. Other starters are treated as fresh prospects. Retention includes availability of another release. Cohort value follows the first group for 12 months without replacements. Marketing is a blended cost per fresh start plus a launch campaign. Daily expenses include 1/30 of monthly software, rights, production and overhead. Cash assumes one full monthly rights and production budget prepaid on day one. The strict test also reserves unearned access. Later monthly costs are paid as incurred. Financing, tax, legal and unentered labor, delivery and talent costs remain outside the result.</p><p>Concurrent viewers average monthly viewers × days × minutes ÷ 43,200. Peak is the average times the peak factor, capped at unique viewers. For launch day use starts × minutes ÷ 1,440. App capacity rounds up to pairs of vCPUs at 25 or 35 saves per second per vCPU. Model $32 per vCPU-month, $0.106 per database unit-hour, $0.50 per GB of database storage, and $0.10 per GB of billable transfer at 20 or 8 KB per progress save over 730 hours. The plan moves from $20 to $200 above 20 vCPUs or four database units. <a href="#s6">[6]</a></p><p>Database, storage, cache and operations use the 1,000-viewer budget as a minimum and interpolate between 1,000, 10,000 and 100,000 peak viewers. Above that, the last slope continues. Transfer tracks average activity. The launch estimate prorates its own capacity over one day. These planning allowances do not enforce spending limits or measure live bills.</p>
 </details></section><section id="audit"><div class="eyebrow">Market diligence · 20 December 2026</div><h2>How much does the ending cost?</h2>
 <p class="lead">Four published examples imply a median cash outlay of $17.48 to finish with packs. A $9.96 ceiling is a test of transparency. Shorter shows can still cost more per minute.</p>
-<div class="table"><table><tr><th>Reported example</th><th>Free / total</th><th>Coins needed</th><th>Smallest buy</th><th>Finish</th><th>Left</th><th>Per paid ep.</th><th>Per paid min.*</th><th>Ad days</th></tr>
+<div class="table" tabindex="0"><table><tr><th>Reported example</th><th>Free / total</th><th>Coins needed</th><th>Smallest buy</th><th>Finish</th><th>Left</th><th>Per paid ep.</th><th>Per paid min.*</th><th>Ad days</th></tr>
 <tr><td><a href="https://shortdramacost.com/guides/reelshort-cost-per-season/">ReelShort A ↗</a></td><td>14 / 54</td><td>2,400</td><td>$2.99</td><td>$19.99</td><td>0</td><td>50¢</td><td>33¢</td><td>4</td></tr>
 <tr><td>ReelShort B</td><td>15 / 81</td><td>3,960</td><td>$2.99</td><td>$32.98</td><td>255</td><td>50¢</td><td>33¢</td><td>7</td></tr>
 <tr><td><a href="https://shortdramacost.com/guides/dramabox-vs-shortmax/">DramaBox ↗</a></td><td>11 / 43</td><td>1,600</td><td>$2.99</td><td>$12.99</td><td>0</td><td>41¢</td><td>27¢</td><td><a href="https://shortdramacost.com/guides/dramabox-free-coins/">4 ↗</a></td></tr>
@@ -114,7 +247,7 @@ th{font-size:13px}tr:hover{background:#a33d5612}
 <details><summary>Reconstruct the baskets and compare VIP</summary>
 <p>ShortDramaCost’s fall 2026 examples are anonymous. Introductory or ad views may be included in the free count. At 60 coins each, ReelShort A uses one 2,400 pack and B uses 3,900 + 315. The <a href="https://www.reelshort.com/shopping">ReelShort store ↗</a> also listed 1,100 for $9.99 and 7,500 for $49.99. <a href="https://www.reelshort.com/fandom/reelshort-coins-01-25-3faa2218/">ReelShort’s August guide ↗</a> describes 8–13 free, roughly 60 coins or 60¢ per unlock at standard rates, nonexpiring purchased coins and potentially expiring rewards. Offer screens vary. The web week at $9.99 then $19.99 or $39.99 monthly can beat packs for a fast finisher. Two B stories exceed the monthly price.</p>
 <p>At 50 coins each, DramaBox uses one 1,600 pack versus 300 for $2.99 or 770 for $6.99. ShortMax uses three 500 packs versus 1,100 for $9.99 or 2,400 for $19.99. The reported weekly offers were $9.99 for three weeks then $12.99 per week and $12.79 for two then $19.99 per week respectively. Check renewal at purchase. These minimum baskets assume instant use and repeatable listed packs including bonuses. Where repeat bonuses are restricted, the totals are conditional estimates. No charges were made.</p></details>
-<h3>Public catalogue and price checks</h3><p>US storefronts and signed-out public web pages reviewed December 20. Counts come from linked listings. These titles are a separate sample from the four price examples. We could not match an authenticated quote to any named title.</p>
+<details><summary>Catalogues and prices across eight platforms</summary><p>US storefronts and signed-out public web pages reviewed December 20. Counts come from linked listings. These titles are a separate sample from the four price examples. We could not match an authenticated quote to any named title.</p>
 <div class="links">
 <div><h3>ReelShort · <a href="https://www.reelshort.com/shopping">web ↗</a></h3><p>Coins, bonuses and VIP. Public search matches only. Counts unverified.</p><a href="https://www.reelshort.com/movie/wrong-bride-right-billionaire-6aea9d5a8791f67bb903ab35">Wrong Bride, Right Billionaire ↗</a> <a href="https://www.reelshort.com/movie/regret-me-billionaire-69cc80c0e1ea79a0310e8347">Regret Me, Billionaire ↗</a> <a href="https://www.reelshort.com/movie/pregnant-by-the-billionaire-669ff9a361704e7f8e045c5f">Pregnant by the Billionaire ↗</a></div>
 <div><h3>DramaBox · <a href="#s9">US Apple</a></h3><p>$4.99 offers and $19.99 memberships. Android lists ads.</p><a href="https://www.dramabox.com/video/42000032799_From-Small-Town-Outcast-to-Blooming-Rose/701866684_Episode-1">From Small Town Outcast to Blooming Rose · 75 ↗</a> <a href="https://www.dramabox.com/video/42000029330_Reborn-to-Love-My-Beasts-Destroy-My-Ex/701697811_Episode-1">Reborn to Love My Beasts, Destroy My Ex · 45 ↗</a> <a href="https://www.dramabox.com/video/42000022717_Reborn-to-Ruin-Them/701383148_Episode-1">Reborn to Ruin Them · 59 ↗</a></div>
@@ -125,16 +258,16 @@ th{font-size:13px}tr:hover{background:#a33d5612}
 <div><h3>DramaWave · <a href="https://apps.apple.com/us/app/dramawave-dramas-reels/id6670430706?platform=mac">US Apple ↗</a></h3><p>Weekly $19.99 and $9.99 offer. DramaWave.tv publisher relationship unverified.</p><a href="https://dramawave.tv/en/drama/feast-of-power">Feast of Power · 51 ↗</a> <a href="https://dramawave.tv/en/drama/the-billionaire-married-a-homeless-girl">The Billionaire Married a Homeless Girl · 58 ↗</a> <a href="https://dramawave.tv/en/drama/the-true-heiress-strikes-back">The True Heiress Strikes Back · 90 ↗</a></div>
 <div><h3>FreeReels · <a href="https://play.google.com/store/apps/details?gl=us&amp;id=com.freereels.app">US Google Play ↗</a></h3><p>Free with ads and purchases. Title counts unavailable. A viewer can also stay with a creator on <a href="https://support.google.com/youtube/answer/7491256?hl=en-EN">YouTube ↗</a>, which describes creator membership proceeds of 70% after applicable taxes and fees. Other services’ splits remain undisclosed here.</p></div></div>
 <p class="note">Median listed length across 15 counts is 59 episodes, range 30–90. This convenience sample favors romance. Release recency, runtime, signup barriers, episode-level rates, personalized changes, bonus rules, auto-spend, unlock duration, ad availability, passes, trials and renewal terms are unknown wherever omitted. Store listings alone cannot establish actual spend, refunds or cancellation rates.</p>
-<h3>Time is the binding constraint</h3><p><a href="https://omdia.tech.informa.com/pr/2026/feb/microdramas-overtake-streamers-on-mobile-engagement-says-omdia">Omdia ↗</a> measured 35.7 minutes daily per US ReelShort mobile user in Q4 2025. At 90 seconds per episode, even that allows only 23 complete episodes before checkout. Our 20-minute day leaves 19 minutes after checkout, enough for five free and seven paid. A complete 30-episode story needs 46 minutes including checkout. At 85% continuation only 44% of buyers reach the sixth paid episode and need another pack.</p>
-<h3>How much of the market can we reach?</h3>
+</details><details><summary>How viewing time limits purchases</summary><p><a href="https://omdia.tech.informa.com/pr/2026/feb/microdramas-overtake-streamers-on-mobile-engagement-says-omdia">Omdia ↗</a> measured 35.7 minutes daily per US ReelShort mobile user in Q4 2025. At 90 seconds per episode, even that allows only 23 complete episodes before checkout. Our 20-minute day leaves 19 minutes after checkout, enough for five free and seven paid. A complete 30-episode story needs 46 minutes including checkout. At 85% continuation only 44% of buyers reach the sixth paid episode and need another pack.</p>
+</details><details><summary>Market size and audience assumptions</summary>
 <p><a href="https://sensortower.com/blog/state-of-short-drama-apps-2025">Sensor Tower’s 2025 report ↗</a> put worldwide app purchases near $178M in Q1 2024 and nearly $700M in Q1 2025. Its <a href="https://sensortower.com/blog/state-of-short-drama-apps-2026-report?facet=app&amp;mode=dark">2026 report ↗</a> puts Q1 2026 near $750M. The reported 20% growth implies a revised prior base. Avoid splicing the estimates into one growth rate. Downloads can repeat. Purchases exclude direct web sales and ads and differ from publisher receipts.</p>
 <p>Omdia’s February 2026 forecast put revenue outside China at $3B including $1.5B in the US. Its December global estimate includes China. <a href="#s1">[1]</a> <a href="#s4">[4]</a> Use the US figure as the category ceiling. A hypothetical 1–3% genre and web fit implies $15M–$45M serviceable spend, with no measured segment share yet.</p>
 <p>Independent 36-month test, assuming one cleared release per month and base funnel rates. Target 1M, 3M and 10M monthly impressions at years one, two and three. At 2% click-through and 50% play, that yields 10k, 30k and 100k fresh monthly starts for $100, $300 and $1,000 at the aggressive 1¢ blended cost. With 2.5% converting and 25% monthly buyer retention, plateau buyers approach 333, 1,000 and 3,333 respectively. Year-three active reach approaches 100,833 including returning buyers. No audience is contracted.</p>
 <p>Separate creator links, cast posts, organic clips and paid social by tagged first play. Deduplicate return visits. Against an independent control, a licensed talent campaign costing $5,000 must add $5,000 of contribution after acquisition. Model the guarantee under rights. Require signed likeness and promotion terms before inclusion.</p>
-<h3>Consumer trust and channel costs</h3><p><a href="https://stripe.com/payments/pricing">Stripe US ↗</a> lists 2.9% + 30¢ for standard domestic cards and a <a href="https://docs.stripe.com/currencies">50¢ USD minimum</a>. Confirm dispute pricing for the account. <a href="https://developer.apple.com/app-store/small-business-program/">Apple’s small business program ↗</a> and <a href="https://support.google.com/googleplay/android-developer/answer/112622?hl=en-EN">Google Play ↗</a> have qualifying 15% rates. The calculator replaces card fees with a 15% or 30% sensitivity. Verify eligibility, billing route and regional rules before native release. <a href="https://developer.apple.com/app-store/review/guidelines/">Apple’s guidelines ↗</a> cover nonexpiring purchased credits and restoration.</p>
-<p>Follow <a href="https://www.law.cornell.edu/uscode/text/15/8403?trk=article-ssr-frontend-pulse_little-text-block">US recurring billing requirements ↗</a> and <a href="https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf?date=2024-08-29#page=23">FTC guidance ↗</a>. Present the renewal price and timing before billing, require affirmative consent and provide simple online cancellation. Test for confusion about unused credits, accidental unlocks and recurring charges. Track complaint and refund reasons from the first payment.</p>
+</details><details><summary>Consumer protections and payment fees</summary><p><a href="https://stripe.com/payments/pricing">Stripe US ↗</a> lists 2.9% + 30¢ for standard domestic cards and a <a href="https://docs.stripe.com/currencies">50¢ USD minimum</a>. Confirm dispute pricing for the account. <a href="https://developer.apple.com/app-store/small-business-program/">Apple’s small business program ↗</a> and <a href="https://support.google.com/googleplay/android-developer/answer/112622?hl=en-EN">Google Play ↗</a> have qualifying 15% rates. The calculator replaces card fees with a 15% or 30% sensitivity. Verify eligibility, billing route and regional rules before native release. <a href="https://developer.apple.com/app-store/review/guidelines/">Apple’s guidelines ↗</a> cover nonexpiring purchased credits and restoration.</p>
+<p>Follow <a href="https://www.law.cornell.edu/uscode/text/15/8403?trk=article-ssr-frontend-pulse_little-text-block">US recurring billing requirements ↗</a> and <a href="https://www.ftc.gov/system/files/ftc_gov/pdf/P214800%20Dark%20Patterns%20Report%209.14.2022%20-%20FINAL.pdf?date=2024-08-29#page=23">FTC guidance ↗</a>. Present the renewal price and timing before billing, require affirmative consent and provide simple online cancellation. Test for confusion about unused credits, accidental unlocks and recurring charges. Track complaint and refund reasons from the first payment.</p></details>
 </section>
-<section id="pilot"><div class="eyebrow">04 / Proposed 90-day pilot</div><h2>Make the second sale<br>earn the next production.</h2>
+<section id="pilot"><div class="eyebrow">Proposed pilot</div><h2>Test for repeat purchases in 90 days.</h2>
 <div class="grid"><div><span class="num">DAYS 1–15</span><h3>Clear rights and test checkout</h3><p>Secure territory, music, talent and distribution. Verify entitlements, refunds and cross-device restoration. Randomize three vs five free episodes at a story beat, stratified by channel and genre. Include a broad audience control.</p></div>
 <div><span class="num">DAYS 16–60</span><h3>Measure payment</h3><p>With separate cohorts and approval to accept payments, compare the $8.99 pass against $2.49 packs first, then test 59¢ singles against packs, then $2.49 vs $2.99 packs. Try one optional ad for decliners against no ad. Log each offer, successful charge, redemption and next-title payment. Hold story and traffic mix constant.</p></div>
 <div><span class="num">DAYS 61–90</span><h3>Renew or stop</h3><p>Wait 30 days after enrollment. Require a positive lower 95% confidence bound for contribution per unique start after allocated costs and at least 20% second-title cash conversion among buyers. Pause for unauthorized billing, over 3% refunds or a five-point completion decline. Insufficient evidence means extend the test.</p></div></div>
@@ -142,7 +275,7 @@ th{font-size:13px}tr:hover{background:#a33d5612}
 <div class="rule"><h3>What is proven so far?</h3><p>The web prototype works through signup and test unlock. An isolated PostgreSQL test recorded 2,250 of 2,250 staggered progress saves in 30 seconds. At 10,000 viewers the test gateway rejected 72.86% of saves. These are synthetic progress requests, not customer traction or production capacity. <a href="https://nenes-little-big-dramas-production-dw4lna.laravel.cloud/investors/capacity.html">Read the test results and scaling budget ↗</a></p>
 <p>Production capacity, willingness to pay, repeat acquisition, creator agreements and brand permissions remain open. The artwork is illustrative. No celebrity partnership or endorsement is represented.</p></div>
 <div class="actions"><a class="pill hot" href="https://nenes-little-big-dramas-production-dw4lna.laravel.cloud/">Try the viewer ↗</a><a class="pill" href="#model">Test another scenario</a></div></section>
-<section id="sources"><div class="eyebrow">05 &nbsp; / &nbsp; Research notes</div><h2>Check the evidence.</h2><div class="links">
+<section id="sources"><div class="eyebrow">Sources and limitations</div><h2>Check the evidence.</h2><div class="links">
 <div id="s1"><a href="https://omdia.tech.informa.com/pr/2026/feb/microdramas-overtake-streamers-on-mobile-engagement-says-omdia" target="_blank" rel="noopener">[1] Omdia · US microdrama forecast ↗</a><small>February 2026 forecast and US mobile usage comparison.</small></div>
 <div id="s2"><a href="https://sensortower.com/blog/state-of-short-drama-apps-2026-report?facet=app&amp;mode=dark" target="_blank" rel="noopener">[2] Sensor Tower · State of Short Drama Apps ↗</a><small>Q1 2026 worldwide downloads, purchases and leaders. Mobile store estimates omit direct web sales.</small></div>
 <div id="s3"><a href="https://www.deloitte.com/us/en/about/press-room/deloitte-survey-digital-media-trends-consumption-habits.html" target="_blank" rel="noopener">[3] Deloitte · Digital Media Trends 2026 ↗</a><small>Fan discovery across platforms. The sample covers multiple entertainment categories.</small></div>
@@ -154,10 +287,10 @@ th{font-size:13px}tr:hover{background:#a33d5612}
 <div id="s9"><a href="https://apps.apple.com/us/app/dramabox-stream-drama-shorts/id6445905219?platform=tv" target="_blank" rel="noopener">[9] DramaBox · US App Store ↗</a><small>Membership and offer listings.</small></div>
 <div id="s10"><a href="https://play.google.com/store/apps/details?id=com.storymatrix.drama&amp;hl=en_US" target="_blank" rel="noopener">[10] DramaBox · Google Play ↗</a><small>Advertising and purchase disclosures.</small></div>
 <div id="s11"><a href="https://play.google.com/store/apps/details?id=com.freereels.app&amp;hl=en_US" target="_blank" rel="noopener">[11] FreeReels · Google Play ↗</a><small>Free-access positioning and revenue channels.</small></div>
-</div><h3>Five claims to leave out of the pitch</h3><ol><li>Confirmed celebrity involvement or distribution rights.</li><li>Proven demand, retention or paid users.</li><li>Guaranteed launch profit or immediate settlement.</li><li>Category revenue as our obtainable sales.</li><li>Production capacity inferred from monthly audience or a synthetic test.</li></ol></section></main><footer>NeNes &nbsp; / &nbsp; Concept presentation · December 2026 &nbsp; / &nbsp; Estimates for discussion only &nbsp; · &nbsp; <a href="#hero">Back to top ↑</a></footer><script>
+</div><h3>What remains unverified</h3><ol><li>Confirmed celebrity involvement or distribution rights.</li><li>Proven demand, retention or paid users.</li><li>Guaranteed launch profit or immediate settlement.</li><li>Category revenue as our obtainable sales.</li><li>Production capacity inferred from monthly audience or a synthetic test.</li></ol></section></main><footer>NeNes &nbsp; / &nbsp; Concept presentation · December 2026 &nbsp; / &nbsp; Estimates for discussion only &nbsp; · &nbsp; <a href="#hero">Back to top ↑</a></footer><script>
 const $=id=>document.getElementById(id)
 const fields={
-basic:[['starts','Day-one unique starts',10000],['users','Monthly active viewers',100000],['minutes','Minutes per active day',20,1440,.1],['peak','Peak vs average traffic (×)',4,100,.1,1],['days','Active days per month',3,30,1,1],['length','Seconds per episode',90,3600,1,1],['total','Episodes per story',30,200,1,2],['free','Free episodes',5,199],['cap','Paid unlocks before free ending',20,200,1,1],['delay','Minutes lost at checkout',1,1440,.1],['keep','Continue after each unlock (%)',85,100,.1]],
+basic:[['starts','Day-one unique starts',10000],['users','Monthly active viewers',100000],['minutes','Minutes per active day',20,1440,.1],['peak','Peak vs average traffic (×)',4,100,.1,1],['days','Active days per month',3,30,1,1],],story:[['length','Seconds per episode',90,3600,1,1],['total','Episodes per story',30,200,1,2],['free','Free episodes',5,199],['cap','Paid unlocks before free ending',20,200,1,1],['delay','Minutes lost at checkout',1,1440,.1],['keep','Continue after each unlock (%)',85,100,.1]],
 funnel:[['finish','Starts finishing free run (%)',60,100,.1],['reach','Finishers reaching offer (%)',83.33,100,.01],['reg','Offer viewers registering (%)',40,100,.1],['checkout','Signups opening checkout (%)',50,100,.1],['pay','Checkouts buying unlocks (%)',25,100,.1]],
 prices:[['pack','Five credits ($)',2.49,500,.01,.50],['single','Single episode ($)',.59,100,.01,.50],['pass','Series pass ($)',8.99,500,.01,.50],['passCV','Pass checkout conversion (%)',12,100,.1],['sub','Monthly membership ($)',14.99,500,.01,.50],['switch','Mix buyers shown VIP instead (%)',25,100,.1],['accept','Relative VIP take-up (%)',35,100,.1],['ret','Buyers returning for next title (%)',25,100,.1],['renew','Monthly VIP renewals (%)',60,100,.1],['request','Eligible viewers requesting ad (%)',30,100,.1],['fill','Ad fill (%)',80,100,.1],['bill','Billable completions (%)',75,100,.1],['ecpm','Net ad eCPM ($)',15,1000,.01]],
 costs:[['acq','Cost per fresh start ($)',.01,100,.001],['campaign','One-time launch promotion ($)',100],['royalty','Share of gross earned (%)',20,100,.1],['support','Support per active buyer ($)',.05,100,.01],['production','Production per release ($)',3000],['slate','New releases per month',1,100,1,1],['rights','Monthly rights and talent ($)',500],['staff','Monthly staffing and overhead ($)',1500],['video','Optional video per viewer / period ($)',0,100,.001],['ctr','Impressions to visits (%)',2,100,.1,.1],['play','Visits to starts (%)',50,100,.1,.1]],
@@ -222,7 +355,7 @@ function run(x,months=1,day=false,cohort=false){
 let csv=[]
 function table(title,heads,rows){
  csv.push([title],heads,...rows,[])
- return '<h3>'+title+'</h3><div class="table" tabindex="0"><table><thead><tr>'+heads.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ return '<h3>'+title+'</h3><div class="table" tabindex="0"><table><thead><tr>'+heads.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>'<td data-col="'+heads[i]+'">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 // Keep the 1k, 10k and 100k anchors aligned with capacity.html.
 function platform(x,people,day=false,high=x.profile!=='low'){
@@ -270,8 +403,8 @@ function operatingPanel(x,a,d){
  const offer=direct?'Direct':'Pack'
  const sale=direct?a:run({...x,mode:'pack'})[0]
  const be=targets(sale)
- const note=Number.isFinite(be.full)?(be.gap?count(be.gap)+' more paid unlocks to cover all modeled costs.':'Projected unlocks cover all modeled costs.'):'No viable unlock target at these inputs. Check viewing time, conversion and net price.'
- $('meter').innerHTML='<div><small>Monthly platform COGS</small><strong>'+money(a.infra,2)+'</strong><small>'+n(p.peak)+' peak viewers · '+(x.profile==='low'?'lower':'higher')+' cost</small></div><div><small>Unlocks to run the platform</small><strong>'+count(be.platform)+'</strong><small>'+offer+' model · '+money(be.unit,3)+' net per episode</small></div><div><small>Unlocks to cover all costs</small><strong>'+count(be.full)+'</strong><small>'+n(sale.episodes)+' projected in month one</small></div><p>'+note+' <a href="#economics">See the math ↓</a></p>'
+ const note=(['pack','direct'].includes(x.mode)?'':'Pack comparison · ')+(Number.isFinite(be.full)?(be.gap?count(be.gap)+' more paid unlocks to cover all modeled costs.':'Projected unlocks cover all modeled costs.'):'No viable unlock target at these inputs. Check viewing time, conversion and net price.')
+ $('meter').innerHTML='<div><small>Monthly platform cost</small><strong>'+money(a.infra,2)+'</strong><small>'+n(p.peak)+' peak viewers · '+(x.profile==='low'?'lower':'higher')+' cost</small></div><div><small>Unlocks for platform costs</small><strong>'+count(be.platform)+'</strong><small>'+offer+' model · '+money(be.unit,3)+' net per episode</small></div><div><small>Unlocks for all costs</small><strong>'+count(be.full)+'</strong><small>'+n(sale.episodes)+' projected in month one</small></div><p>'+note+' <a href="#breakdown">View break-even details</a></p>'
  let html='<div id="economics" class="rule"><div class="eyebrow">Platform economics · Month one</div><h3>How many paid episodes cover the bills?</h3><p>The '+(x.profile==='low'?'lower':'higher')+' cost estimate for '+n(x.users)+' monthly viewers is '+money(a.infra,2)+' per month, or '+money(a.infra/30,2)+' per day. At '+n(x.minutes,1)+' minutes on '+n(x.days)+' days, that audience averages '+n(p.avg,1)+' simultaneous viewers and peaks at '+n(p.peak)+'.</p>'
  const pack=run({...x,mode:'pack'})[0],single=run({...x,mode:'direct'})[0],pass=run({...x,mode:'pass'})[0]
  const rows=[['Pack unlock',pack],['Single unlock',single],['Story pass',pass]].map(([label,r])=>{
@@ -305,34 +438,39 @@ function update(name){
  $('memo').textContent='At the base assumptions, 10,000 starts produce '+n(base.first)+' buyers and '+money(base.earned)+' of earned sales on day one. After fees, reserves, creator share and support, '+money(base.contribution)+' remains. Covering the full rights and production bill while reserving unused credits requires '+hurdle(base,defaults,true)+' starts at the same economics. Every input needs validation.'
  const row=(k,v)=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>'
  $('out').innerHTML='<div class="eyebrow">Day one · operating '+(d.result>=0?'surplus':'shortfall')+'</div><div class="big">'+money(d.result,2)+'</div><p>'+n(d.budget,1)+ ' minutes allow up to '+n(Math.min(d.slots,x.total-x.free))+' locked episodes. '+n(d.first)+' buyers. '+(['sub','pass'].includes(x.mode)?'Access covers the whole story.':n(d.buyers?d.episodes/d.buyers:0,2)+' paid episodes per unlock buyer.')+'</p>'+
- row('Day-one platform COGS',money(d.infra,2))+row('First buyers · conversion',n(d.first)+' · '+pct(d.first/d.audience))+row('Gross receipts incl. ads',money(d.gross,2))+row('Unspent or unearned',money(d.gross-d.earned,2))+row('Earned sales',money(d.earned,2))+row('After variable costs',money(d.contribution,2))+row('Marketing + daily fixed costs',money(d.marketing+d.fixed,2))+row('Cash after prepayments',money(d.cash,2))+row('After reserving unused access',money(d.strict,2))+row('Operating break-even starts',hurdle(d,x))+row('Fully funded launch starts',hurdle(d,x,true))+'<p>Month one · '+money(a.earned)+' earned · '+money(a.result)+' operating result</p>'
+ row('Day-one platform COGS',money(d.infra,2))+row('Buyers · conversion',n(d.first)+' · '+pct(d.first/d.audience))+row('Gross receipts incl. ads',money(d.gross,2))+row('Unspent or unearned',money(d.gross-d.earned,2))+row('Earned sales',money(d.earned,2))+row('After variable costs',money(d.contribution,2))+row('Marketing + daily fixed costs',money(d.marketing+d.fixed,2))+row('Cash after prepayments',money(d.cash,2))+row('After reserving unused access',money(d.strict,2))+row('Operating break-even starts',hurdle(d,x))+row('Fully funded launch starts',hurdle(d,x,true))+'<p>Month one · '+money(a.earned)+' earned · '+money(a.result)+' operating result</p>'
  csv=[['NeNes scenario',x.mode],['Cost profile',x.profile],['Store percent',x.channel],...all.map(([k,l])=>[l,x[k]]),[],['Period',...Object.keys(d)],...[[d,...year],co].flatMap((rs,i)=>rs.map((r,j)=>[i?'Cohort '+r.m:j?'Month '+r.m:'Day one',...Object.values(r)]))]
  const modes={pack:'5 unlocks',direct:'Direct',pass:'Series pass',sub:'VIP only',mix:'Hybrid'}
 
  const comp=Object.entries(modes).map(([mode,label])=>{const t=run({...x,mode},1,true)[0],r=run({...x,mode})[0];return [label,n(t.first),money(t.gross),money(t.earned),money(t.result),money(t.strict),money(r.result)]})
  const passDay=run({...x,mode:'pass'},1,true)[0],netPass=x.pass*(1-((x.channel||x.fee)+x.royalty+x.refund+x.dispute)/100)-(x.channel?0:x.flat)-x.loss*x.dispute/100-x.support
  const required=netPass>0?Math.ceil((d.fixed+29*d.content+d.marketing+d.video)/netPass):Infinity
- let html=operatingPanel(x,a,d)+'<div class="rule"><h3>Can a story pass fund the launch?</h3><p class="lead">'+(Number.isFinite(required)?'At '+money(x.pass,2)+', each pass contributes '+money(netPass,2)+' before acquisition, fixed costs and video. Covering the full launch takes '+n(required)+' sales from '+n(d.audience)+' starts ('+pct(required/d.audience)+').':'Each pass loses money at these rates.')+'</p><p>Your pass assumptions yield '+n(passDay.first)+' sales and a fully funded balance of '+money(passDay.strict,2)+'. At this conversion the launch needs '+hurdle(passDay,x,true)+' starts. '+(required>d.checks||!d.limit?'The current funnel cannot deliver enough eligible checkouts.':'Test the pass against packs in separate groups before offering both.')+'</p></div>'
- html+=table('Same audience, five offers',['Offer','Buyers D1','Receipts D1','Earned D1','Result D1','Fully funded D1','Result M1'],comp)
+ let html='<details id="breakdown"><summary>Break-even targets and platform costs</summary>'+operatingPanel(x,a,d)+'</details><details id="pricingTest"><summary>Story pass and pricing comparison</summary>'+'<div class="rule"><h3>Can a story pass fund the launch?</h3><p class="lead">'+(Number.isFinite(required)?'At '+money(x.pass,2)+', each pass contributes '+money(netPass,2)+' before acquisition, fixed costs and video. Covering the full launch takes '+n(required)+' sales from '+n(d.audience)+' starts ('+pct(required/d.audience)+').':'Each pass loses money at these rates.')+'</p><p>Your pass assumptions yield '+n(passDay.first)+' sales and a fully funded balance of '+money(passDay.strict,2)+'. At this conversion the launch needs '+hurdle(passDay,x,true)+' starts. '+(required>d.checks||!d.limit?'The current funnel cannot deliver enough eligible checkouts.':'Test the pass against packs in separate groups before offering both.')+'</p></div>'
+ html+=table('Same audience, five offers',['Offer','Buyers  · day 1','Receipts  · day 1','Earned  · day 1','Result  · day 1','Fully funded  · day 1','Month 1 result'],comp)
  html+='<p>All offers share the same audience and time budget. Pass conversion and VIP take-up are separate hypotheses. A full pass or subscription covers the story. The model assigns zero individual charges to either.</p>'
+ html+='</details><details id="usage"><summary>Viewing time and purchase funnel</summary>'
  html+=table('What fits in a day?',['Minutes','Paid limit','Packs sold','Unlocks','Earned','Operating result'],[10,20,35.7,46,60].map(minutes=>{const r=run({...x,minutes,mode:'pack'},1,true)[0];return [minutes,n(r.limit),n(r.charges),n(r.episodes),money(r.earned),money(r.result)]}))
  html+='<p>Pack test using the same starts and funnel. Once a story reaches its cap, more time adds no more sales. For traffic planning, if all '+n(x.starts)+' starters use all '+n(x.minutes,1)+' minutes across 24 hours, average concurrency is '+n(x.starts*x.minutes/1440)+' viewers. A '+n(x.peak,1)+'× peak gives '+n(Math.min(x.starts,x.starts*x.minutes*x.peak/1440))+' simultaneous viewers. Actual watch time and peak concentration require measurement.</p>'
  html+=table('Where viewers leave',['Stage','Launch day','Month one'],[['Impressions needed',r=>r.fresh*10000/x.play/x.ctr],['Visits',r=>r.fresh*100/x.play],['Unique starts',r=>r.fresh],['Finish free run',r=>r.finished],['Reach lock',r=>r.locks],['Register',r=>r.sign],['Checkout',r=>r.checks],['Pay',r=>r.first],['Pay again in story',r=>r.rebuys],['Next story · fresh payment',r=>r===a?year[1].repeatCash:NaN]].map(([l,f])=>[l,n(f(d)),n(f(a))]))
  const costs=[['Unlock / pass receipts','unlock'],['Membership receipts','recurring'],['Ad sales','ad'],['Earned revenue','earned'],['Processing or commission','proc'],['Refund reserve','refund'],['Dispute reserve','dispute'],['Creator payout','share'],['Support','support'],['Video sensitivity','video'],['Platform COGS','infra'],['Rights',r=>x.rights/(r===d?30:1)],['Production',r=>x.production*x.slate/(r===d?30:1)],['Staff and overhead',r=>x.staff/(r===d?30:1)],['Marketing','marketing'],['Operating result','result']]
+ html+='</details><details id="expenses"><summary>Expenses and growth limits</summary>'
  html+=table('Where the money goes',['USD','Launch day','Month one','Month 12'],costs.map(([l,k])=>[l,...[d,a,year[11]].map(r=>money(typeof k==='string'?r[k]:k(r),2))]))
  const payback=co.find(r=>r.sum>=a.marketing&&a.first>0)
  html+=table('Limits on growth',['Metric','Month one'],[['Cost per start / signup / first payer',[a.fresh,a.sign,a.first].map(v=>money(a.marketing/v,2)).join(' / ')],['Earned per viewer / payer',money(a.earned/a.audience,2)+' / '+money(a.earned/a.first,2)],['Second transaction rate · non-VIP',pct(a.rebuys/a.buyers)],['12-month contribution per first payer',money(last.sum/a.first,2)],['Acquisition payback · before fixed costs',payback?'Month '+payback.m:'Beyond 12 months'],['Break-even monthly starts',hurdle(a,x)],['Production ceiling per release',money((a.result+x.production*x.slate)/x.slate,2)],['Launch-day production ceiling per release',money((d.strict+x.production*x.slate)/x.slate,2)],['12-month peak cash gap incl. day one',money(Math.max(0,-d.cash,...year.map(r=>-r.cashSum)))],['12-month operating result',money(year.reduce((s,r)=>s+r.result,0))]])
  html+='<p>A negative production ceiling means other bills already exceed contribution. Break-even assumes constant acquisition cost and available capacity. Cash gaps exclude settlement lag. Set video cost per period to stress-test streaming.</p>'
+ html+='</details><details id="sensitivity"><summary>Audience scenarios and sensitivity</summary>'
  html+=table('Audience scenarios · month one',['Pack case','MAU','Platform','Buyers','Unlocks','Receipts','Earned','Result'],[10000,100000,1000000].flatMap(users=>Object.entries(presets).slice(0,3).map(([l,v])=>{const r=run({...x,...(l==='Base'?{}:v),users,mode:'pack'})[0];return [l==='Base'?'Your inputs':l,n(users),money(r.infra),n(r.first),n(r.episodes),money(r.gross),money(r.earned),money(r.result)]})))
  html+='<p>Low and high cases override continuation (70% / 93%), checkout conversion (15% / 35%), repeat rate (12% / 40%) and cost per start (5¢ / 0.5¢). Repeat rate affects later months. Platform costs scale with traffic. The rights budget stays fixed. These are demand scenarios, not load tests.</p>'
  const sensitive=all.filter(([k])=>!['starts','ctr','play'].includes(k)).map(([k,l,,max=1e8,step=1])=>{let v=Math.min(max,x[k]+Math.max(step,Math.round(.1*x[k]/step)*step));if(k==='free')v=Math.min(v,x.total-1);return [l,n(x[k],3),n(v,3),run({...x,[k]:v})[0].result-a.result]}).sort((a,b)=>Math.abs(b[3])-Math.abs(a[3])).slice(0,5)
  html+=table('Five largest changes to month-one results',['Input','From','To','Change'],sensitive.map(([l,u,v,c])=>[l,u,v,money(c,2)]))+'<p>One input at a time, up 10% rounded to a valid step or at least one step, subject to limits. The model holds conversion constant when price changes. Test elasticity before raising prices.</p>'
  const alt=run({...x,mode:'pack'})[0],hy=run({...x,mode:'mix'})[0]
- html+='<details><summary>Switching, repeat purchases and 12-month ledgers</summary><p>Compared with packs, the hybrid diverts '+n(hy.shift)+' potential buyers to VIP, converts '+n(hy.newVIP)+' and loses '+n(alt.episodes-hy.episodes)+' individual unlocks including '+n(hy.ads)+' ad-funded views from '+n(hy.requests)+' requests. Matching a displaced redemption requires '+money(x.pack/5*1000,2)+' net eCPM per thousand completed ads. Offer ads to nonbuyers first.</p>'
+ html+='</details><details id="ledger"><summary>12-month forecast and repeat purchases</summary><p>Compared with packs, the hybrid diverts '+n(hy.shift)+' potential buyers to VIP, converts '+n(hy.newVIP)+' and loses '+n(alt.episodes-hy.episodes)+' individual unlocks including '+n(hy.ads)+' ad-funded views from '+n(hy.requests)+' requests. Matching a displaced redemption requires '+money(x.pack/5*1000,2)+' net eCPM per thousand completed ads. Offer ads to nonbuyers first.</p>'
  html+=table('Monthly audience · replenished',['Mo','New payers','Returning unlock buyers','Repeat cash buyers','Top-ups','VIP new','Renew','Churn','MRR','Result'],year.map(r=>[r.m,...[r.first,r.ret,r.repeatCash,r.topups,r.newVIP,r.renew,r.churn].map(v=>n(v)),money(r.recurring),money(r.result)]))
  html+=table('Paid wallet · USD equivalents',['Mo','Opening','Pack cash','Redeemed','Closing','Bonus','Refunds / expiry'],year.map(r=>[r.m,...[r.open,['mix','pack'].includes(x.mode)?r.unlock:0,r.red,r.balance,0,0].map(v=>money(v,2))]))
  html+=table('Month-one cohort · no new viewers',['Mo','Active buyers','Lapsed','Repeat charges¹','Earned','Cumulative contribution'],co.map((r,i)=>[r.m,n(r.first+r.ret+r.renew),n(i?co[i-1].buyers+co[i-1].ret-r.ret+r.churn:0),n(r.topups+r.renew),money(r.earned),money(r.sum)]))+'<p>¹ Additional payments after the first transaction, including renewals. Expected counts are rounded only for display. Download the CSV for unrounded monthly results.</p></details>'
+ const opened=[...$('report').querySelectorAll('details[open]')].map(el=>el.id)
  $('report').innerHTML=html
+ for(const id of opened)if($(id))$(id).open=true
 }
 $('profile').onchange=$('channel').onchange=$('mode').onchange=()=>update()
 $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.download='NeNes-economics.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
@@ -340,4 +478,34 @@ let expanded=[]
 onbeforeprint=()=>{expanded=[...document.querySelectorAll('details:not([open])')];expanded.forEach(el=>el.open=true)}
 onafterprint=()=>expanded.forEach(el=>el.open=false)
 update('Base')
+function menu(open){
+ $('menu').setAttribute('aria-expanded',String(open))
+ $('menu').textContent=open?'Close':'Menu'
+ $('contents').classList.toggle('open',open)
+}
+$('menu').onclick=()=>menu(!$('contents').classList.contains('open'))
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('contents').classList.contains('open')){menu(false);$('menu').focus()}
+})
+document.addEventListener('click',e=>{
+ if(e.target.closest('a[href="#breakdown"]'))$('breakdown').open=true
+ if(!e.target.closest('#menu'))menu(false)
+})
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))menu(false)})
+function showTarget(){
+ if(['#breakdown','#economics'].includes(location.hash)&&$('breakdown')){
+ $('breakdown').open=true
+ $('breakdown').scrollIntoView()
+ }
+}
+window.addEventListener('hashchange',showTarget)
+showTarget()
+const links=[...document.querySelectorAll('header nav a')]
+const sections=[...document.querySelectorAll('main>section')]
+function mark(){
+ const section=sections.filter(el=>el.getBoundingClientRect().top<120).pop()
+ for(const a of links)if(a.hash==='#'+section?.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')
+}
+window.addEventListener('scroll',mark,{passive:true})
+mark()
 </script></body></html>
