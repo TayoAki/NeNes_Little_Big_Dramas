@@ -97,7 +97,7 @@ const route=()=>location.hash.slice(1).split('/'),go=p=>{dlg.close();if(location
 function say(t){(dlg.open?dlg:document.body).append(toast);toast.textContent=t;toast.className='show';clearTimeout(timer);timer=setTimeout(()=>toast.className='',2600)}
 function modal(title,html){dlg.className="";if(active)holdVideo();document.body.append(toast);dlg.innerHTML=`<div class="stack"><div class="between"><h2>${esc(title)}</h2>${X('X','dlg.close()','Close')}</div>${html}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 dlg.onclick=e=>{if(e.target===dlg&&e.clientX<dlg.getBoundingClientRect().left||e.target===dlg&&e.clientX>dlg.getBoundingClientRect().right)dlg.close()}
-const logo=()=>B('<span>NeNe’s</span><small>Little Big Dramas</small>',"go('Home')",'logo')
+const logo=()=>B('<span>NeNes</span>',"go('Home')",'logo')
 function header(page){
  const nav=[['Home','House'],['Explore','Compass'],['My List','Bookmark'],['Profile','User']].map(([name,icon])=>
   `<a href="#${encodeURIComponent(name)}" ${name===page?'aria-current="page"':''}>${I(icon)}${name}</a>`).join('')
