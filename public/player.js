@@ -127,7 +127,7 @@ function pause(v){
 function player(i,e){
  const c=cat[i],blocked=!openEp(i,e),h=position(i,e)
  const url=blocked?null:(c.clips?'/media/'+c.clips[e-1].id:'samples/'+c.sample+e+'.mp4')
- const poster=c.preview?c.img:c.sample?'samples/'+c.sample+e+'.webp':c.img
+ const poster=c.img
  active={i,e,t:h&&h.t<h.duration-.25?h.t:0,d:url?(c.sample?c.durations[e-1]:h?.duration||20):20,blocked,loaded:!url,finished:false}
  if(!url&&active.t>=20)active.t=0
  paused=blocked||!!url
@@ -223,9 +223,7 @@ function fitVideo(){
 }
 function credits(i){
  if(cat[i].preview)return '<small class="source">Fictional story preview · AI artwork with original text and music</small>'
- if(!cat[i].sample)return ''
- const source=cat[i].sample==='s'?'www.sintel.org':'www.bigbuckbunny.org'
- return '<small class="source">Trailer excerpts · © Blender Foundation · '+source+' · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · Split and resized for playback.</small>'
+ return ''
 }
 function selectTrack(video){
  const tracks=Array.from(video.textTracks).filter(t=>t.kind==='subtitles')

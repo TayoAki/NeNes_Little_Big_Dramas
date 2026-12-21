@@ -25,9 +25,9 @@ test('guest can browse and reach signup when storage is blocked', () => {
   const blocked = () => {throw Error('Storage disabled')}
   const {app, dialog, run} = openViewer({storage:{getItem:blocked,setItem:blocked}})
   assert.match(app.innerHTML, /Watch free/)
-  run('save(); watch(13,2)')
-  assert.match(dialog.innerHTML, /join=1&play=13%2F2/)
-  assert.doesNotMatch(app.innerHTML, /s2\.mp4/)
+  run('save(); watch(15,2)')
+  assert.match(dialog.innerHTML, /join=1&play=15%2F2/)
+  assert.doesNotMatch(app.innerHTML, /w2\.mp4/)
 })
 
 test('a replacement upload at the same position starts fresh', () => {
@@ -41,28 +41,39 @@ test('a replacement upload at the same position starts fresh', () => {
 
 test('opted-in registration keeps guest progress and saves without importing wallet data', () => {
   const data = new Map([['nenes-viewer-guest',JSON.stringify({
-    saved:[13], history:{13:{e:1,t:8,duration:16,at:1}}, coins:500, grants:['13:2']
+    saved:[15], history:{15:{e:1,t:8,duration:16,at:1}}, coins:500, grants:['15:2']
   })]])
   const storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
   const {app,run}=openViewer({storage,viewer:{id:22,coins:30,importGuest:true}})
   assert.match(app.innerHTML,/Continue watching/)
-  assert.equal(run("mark(13)"),true)
-  assert.equal(run("openEp(13,2)"),false)
+  assert.equal(run("mark(15)"),true)
+  assert.equal(run("openEp(15,2)"),false)
   assert.equal(run("balance()"),'30 coins')
   assert.equal(data.has('nenes-viewer-guest'),false)
   assert.match(openViewer({storage,viewer:{id:22,coins:30}}).app.innerHTML,/Continue watching/)
 })
 
 test('the home page links to My List and the saved title can be found', () => {
-  const {app,run}=openViewer({storage:{getItem:()=>JSON.stringify({saved:[13]})}})
+  const {app,run}=openViewer({storage:{getItem:()=>JSON.stringify({saved:[15]})}})
   assert.match(app.innerHTML,/href="#My%20List"/)
   run("location.hash='#My%20List'; render(); changeLib(1)")
-  assert.match(app.innerHTML,/Play Sintel/)
+  assert.match(app.innerHTML,/Play The Plus One/)
 })
 
 test('the lock and confirmation use the price supplied by the server', () => {
-  const {dialog,run}=openViewer({storage:{getItem(){}}, viewer:{id:1,coins:30,price:12},hash:'#play/13/2'})
+  const {dialog,run}=openViewer({storage:{getItem(){}}, viewer:{id:1,coins:30,price:12},hash:'#play/15/2'})
   assert.match(dialog.innerHTML,/Unlock for 12 coins/)
-  run('reviewSpend(13,2)')
+  run('reviewSpend(15,2)')
   assert.match(dialog.innerHTML,/18 coins/)
+})
+
+test('retired films stay out of home, discovery and saved lists', () => {
+  const {app,run}=openViewer({storage:{getItem:()=>JSON.stringify({saved:[13,14,15]})}})
+  assert.doesNotMatch(app.innerHTML,/Sample films|Sintel|Big Buck Bunny/)
+  assert.equal(run("cat[15].name"),'The Plus One')
+  assert.equal(run("all().length"),7)
+  assert.doesNotMatch(run("results()"),/Sintel|Big Buck Bunny/)
+  run("location.hash='#My%20List'; render(); changeLib(1)")
+  assert.doesNotMatch(app.innerHTML,/Sintel|Big Buck Bunny/)
+  assert.match(app.innerHTML,/Play The Plus One/)
 })

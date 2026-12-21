@@ -34,7 +34,7 @@ class ViewingController extends Controller
 
     public function record(Request $r)
     {
-        $data = $r->validate(['clip' => ['required', 'string', 'regex:/^(?:s[123]|b[12]|w[12]|[rhtdfc]1|a[1-9][0-9]{0,17})$/D'],
+        $data = $r->validate(['clip' => ['required', 'string', 'regex:/^(?:w[12]|[rhtdfc]1|a[1-9][0-9]{0,17})$/D'],
             'cursor' => 'required|integer|min:0|max:21600000', 'duration' => 'required|integer|min:1|max:21600000',
             'ranges' => 'present|array|list|max:32', 'ranges.*' => 'array|list|size:2', 'ranges.*.*' => 'integer|min:0|max:21600000']);
         $clip = $data['clip'];

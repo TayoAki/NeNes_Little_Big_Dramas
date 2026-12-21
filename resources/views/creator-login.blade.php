@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/workspace-login.css?v=1">
 </head>
 <body class="auth studio-entry">
-<img class="scene" src="/art/sintel.webp" alt="" fetchpriority="high">
+<img class="scene" src="/brand/wedding.webp" alt="" fetchpriority="high">
 <main>
     <a class="brand" href="/"><span class="mark"></span>NeNe’s Little Big Dramas</a>
     <div class="workspace-label">Creator Studio</div>

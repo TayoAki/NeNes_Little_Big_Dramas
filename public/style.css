@@ -443,7 +443,6 @@ dialog.unlock>.stack{gap:12px}
 
 /* High contrast layouts for the account pages and the two featured films. */
 .mark{clip-path:polygon(0 0,28% 0,70% 57%,70% 0,100% 0,100% 100%,72% 100%,30% 43%,30% 100%,0 100%)}
-.hero>img[src*="bunny.webp"]{object-position:91% 42%!important}
 .auth{min-height:100svh;display:flex;align-items:center;position:relative;isolation:isolate;padding:44px 8vw;background:#090609}
 .auth .scene{position:absolute;inset:0;height:100%;z-index:-2;object-position:78% 35%}
 .auth:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#090609f7 0%,#090609dc 26%,#09060933 64%,transparent),linear-gradient(0deg,#090609b0,transparent 30%)}
@@ -469,7 +468,6 @@ dialog.unlock>.stack{gap:12px}
 .auth h1{font-size:34px}
 .auth p{font-size:14px}
 .auth input{padding:12px}
-.hero>img[src*="sintel.webp"]{object-position:98% 20%!important}
 }
 .home header:not(.scrolled){background:linear-gradient(#050508e0,rgba(5,5,8,.48) 56%,transparent);text-shadow:0 1px 4px #000}
 .home header button{text-shadow:inherit}

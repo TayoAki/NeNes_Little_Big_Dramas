@@ -3,8 +3,8 @@ const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const I=n=>n?`<svg aria-hidden="true" viewBox="0 0 24 24">${icons[n]||''}</svg>`:''
 const B=(label,act,cl='btn',icon='',title='')=>`<button type="button" class="${cl}" onclick="${act}" ${title?'aria-label="'+esc(title)+'" title="'+esc(title)+'"':''}>${I(icon)}${label}</button>`
 const X=(icon,act,title,cl='icon')=>B('',act,cl,icon,title)
-// Keep existing shared links to the two sample series stable.
-const seed=()=>({catalog:new Array(13),saved:[],liked:[],history:{},positions:{},grants:[],autoplay:true,language:'auto',quality:'auto',speed:1})
+// Keep The Plus One at 15 so existing links, saves and history remain valid.
+const seed=()=>({catalog:new Array(15),saved:[],liked:[],history:{},positions:{},grants:[],autoplay:true,language:'auto',quality:'auto',speed:1})
 const guest=viewer.id==null
 const storageKey='nenes-viewer-'+(viewer.id??'guest')
 function readPreferences(key){
@@ -43,10 +43,7 @@ if(!guest && viewer.importGuest){
   try{localStorage.removeItem('nenes-viewer-guest')}catch{}
  }
 }
-const sampleCatalog=[
- {sample:'s',name:'Sintel',genre:'Fantasy',plot:'A traveler crosses the mountains in search of a lost friend. Three clips from the Blender Foundation trailer.',img:'art/scover.webp',banner:'art/sintel.webp',durations:[16.5,12,23.71]},
- {sample:'b',name:'Big Buck Bunny',genre:'Comedy',plot:'One peaceful morning, three mischievous neighbors and a rabbit with a plan. Two clips from the Blender Foundation trailer.',img:'art/bcover.webp',banner:'art/bunny.webp',durations:[17,16]}
-]
+const sampleCatalog=[]
 const premiere=[
  ['w','The Plus One','Romance','The bride knew everyone. Except his wife.'],
  ['r','Reunion Rules','Mystery','Five friends. Six place settings. One promise to stay quiet.'],
@@ -106,7 +103,7 @@ function header(page){
 }
 window.addEventListener('scroll',()=>document.querySelector('header')?.classList.toggle('scrolled',window.scrollY>32),{passive:true})
 
-const balance=()=>s.coins+s.bonus+' coins',meta=i=>`<div class="meta">${esc(cat[i].genre)} <span>·</span> ${cat[i].count} episodes <span>·</span> <b>${cat[i].preview?'Story preview':cat[i].sample?'Sample':cat[i].free+' free'}</b></div>`
+const balance=()=>s.coins+s.bonus+' coins',meta=i=>`<div class="meta">${esc(cat[i].genre)} <span>·</span> ${cat[i].count} episodes <span>·</span> <b>${cat[i].preview?'Story preview':cat[i].free+' free'}</b></div>`
 const mark=(i,k='saved')=>s[k].includes(i)
 function toggle(i,k='saved'){s[k]=mark(i,k)?s[k].filter(x=>x!==i):[...s[k],i];save();document.querySelectorAll('.'+k+i).forEach(el=>el.innerHTML=flag(i,k));say(mark(i,k)?k==='saved'?'Saved to My List':'Liked':'Removed')}
 const flag=(i,k)=>k==='liked'?I('Heart')+(mark(i,k)?'Liked':'Like'):I(mark(i)?'Check':'Plus')+(mark(i)?'Saved':'My List')
@@ -116,7 +113,7 @@ function resumeEpisode(i){
  return Math.min(cat[i].count,h.e+(h.t>=h.duration-.25?1:0))
 }
 function heroView(){
- const i=sampleIds[2],c=cat[i],h=s.history[i]
+ const i=sampleIds[0],c=cat[i],h=s.history[i]
  const e=resumeEpisode(i)
  const label=h&&!h.done?(openEp(i,e)?'Resume E'+e:'Unlock E'+e):'Watch free'
  return `<section class="hero premiere">
@@ -134,7 +131,7 @@ function card(i,n=0,cont=false){
  <button class="playCard" aria-label="Play ${esc(c.name)}" onclick="watch(${i})">
  <span class="poster"><img loading="lazy" src="${c.img}" alt="" style="object-position:${i?50:74}% 35%">
  ${n?'<span class="rank">'+n+'</span>':''}
- ${c.preview?(c.sample==='w'?'<span class="storyTitle">The Plus One</span>':''):c.sample?'<span class="tag">Video</span>':'<span class="tag">'+c.free+' free</span>'}
+ ${c.preview?(c.sample==='w'?'<span class="storyTitle">The Plus One</span>':''):'<span class="tag">'+c.free+' free</span>'}
  <span class="quickPlay solid">${I('Play')}</span>
  ${cont?'<span class="progress" style="width:'+Math.min(100,h.t/(h.duration||20)*100)+'%"></span>':''}</span>
  </button>
@@ -155,7 +152,7 @@ function shiftShelf(el,dir){
 }
 function home(){
 
- return heroView()+'<main class="page">'+rail('Continue watching',historyIds(),false,true)+rail('NeNe’s Picks',sampleIds.slice(3))+rail('Creator releases',creatorIds)+rail('Sample films',sampleIds.slice(0,2))+'</main>'
+ return heroView()+'<main class="page">'+rail('Continue watching',historyIds(),false,true)+rail('NeNe’s Picks',sampleIds.slice(1))+rail('Creator releases',creatorIds)+'</main>'
 }
 function browse(){filter='All';q='';sort='Featured';go('Explore')}
 const tabs=(arr,val,fn)=>'<div class="tabs">'+arr.map((x,j)=>B(esc(x),fn+'('+j+')','tab '+(x===val?'on':''))).join('')+'</div>'
@@ -163,7 +160,7 @@ const filters=['All',...new Set(all().map(i=>cat[i].genre))],libs=['Continue wat
 function changeFilter(j){filter=filters[j];render()}
 function changeLib(j){lib=libs[j];render()}
 function filtered(){
- const ids=[...creatorIds,...sampleIds.slice(2),...sampleIds.slice(0,2)].filter(i=>[cat[i].name,cat[i].genre,cat[i].plot].join(' ').toLowerCase().includes(q.trim().toLowerCase())&&(filter==='All'||cat[i].genre===filter))
+ const ids=[...creatorIds,...sampleIds].filter(i=>[cat[i].name,cat[i].genre,cat[i].plot].join(' ').toLowerCase().includes(q.trim().toLowerCase())&&(filter==='All'||cat[i].genre===filter))
  if(sort==='A–Z')ids.sort((a,b)=>cat[a].name.localeCompare(cat[b].name))
  if(sort==='Fewest episodes')ids.sort((a,b)=>cat[a].count-cat[b].count)
  return ids

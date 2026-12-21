@@ -53,7 +53,7 @@ Route::get('/samples/{clip}.mp4', function (Request $request, string $clip) {
         ->where('user_id', $request->user()->id)->where('episode', $clip)->exists()), 403);
 
     return response()->file(resource_path("media/$clip.mp4"), ['Cache-Control' => 'private, no-store']);
-})->where('clip', 's[123]|b[12]|w[12]|[rhtdfc]1');
+})->where('clip', 'w[12]|[rhtdfc]1');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', function (Request $request) {
@@ -81,7 +81,7 @@ Route::middleware('auth')->group(function () {
 
             return ['coins' => $user->coins, 'clip' => $clip];
         }, 3);
-    })->where('clip', 's[23]|b2|w2|a[1-9][0-9]{0,17}')->middleware('throttle:30,1');
+    })->where('clip', 'w2|a[1-9][0-9]{0,17}')->middleware('throttle:30,1');
 });
 
 require __DIR__.'/studio.php';
