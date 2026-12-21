@@ -19,6 +19,12 @@ details{margin-top:20px}summary{cursor:pointer;font-weight:bold;padding:8px 0}.r
 @media(max-width:800px){header{gap:16px}header a:not(:first-child):not(.pill){display:none}header img{width:108px}.grid,.split,.links{grid-template-columns:1fr}.split{margin-top:22px}#hero{padding-top:270px;background:linear-gradient(0deg,#130a0e 43%,transparent 82%),url(../brand/wedding.webp) 76% top/auto 420px no-repeat;min-height:auto}h1{font-size:clamp(35px,11.4vw,68px)}.lead{max-width:35ch}.posters{max-width:510px;margin:auto}.row{font-size:14px}.actions button,.pill{padding-inline:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar div{transition:none}}
 @media print{body{background:white;color:#23101a;--mute:#30272b;--line:#ccc}header,.actions,.posters{display:none}section,#market,#hero,#model,.results{background:white;color:#151015;min-height:0;padding:20px;--mute:#30272b;--line:#ccc}.lead,.eyebrow,.num,#market a,.links a{color:#581532;text-shadow:none}h1,h2,.big{font-size:32px}.grid,.split{break-inside:avoid}.split{grid-template-columns:1fr 1fr}.results .big{font-size:32px}}
+#meter{margin:24px 0;display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));padding:clamp(16px,3vw,36px);background:#391323;color:#fff2df;border-radius:16px;--mute:#f0d8db}
+#meter p{grid-column:1/-1;max-width:none;border-top:1px solid #fff3;padding-top:14px;margin:0}
+#meter strong{display:block;font-size:clamp(22px,3.1vw,46px);letter-spacing:-.04em;overflow-wrap:anywhere}
+#meter small{color:#f0d8db}
+@media(max-width:800px){#meter{grid-template-columns:1fr}#meter strong{font-size:28px}#meter>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px}#meter small:last-child{grid-column:1/-1}}
+@media print{#meter,#meter small,#meter p{background:white;color:black}}
 #model .lead{color:#32131f;text-shadow:none}.table{overflow:auto;margin:20px 0;border-block:1px solid var(--line)}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 td,th{text-align:right;padding:12px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
@@ -46,7 +52,7 @@ th{font-size:13px}tr:hover{background:#a33d5612}
 <div class="grid"><div><span class="big">$9.96</span><h3>Maximum with packs</h3><p>Thirty 90-second episodes. Show the dollar total before signup. A viewer sees “5 unlocks” while the wallet tracks 50 credits. No auto-spend. Unused paid credits carry across stories.</p></div>
 <div><span class="big">42¢</span><h3>Kept per redeemed episode</h3><p>At full use, one $2.49 web charge leaves $2.12 after standard US card fees. Five separate 59¢ charges leave $1.36 combined, before refunds, rights and overhead. <a href="#s7">[7]</a></p></div>
 <div><span class="big">2 titles</span><h3>When membership wins</h3><p>One finish costs $9.96. Two cost $19.92. Test $14.99 monthly once repeat demand is visible. A heavy viewer saves $4.93, which the business must recover through better conversion or retention.</p></div></div>
-<div class="rule"><h3>The risk is paying to acquire a one-story audience.</h3><p id="memo"></p><p>The $8.99 pass is the stronger day-one test. At 10,000 starts it needs 60 sales to cover daily expenses and 593 to fund the complete launch. Test demand with a licensed pilot and trackable creator links. Require a positive 30-day contribution after acquisition and rights costs, plus fresh payments on a second story from at least 20% of first buyers within 30 days. Hold membership until two full stories are available each month and a randomized test beats packs on 30-day contribution per start.</p></div></section>
+<div class="rule"><h3>The risk is paying to acquire a one-story audience.</h3><p id="memo"></p><p>The $8.99 pass is the stronger day-one test. Use the calculator to compare daily break-even with recovering the full launch budget. Test demand with a licensed pilot and trackable creator links. Require a positive 30-day contribution after acquisition and rights costs, plus fresh payments on a second story from at least 20% of first buyers within 30 days. Hold membership until two full stories are available each month and a randomized test beats packs on 30-day contribution per start.</p></div></section>
 <section id="market"><div class="eyebrow">01 &nbsp; / &nbsp; The opportunity</div><h2>People already pay<br>for short drama.</h2>
 <div class="grid">
 <div><span class="big">$1.5B</span><p>Omdia’s forecast for US microdrama revenue in 2026. This is the whole US category, not our obtainable market. <a href="#s1">[1]</a></p></div>
@@ -73,15 +79,20 @@ th{font-size:13px}tr:hover{background:#a33d5612}
 <div><span class="num">03 / FREEREELS</span><h3>Keep a free route open</h3><p>FreeReels advertises free access and discloses ads and in-app purchases on Google Play. The listing gives no revenue split or ad rate. <a href="#s11">[11]</a></p><p><strong>Our test</strong> · Offer a voluntary ad unlock to nonbuyers. Cap frequency and compare next-day returns against a group with no ads.</p></div></div>
 <p class="note">Prices observed in December 2026 may differ by market, device and promotion. NeNes has no active ad sales or paid plans. All proposed prices and conversion rates below are assumptions.</p>
 </section>
+<section class="band" id="scale"><div class="eyebrow">Operating costs · Infrastructure only</div><h2>A million viewers spread across a month.</h2><p class="lead">At 20 minutes a day on three days a month, a million viewers average 1,389 people watching at once. A fourfold peak brings that to 5,556.</p>
+<div class="table"><table><tr><th>Peak viewers</th><th>Lower / month</th><th>Higher / month</th><th>Always at peak</th></tr>
+<tr><td>1,000</td><td>$212</td><td>$366</td><td>$497</td></tr><tr><td>10,000</td><td>$1,082</td><td>$1,961</td><td>$3,275</td></tr><tr><td>100,000</td><td>$10,611</td><td>$19,413</td><td>$32,553</td></tr></table></div>
+<p>These reference budgets assume progress saves every 30 seconds. The first two columns average 25% of peak. The last keeps the higher configuration busy around the clock. At 100,000 simultaneous viewers, we need a different write architecture and a custom quote.</p><p>A proposed $500 launch budget takes about 79 story passes a month at $6.35 contribution per pass. That covers the platform alone. The calculator separates it from the cost of making and selling the shows.</p></section>
 <section id="model"><div class="eyebrow">03 / Revenue calculator · US dollars</div><h2>Can the first day pay for itself?</h2>
-<p class="lead">Start with the time a viewer can spare. Then see how many episodes they might buy before they leave.</p>
+<p class="lead">Change audience size and viewing time to see platform costs and the number of paid episodes needed to break even.</p>
 <div class="actions" id="presets"></div>
+<div id="meter" aria-live="polite"></div>
 <div class="split"><div><label>Offer<select id="mode"><option value="pack">5-unlock packs</option><option value="direct">Single charges</option><option value="pass">Story pass</option><option value="sub">Monthly only</option><option value="mix">Packs + monthly + ads</option></select></label>
-<div id="basic"></div>
+<label>Platform cost estimate<select id="profile"><option value="high">Higher</option><option value="low">Lower</option></select></label><div id="basic"></div>
 <details open><summary>From first play to purchase</summary><div id="funnel"></div></details>
 <details><summary>Prices, retention and ads</summary><div id="prices"></div></details>
 <details><summary>Marketing, rights and operations</summary><div id="costs"></div></details>
-<details><summary>Monthly software · Laravel Cloud</summary><div id="infra"></div></details>
+<details><summary>Platform cost settings</summary><div id="infra"></div></details>
 <details><summary>Processing and risk</summary><label>Channel<select id="channel"><option value="0">Web card</option><option value="15">Store 15%</option><option value="30">Store 30%</option></select></label><div id="risk"></div></details>
 <div class="actions"><button id="export">Download CSV ↓</button><button onclick="window.print()">Print</button></div></div>
 <div><div class="results" aria-live="polite" id="out"></div><p class="note">Illustrative operating result before tax and excluded costs. The cash view assumes immediate settlement and reserves for losses. Actual bank deposits can arrive later. Payments are disabled.</p></div></div>
@@ -90,7 +101,7 @@ th{font-size:13px}tr:hover{background:#a33d5612}
 <p>One qualified start per unique viewer. A lock requires enough minutes to watch the free episodes, complete checkout and play one more episode. Each successive paid episode requires another continuation decision. The probability of reaching paid episode k is continuation raised to k − 1, truncated at available minutes, the story length and the spending cap. One new story per active viewer per period. Monthly minutes accumulate across active days. Day one is a separate scenario within the launch month, never added to month one.</p>
 <p>Each pack funds five redemptions. The model tracks remaining unlocks separately for each possible wallet balance. Retained buyers try a new story, using leftover credits first. Inactive balances stay outstanding. No breakage, promotional grants, price increases, discounts, actual reversals or expirations. Refund and dispute provisions are expenses pending settlement. Reconcile actual returned credits and cash separately before reporting. Wallet cash becomes earned only on redemption. Review recognition of the included ending, pass rights, taxes and unused balances with an accountant.</p>
 <p>Direct charges earn on access. A pass is modeled as delivered at purchase. Monthly access earns 1/30 on day one and a full period in each aligned 30-day month. In the mix, a share of would-be buyers considers membership. Those who decline leave. A completed rewarded ad can replace the last paid episode after the first, once per story. Ad dollars use eligible requests × fill × billable share × net eCPM ÷ 1,000. No display, sponsorship or licensing income assumed.</p>
-<p>Steady monthly audience replaces lapsed viewers. Only returning payers bypass the funnel. Other starters are treated as fresh prospects. Retention includes availability of another release. Cohort value follows the first group for 12 months without replacements. Marketing is a blended cost per fresh start plus a launch campaign. Daily expenses include 1/30 of monthly software, rights, production and overhead. Cash assumes one full monthly rights and production budget prepaid on day one. The strict test also reserves unearned access. Later monthly costs are paid as incurred. Financing, tax, legal and unentered labor, delivery and talent costs remain outside the result.</p><p>Software COGS = plan + application replicas + database compute + storage + cache + operations − eligible credit, floored at zero. The model uses $32 per Pro 4 GiB replica per month, $0.106 per Postgres compute-unit hour, 730 active hours and $0.50 per GB-month. Credit defaults to zero because it may already be used elsewhere in the organization. Enter costs for workers, monitoring, email, backups and non-video bandwidth in operations. <a href="#s6">[6]</a></p>
+<p>Steady monthly audience replaces lapsed viewers. Only returning payers bypass the funnel. Other starters are treated as fresh prospects. Retention includes availability of another release. Cohort value follows the first group for 12 months without replacements. Marketing is a blended cost per fresh start plus a launch campaign. Daily expenses include 1/30 of monthly software, rights, production and overhead. Cash assumes one full monthly rights and production budget prepaid on day one. The strict test also reserves unearned access. Later monthly costs are paid as incurred. Financing, tax, legal and unentered labor, delivery and talent costs remain outside the result.</p><p>Concurrent viewers average monthly viewers × days × minutes ÷ 43,200. Peak is the average times the peak factor, capped at unique viewers. For launch day use starts × minutes ÷ 1,440. App capacity rounds up to pairs of vCPUs at 25 or 35 saves per second per vCPU. Model $32 per vCPU-month, $0.106 per database unit-hour, $0.50 per GB of database storage, and $0.10 per GB of billable transfer at 20 or 8 KB per progress save over 730 hours. The plan moves from $20 to $200 above 20 vCPUs or four database units. <a href="#s6">[6]</a></p><p>Database, storage, cache and operations use the 1,000-viewer budget as a minimum and interpolate between 1,000, 10,000 and 100,000 peak viewers. Above that, the last slope continues. Transfer tracks average activity. The launch estimate prorates its own capacity over one day. These planning allowances do not enforce spending limits or measure live bills.</p>
 </details></section><section id="audit"><div class="eyebrow">Market diligence · 20 December 2026</div><h2>How much does the ending cost?</h2>
 <p class="lead">Four published examples imply a median cash outlay of $17.48 to finish with packs. A $9.96 ceiling is a test of transparency. Shorter shows can still cost more per minute.</p>
 <div class="table"><table><tr><th>Reported example</th><th>Free / total</th><th>Coins needed</th><th>Smallest buy</th><th>Finish</th><th>Left</th><th>Per paid ep.</th><th>Per paid min.*</th><th>Ad days</th></tr>
@@ -148,9 +159,9 @@ const $=id=>document.getElementById(id)
 const fields={
 basic:[['starts','Day-one unique starts',10000],['users','Monthly active viewers',100000],['minutes','Minutes per active day',20,1440,.1],['peak','Peak vs average traffic (×)',4,100,.1,1],['days','Active days per month',3,30,1,1],['length','Seconds per episode',90,3600,1,1],['total','Episodes per story',30,200,1,2],['free','Free episodes',5,199],['cap','Paid unlocks before free ending',20,200,1,1],['delay','Minutes lost at checkout',1,1440,.1],['keep','Continue after each unlock (%)',85,100,.1]],
 funnel:[['finish','Starts finishing free run (%)',60,100,.1],['reach','Finishers reaching offer (%)',83.33,100,.01],['reg','Offer viewers registering (%)',40,100,.1],['checkout','Signups opening checkout (%)',50,100,.1],['pay','Checkouts buying unlocks (%)',25,100,.1]],
-prices:[['pack','Five credits ($)',2.49,500,.01,.50],['single','Single episode ($)',.49,100,.01,.01],['pass','Series pass ($)',8.99,500,.01,.50],['passCV','Pass checkout conversion (%)',12,100,.1],['sub','Monthly membership ($)',14.99,500,.01,.50],['switch','Mix buyers shown VIP instead (%)',25,100,.1],['accept','Relative VIP take-up (%)',35,100,.1],['ret','Buyers returning for next title (%)',25,100,.1],['renew','Monthly VIP renewals (%)',60,100,.1],['request','Eligible viewers requesting ad (%)',30,100,.1],['fill','Ad fill (%)',80,100,.1],['bill','Billable completions (%)',75,100,.1],['ecpm','Net ad eCPM ($)',15,1000,.01]],
+prices:[['pack','Five credits ($)',2.49,500,.01,.50],['single','Single episode ($)',.59,100,.01,.50],['pass','Series pass ($)',8.99,500,.01,.50],['passCV','Pass checkout conversion (%)',12,100,.1],['sub','Monthly membership ($)',14.99,500,.01,.50],['switch','Mix buyers shown VIP instead (%)',25,100,.1],['accept','Relative VIP take-up (%)',35,100,.1],['ret','Buyers returning for next title (%)',25,100,.1],['renew','Monthly VIP renewals (%)',60,100,.1],['request','Eligible viewers requesting ad (%)',30,100,.1],['fill','Ad fill (%)',80,100,.1],['bill','Billable completions (%)',75,100,.1],['ecpm','Net ad eCPM ($)',15,1000,.01]],
 costs:[['acq','Cost per fresh start ($)',.01,100,.001],['campaign','One-time launch promotion ($)',100],['royalty','Share of gross earned (%)',20,100,.1],['support','Support per active buyer ($)',.05,100,.01],['production','Production per release ($)',3000],['slate','New releases per month',1,100,1,1],['rights','Monthly rights and talent ($)',500],['staff','Monthly staffing and overhead ($)',1500],['video','Optional video per viewer / period ($)',0,100,.001],['ctr','Impressions to visits (%)',2,100,.1,.1],['play','Visits to starts (%)',50,100,.1,.1]],
-infra:[['plan','Plan ($)',20],['replicas','Pro 4 GiB replicas',3,10000],['cu','Average Postgres units',1,1000,.01],['gb','Database storage (GB)',50],['cache','Cache ($)',24],['ops','Operations ($)',180],['credit','Unused monthly credit ($)',0,5,.01]],
+infra:[['interval','Progress save interval (seconds)',30,120,1,5],['extra','Additional monthly software ($)',0,1e8,.01],['credit','Unused monthly credit ($)',0,5,.01]],
 risk:[['fee','Web processing (%)',2.9,100,.01],['flat','Fixed web fee ($)',.30,100,.01],['refund','Refund reserve (%)',2,100,.1],['dispute','Disputed charges (%)',.2,100,.01],['loss','Fee per lost dispute ($)',15,500,.01]]}
 const all=Object.values(fields).flat(),defaults=Object.fromEntries(all.map(([k,,v])=>[k,v]))
 const presets={'Conservative':{keep:70,pay:15,ret:12,acq:.05},'Base':{},'Upside':{keep:93,pay:35,ret:40,acq:.005},'Pass launch':{starts:60000}}
@@ -159,18 +170,19 @@ for(const [box,list] of Object.entries(fields))for(const [id,name,v,max=1e8,step
  $(id).oninput=()=>update()
 }
 for(const [name,values] of Object.entries(presets)){
- const b=document.createElement('button');b.textContent=name;b.onclick=()=>{for(const [k,v] of Object.entries({...defaults,...values}))$(k).value=v;$('mode').value=name==='Pass launch'?'pass':'pack';$('channel').value=0;update(name)};$('presets').append(b)
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{for(const [k,v] of Object.entries({...defaults,...values}))$(k).value=v;$('mode').value=name==='Pass launch'?'pass':'pack';$('channel').value=0;$('profile').value='high';update(name)};$('presets').append(b)
 }
 const n=(v,d=0)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—',money=(v,d=0)=>Number.isFinite(v)?(v<0?'−':'')+'$'+n(Math.abs(v),d):'—',pct=v=>Number.isFinite(v)?n(100*v,2)+'%':'—'
 function run(x,months=1,day=false,cohort=false){
  let wallet=[0,0,0,0,0],vip=0,balance=0,rows=[],sum=0,cashSum=0
  const {mode,channel}=x,pack=['pack','mix'].includes(mode),mix=mode==='mix',period=day?1/30:1
  const budget=x.minutes*(day?1:x.days),slots=Math.max(0,Math.floor((budget-x.delay)*60/x.length)-x.free),limit=Math.min(x.total-x.free,x.cap,slots)
- const infra=Math.max(0,x.plan+32*x.replicas+.106*730*x.cu+.50*x.gb+x.cache+x.ops-x.credit)
+ 
  const content=x.production*x.slate+x.rights
  for(let m=1;m<=months;m++){
  const prior=wallet.reduce((a,b)=>a+b),ret=prior*x.ret/100,renew=vip*x.renew/100,churn=vip-renew
  const audience=cohort&&m>1?ret+renew:day?x.starts:x.users,fresh=Math.max(0,audience-ret-renew)
+ const load=platform(x,audience,day),infra=load.total
  const finished=budget*60>=x.free*x.length?fresh*x.finish/100:0,locks=finished*x.reach/100,sign=locks*x.reg/100,checks=sign*x.checkout/100
  const eligible=limit?checks*x.pay/100:0,shift=eligible*(mode==='sub'?1:mix?x.switch/100:0),newVIP=shift*x.accept/100
  vip=renew+newVIP
@@ -203,7 +215,7 @@ function run(x,months=1,day=false,cohort=false){
  const contribution=earned-proc-refund-dispute-share-support-video,fixed=(infra+content+x.staff)*period
  const result=contribution-marketing-fixed,cash=gross-earned+result-(1-period)*content,strict=cash-(gross-earned)
  sum+=contribution;cashSum+=cash
- rows.push({m,audience,fresh,finished,locks,sign,checks,first,buyers,ret,repeatCash,newVIP,renew,churn,vip,shift,episodes,limit,slots,budget,rebuys,topups,charges,open,unlock,red,balance,recurring,requests,ads,ad,gross,earned,proc,refund,dispute,share,support,video,infra:infra*period,content:content*period,marketing,contribution,fixed,result,cash,strict,sum,cashSum})
+ rows.push({m,daily:Number(day),averageConcurrent:load.avg,peakConcurrent:load.peak,audience,fresh,finished,locks,sign,checks,first,buyers,ret,repeatCash,newVIP,renew,churn,vip,shift,episodes,limit,slots,budget,rebuys,topups,charges,open,unlock,red,balance,recurring,requests,ads,ad,gross,earned,proc,refund,dispute,share,support,video,infra:infra*period,content:content*period,marketing,contribution,fixed,result,cash,strict,sum,cashSum})
  }
  return rows
 }
@@ -212,40 +224,107 @@ function table(title,heads,rows){
  csv.push([title],heads,...rows,[])
  return '<h3>'+title+'</h3><div class="table" tabindex="0"><table><thead><tr>'+heads.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
+// Keep the 1k, 10k and 100k anchors aligned with capacity.html.
+function platform(x,people,day=false,high=x.profile!=='low'){
+ const avg=people*x.minutes*(day?1:x.days)/(1440*(day?1:30))
+ const peak=Math.min(people,avg*x.peak),rate=peak/x.interval
+ const cpu=Math.max(2,2*Math.ceil(rate/(high?25:35)/2))
+ function scale(a,b,c){
+  if(peak<=1000)return a
+  if(peak<=10000)return a+(b-a)*(peak-1000)/9000
+  return b+(c-b)*(peak-10000)/90000
+ }
+ const cu=high?scale(1,4,40):scale(.5,2.5,24)
+ const plan=cpu>20||cu>4?200:20,app=cpu*32,db=cu*730*.106,storage=scale(25,250,2500)*.50
+ const cache=high?scale(48,120,1200):scale(24,48,480),ops=high?scale(100,500,5000):scale(35,200,2000)
+ const network=avg/x.interval*730*3600*(high?20:8)/1e6*.10
+ const total=Math.max(0,plan+app+db+storage+cache+ops+network+x.extra-x.credit)
+ return {avg,peak,cpu,cu,plan,app,db,storage,cache,ops,network,total}
+}
+// A target uses earned revenue and the cost of all charges, even partially used packs.
+function targets(r){
+ const net=r.contribution+r.video
+ const unit=r.episodes>0?net/r.episodes:0
+ const needed=cost=>unit>0?Math.ceil(cost/unit):cost===0?0:Infinity
+ const full=needed(r.fixed+r.marketing+r.video)
+ return {unit,platform:needed(r.infra),full,gap:Math.max(0,full-Math.floor(r.episodes))}
+}
+const count=v=>Number.isFinite(v)?n(v):'Unavailable'
 function hurdle(r,x,strict=false){
- const c=r.contribution-x.acq*r.fresh
- return c>0? n(Math.ceil(r.audience*(r.fixed+x.campaign+(strict?29*r.content:0))/c)):'Unreachable'
+ const day=r.m===1&&r.daily===1,period=day?1/30:1
+ const margin=r.audience?r.contribution/r.audience-x.acq:0
+ if(margin<=0)return 'Unreachable'
+ const fixed=r.fixed-r.infra+x.campaign+(strict?29*r.content:0)
+ let viewers=0
+ for(let i=0;i<500;i++){
+  const next=Math.ceil((fixed+platform(x,viewers,day).total*period)/margin)
+  if(next===viewers)return n(next)
+  if(next>1e8)return 'Above model range'
+  viewers=next
+ }
+ return 'Review capacity'
+}
+function operatingPanel(x,a,d){
+ const p=platform(x,x.users),q=platform(x,x.starts,true)
+ const direct=x.mode==='direct'
+ const offer=direct?'Direct':'Pack'
+ const sale=direct?a:run({...x,mode:'pack'})[0]
+ const be=targets(sale)
+ const note=Number.isFinite(be.full)?(be.gap?count(be.gap)+' more paid unlocks to cover all modeled costs.':'Projected unlocks cover all modeled costs.'):'No viable unlock target at these inputs. Check viewing time, conversion and net price.'
+ $('meter').innerHTML='<div><small>Monthly platform COGS</small><strong>'+money(a.infra,2)+'</strong><small>'+n(p.peak)+' peak viewers · '+(x.profile==='low'?'lower':'higher')+' cost</small></div><div><small>Unlocks to run the platform</small><strong>'+count(be.platform)+'</strong><small>'+offer+' model · '+money(be.unit,3)+' net per episode</small></div><div><small>Unlocks to cover all costs</small><strong>'+count(be.full)+'</strong><small>'+n(sale.episodes)+' projected in month one</small></div><p>'+note+' <a href="#economics">See the math ↓</a></p>'
+ let html='<div id="economics" class="rule"><div class="eyebrow">Platform economics · Month one</div><h3>How many paid episodes cover the bills?</h3><p>The '+(x.profile==='low'?'lower':'higher')+' cost estimate for '+n(x.users)+' monthly viewers is '+money(a.infra,2)+' per month, or '+money(a.infra/30,2)+' per day. At '+n(x.minutes,1)+' minutes on '+n(x.days)+' days, that audience averages '+n(p.avg,1)+' simultaneous viewers and peaks at '+n(p.peak)+'.</p>'
+ const pack=run({...x,mode:'pack'})[0],single=run({...x,mode:'direct'})[0],pass=run({...x,mode:'pass'})[0]
+ const rows=[['Pack unlock',pack],['Single unlock',single],['Story pass',pass]].map(([label,r])=>{
+ const sales=r===pass?r.first:r.episodes,unit=sales?(r.contribution+r.video)/sales:0
+ const needed=v=>unit>0?Math.ceil(v/unit):v===0?0:Infinity
+ const pc=needed(r.infra),all=needed(r.marketing+r.fixed+r.video)
+ return [label,money(unit,3),count(pc),count(Math.ceil(pc/30)),count(all),n(sales),count(Math.max(0,all-Math.floor(sales)))]
+ })
+ html+=table('Sales required by offer',['Unit','Net / unit','Platform / mo','Platform / day','All costs / mo','Projected','Still needed'],rows)
+ html+='<p>Each row tests that offer alone. A paid unlock means one redeemed episode. A pack sale funds up to five. Net per unit divides earned revenue less payment fees, refund and dispute reserves, creator share and support by redeemed episodes or passes. Unused credits stay outstanding.</p><p>Divide platform COGS by net per unit and round up. The full target also covers marketing, production, licensing, overhead and optional video costs at the selected audience. It assumes the same viewing and purchase pattern. A target can exceed the available buyers. VIP and hybrid results appear separately below.</p>'
+ if([p,q].some(z=>z.cu>10||z.peak>100000))html+='<p><b>Custom capacity required.</b> One or both periods exceed the modeled single-cluster limit. Treat these figures as extrapolations pending a split database design and a load test.</p>'
+ const launch=run({...x,mode:direct?'direct':'pack'},1,true)[0],dayTarget=targets(launch)
+ html+=table('Launch day vs. month one · '+offer.toLowerCase()+' unlocks',['Period','Platform COGS','Platform unlocks','All operating costs¹','Projected unlocks'],[['Day one',money(d.infra,2),count(dayTarget.platform),count(dayTarget.full),n(launch.episodes)],['Month one',money(a.infra,2),count(be.platform),count(be.full),n(sale.episodes)]])
+ html+='<p>¹ Paid episodes needed to cover operating costs. Launch day uses only the first day’s viewing time and one day of fixed expenses. Recovering production and rights upfront would require '+(dayTarget.unit>0?count(Math.ceil((d.fixed+d.marketing+d.video+29*d.content)/dayTarget.unit))+' paid unlocks.':'a positive margin on paid unlocks.')+'</p>'
+ html+=table('Platform cost breakdown',['USD','Day one','Month one'],[['Plan','plan'],['App compute','app'],['PostgreSQL compute','db'],['Database storage','storage'],['Shared cache','cache'],['Workers, backups and monitoring','ops'],['Non-video transfer','network']].map(([l,k])=>[l,money(q[k]/30,2),money(p[k],2)]).concat([['Extras less credit',money((x.extra-x.credit)/30,2),money(x.extra-x.credit,2)],['Platform COGS',money(d.infra,2),money(a.infra,2)]]))
+ html+='<p>Launch day uses '+n(x.starts)+' starts and a separate '+n(q.peak)+'-viewer peak. The monthly projection uses average daily activity over 30 days. A concentrated launch may need more capacity. Video storage, encoding and streaming are outside platform COGS.</p>'
+ html+=table('What changes as the audience grows?',['Monthly viewers','Peak online','Lower cost','Higher cost','Pack unlocks¹','Pass sales¹'],[10000,100000,1000000,10000000].map(users=>{
+ const y={...x,users},b=platform(y,users),r=run({...y,mode:'pack'})[0],v=run({...y,mode:'pass'})[0],net=(v.contribution+v.video)/v.first
+ return [n(users),n(b.peak),money(platform(y,users,false,false).total),money(platform(y,users,false,true).total),count(targets(r).platform),count(net>0?Math.ceil(b.total/net):Infinity)]
+ }))
+ html+='<p>¹ Monthly units to cover platform costs only under the selected cost profile. Each row uses your viewing time and active days. Compare the <a href="https://nenes-little-big-dramas-production-dw4lna.laravel.cloud/investors/capacity.html">capacity test and assumptions ↗</a>.</p></div>'
+ return html
 }
 function update(name){
  for(const b of $('presets').children)b.setAttribute('aria-pressed',String(name===b.textContent))
- const x={...Object.fromEntries(all.map(([k])=>[k,+$(k).value])),mode:$('mode').value,channel:+$('channel').value}
+ const x={...Object.fromEntries(all.map(([k])=>[k,+$(k).value])),mode:$('mode').value,channel:+$('channel').value,profile:$('profile').value}
  const err=all.find(([k])=>!$(k).validity.valid)
  $('export').disabled=!!err||x.free>=x.total
- if($('export').disabled){$('out').textContent=err?'Check the allowed range for '+err[1]:'Leave at least one locked episode.';$('report').innerHTML='';return}
+ if($('export').disabled){$('out').textContent=err?'Check the allowed range for '+err[1]:'Leave at least one locked episode.';$('report').innerHTML='';$('meter').textContent='Check your inputs.';return}
  const d=run(x,1,true)[0],year=run(x,12),a=year[0],co=run(x,12,false,true),last=co[11],base=run({...defaults,mode:'pack',channel:0},1,true)[0]
  $('memo').textContent='At the base assumptions, 10,000 starts produce '+n(base.first)+' buyers and '+money(base.earned)+' of earned sales on day one. After fees, reserves, creator share and support, '+money(base.contribution)+' remains. Covering the full rights and production bill while reserving unused credits requires '+hurdle(base,defaults,true)+' starts at the same economics. Every input needs validation.'
  const row=(k,v)=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>'
  $('out').innerHTML='<div class="eyebrow">Day one · operating '+(d.result>=0?'surplus':'shortfall')+'</div><div class="big">'+money(d.result,2)+'</div><p>'+n(d.budget,1)+ ' minutes allow up to '+n(Math.min(d.slots,x.total-x.free))+' locked episodes. '+n(d.first)+' buyers. '+(['sub','pass'].includes(x.mode)?'Access covers the whole story.':n(d.buyers?d.episodes/d.buyers:0,2)+' paid episodes per unlock buyer.')+'</p>'+
- row('First buyers · conversion',n(d.first)+' · '+pct(d.first/d.audience))+row('Gross receipts incl. ads',money(d.gross,2))+row('Unspent or unearned',money(d.gross-d.earned,2))+row('Earned sales',money(d.earned,2))+row('After variable costs',money(d.contribution,2))+row('Marketing + daily fixed costs',money(d.marketing+d.fixed,2))+row('Cash after prepayments',money(d.cash,2))+row('After reserving unused access',money(d.strict,2))+row('Operating break-even starts',hurdle(d,x))+row('Fully funded launch starts',hurdle(d,x,true))+'<p>Month one · '+money(a.earned)+' earned · '+money(a.result)+' operating result</p>'
- csv=[['NeNes scenario',x.mode],['Store percent',x.channel],...all.map(([k,l])=>[l,x[k]]),[],['Period',...Object.keys(d)],...[[d,...year],co].flatMap((rs,i)=>rs.map((r,j)=>[i?'Cohort '+r.m:j?'Month '+r.m:'Day one',...Object.values(r)]))]
+ row('Day-one platform COGS',money(d.infra,2))+row('First buyers · conversion',n(d.first)+' · '+pct(d.first/d.audience))+row('Gross receipts incl. ads',money(d.gross,2))+row('Unspent or unearned',money(d.gross-d.earned,2))+row('Earned sales',money(d.earned,2))+row('After variable costs',money(d.contribution,2))+row('Marketing + daily fixed costs',money(d.marketing+d.fixed,2))+row('Cash after prepayments',money(d.cash,2))+row('After reserving unused access',money(d.strict,2))+row('Operating break-even starts',hurdle(d,x))+row('Fully funded launch starts',hurdle(d,x,true))+'<p>Month one · '+money(a.earned)+' earned · '+money(a.result)+' operating result</p>'
+ csv=[['NeNes scenario',x.mode],['Cost profile',x.profile],['Store percent',x.channel],...all.map(([k,l])=>[l,x[k]]),[],['Period',...Object.keys(d)],...[[d,...year],co].flatMap((rs,i)=>rs.map((r,j)=>[i?'Cohort '+r.m:j?'Month '+r.m:'Day one',...Object.values(r)]))]
  const modes={pack:'5 unlocks',direct:'Direct',pass:'Series pass',sub:'VIP only',mix:'Hybrid'}
 
  const comp=Object.entries(modes).map(([mode,label])=>{const t=run({...x,mode},1,true)[0],r=run({...x,mode})[0];return [label,n(t.first),money(t.gross),money(t.earned),money(t.result),money(t.strict),money(r.result)]})
  const passDay=run({...x,mode:'pass'},1,true)[0],netPass=x.pass*(1-((x.channel||x.fee)+x.royalty+x.refund+x.dispute)/100)-(x.channel?0:x.flat)-x.loss*x.dispute/100-x.support
  const required=netPass>0?Math.ceil((d.fixed+29*d.content+d.marketing+d.video)/netPass):Infinity
- let html='<div class="rule"><h3>Can a story pass fund the launch?</h3><p class="lead">'+(Number.isFinite(required)?'At '+money(x.pass,2)+', each pass contributes '+money(netPass,2)+' before acquisition, fixed costs and video. Covering the full launch takes '+n(required)+' sales from '+n(d.audience)+' starts ('+pct(required/d.audience)+').':'Each pass loses money at these rates.')+'</p><p>Your pass assumptions yield '+n(passDay.first)+' sales and a fully funded balance of '+money(passDay.strict,2)+'. At this conversion the launch needs '+hurdle(passDay,x,true)+' starts. '+(required>d.checks||!d.limit?'The current funnel cannot deliver enough eligible checkouts.':'Test the pass against packs in separate groups before offering both.')+'</p></div>'
+ let html=operatingPanel(x,a,d)+'<div class="rule"><h3>Can a story pass fund the launch?</h3><p class="lead">'+(Number.isFinite(required)?'At '+money(x.pass,2)+', each pass contributes '+money(netPass,2)+' before acquisition, fixed costs and video. Covering the full launch takes '+n(required)+' sales from '+n(d.audience)+' starts ('+pct(required/d.audience)+').':'Each pass loses money at these rates.')+'</p><p>Your pass assumptions yield '+n(passDay.first)+' sales and a fully funded balance of '+money(passDay.strict,2)+'. At this conversion the launch needs '+hurdle(passDay,x,true)+' starts. '+(required>d.checks||!d.limit?'The current funnel cannot deliver enough eligible checkouts.':'Test the pass against packs in separate groups before offering both.')+'</p></div>'
  html+=table('Same audience, five offers',['Offer','Buyers D1','Receipts D1','Earned D1','Result D1','Fully funded D1','Result M1'],comp)
  html+='<p>All offers share the same audience and time budget. Pass conversion and VIP take-up are separate hypotheses. A full pass or subscription covers the story. The model assigns zero individual charges to either.</p>'
  html+=table('What fits in a day?',['Minutes','Paid limit','Packs sold','Unlocks','Earned','Operating result'],[10,20,35.7,46,60].map(minutes=>{const r=run({...x,minutes,mode:'pack'},1,true)[0];return [minutes,n(r.limit),n(r.charges),n(r.episodes),money(r.earned),money(r.result)]}))
  html+='<p>Pack test using the same starts and funnel. Once a story reaches its cap, more time adds no more sales. For traffic planning, if all '+n(x.starts)+' starters use all '+n(x.minutes,1)+' minutes across 24 hours, average concurrency is '+n(x.starts*x.minutes/1440)+' viewers. A '+n(x.peak,1)+'× peak gives '+n(Math.min(x.starts,x.starts*x.minutes*x.peak/1440))+' simultaneous viewers. Actual watch time and peak concentration require measurement.</p>'
  html+=table('Where viewers leave',['Stage','Launch day','Month one'],[['Impressions needed',r=>r.fresh*10000/x.play/x.ctr],['Visits',r=>r.fresh*100/x.play],['Unique starts',r=>r.fresh],['Finish free run',r=>r.finished],['Reach lock',r=>r.locks],['Register',r=>r.sign],['Checkout',r=>r.checks],['Pay',r=>r.first],['Pay again in story',r=>r.rebuys],['Next story · fresh payment',r=>r===a?year[1].repeatCash:NaN]].map(([l,f])=>[l,n(f(d)),n(f(a))]))
- const costs=[['Unlock / pass receipts','unlock'],['Membership receipts','recurring'],['Ad sales','ad'],['Earned revenue','earned'],['Processing or commission','proc'],['Refund reserve','refund'],['Dispute reserve','dispute'],['Creator payout','share'],['Support','support'],['Video sensitivity','video'],['Software','infra'],['Rights',r=>x.rights/(r===d?30:1)],['Production',r=>x.production*x.slate/(r===d?30:1)],['Staff and overhead',r=>x.staff/(r===d?30:1)],['Marketing','marketing'],['Operating result','result']]
+ const costs=[['Unlock / pass receipts','unlock'],['Membership receipts','recurring'],['Ad sales','ad'],['Earned revenue','earned'],['Processing or commission','proc'],['Refund reserve','refund'],['Dispute reserve','dispute'],['Creator payout','share'],['Support','support'],['Video sensitivity','video'],['Platform COGS','infra'],['Rights',r=>x.rights/(r===d?30:1)],['Production',r=>x.production*x.slate/(r===d?30:1)],['Staff and overhead',r=>x.staff/(r===d?30:1)],['Marketing','marketing'],['Operating result','result']]
  html+=table('Where the money goes',['USD','Launch day','Month one','Month 12'],costs.map(([l,k])=>[l,...[d,a,year[11]].map(r=>money(typeof k==='string'?r[k]:k(r),2))]))
  const payback=co.find(r=>r.sum>=a.marketing&&a.first>0)
  html+=table('Limits on growth',['Metric','Month one'],[['Cost per start / signup / first payer',[a.fresh,a.sign,a.first].map(v=>money(a.marketing/v,2)).join(' / ')],['Earned per viewer / payer',money(a.earned/a.audience,2)+' / '+money(a.earned/a.first,2)],['Second transaction rate · non-VIP',pct(a.rebuys/a.buyers)],['12-month contribution per first payer',money(last.sum/a.first,2)],['Acquisition payback · before fixed costs',payback?'Month '+payback.m:'Beyond 12 months'],['Break-even monthly starts',hurdle(a,x)],['Production ceiling per release',money((a.result+x.production*x.slate)/x.slate,2)],['Launch-day production ceiling per release',money((d.strict+x.production*x.slate)/x.slate,2)],['12-month peak cash gap incl. day one',money(Math.max(0,-d.cash,...year.map(r=>-r.cashSum)))],['12-month operating result',money(year.reduce((s,r)=>s+r.result,0))]])
  html+='<p>A negative production ceiling means other bills already exceed contribution. Break-even assumes constant acquisition cost and available capacity. Cash gaps exclude settlement lag. Set video cost per period to stress-test streaming.</p>'
- html+=table('Audience scenarios · month one',['Pack case','MAU','Buyers','Unlocks','Receipts','Earned','Result'],[10000,100000,1000000].flatMap(users=>Object.entries(presets).slice(0,3).map(([l,v])=>{const r=run({...x,...(l==='Base'?{}:v),users,mode:'pack'})[0];return [l==='Base'?'Your inputs':l,n(users),n(r.first),n(r.episodes),money(r.gross),money(r.earned),money(r.result)]})))
- html+='<p>Low and high cases override continuation (70% / 93%), checkout conversion (15% / 35%), repeat rate (12% / 40%) and cost per start (5¢ / 0.5¢). Repeat rate affects later months. Software and rights budgets stay fixed for comparison. These are demand scenarios, not load tests.</p>'
+ html+=table('Audience scenarios · month one',['Pack case','MAU','Platform','Buyers','Unlocks','Receipts','Earned','Result'],[10000,100000,1000000].flatMap(users=>Object.entries(presets).slice(0,3).map(([l,v])=>{const r=run({...x,...(l==='Base'?{}:v),users,mode:'pack'})[0];return [l==='Base'?'Your inputs':l,n(users),money(r.infra),n(r.first),n(r.episodes),money(r.gross),money(r.earned),money(r.result)]})))
+ html+='<p>Low and high cases override continuation (70% / 93%), checkout conversion (15% / 35%), repeat rate (12% / 40%) and cost per start (5¢ / 0.5¢). Repeat rate affects later months. Platform costs scale with traffic. The rights budget stays fixed. These are demand scenarios, not load tests.</p>'
  const sensitive=all.filter(([k])=>!['starts','ctr','play'].includes(k)).map(([k,l,,max=1e8,step=1])=>{let v=Math.min(max,x[k]+Math.max(step,Math.round(.1*x[k]/step)*step));if(k==='free')v=Math.min(v,x.total-1);return [l,n(x[k],3),n(v,3),run({...x,[k]:v})[0].result-a.result]}).sort((a,b)=>Math.abs(b[3])-Math.abs(a[3])).slice(0,5)
  html+=table('Five largest changes to month-one results',['Input','From','To','Change'],sensitive.map(([l,u,v,c])=>[l,u,v,money(c,2)]))+'<p>One input at a time, up 10% rounded to a valid step or at least one step, subject to limits. The model holds conversion constant when price changes. Test elasticity before raising prices.</p>'
  const alt=run({...x,mode:'pack'})[0],hy=run({...x,mode:'mix'})[0]
@@ -255,7 +334,7 @@ function update(name){
  html+=table('Month-one cohort · no new viewers',['Mo','Active buyers','Lapsed','Repeat charges¹','Earned','Cumulative contribution'],co.map((r,i)=>[r.m,n(r.first+r.ret+r.renew),n(i?co[i-1].buyers+co[i-1].ret-r.ret+r.churn:0),n(r.topups+r.renew),money(r.earned),money(r.sum)]))+'<p>¹ Additional payments after the first transaction, including renewals. Expected counts are rounded only for display. Download the CSV for unrounded monthly results.</p></details>'
  $('report').innerHTML=html
 }
-$('channel').onchange=$('mode').onchange=()=>update()
+$('profile').onchange=$('channel').onchange=$('mode').onchange=()=>update()
 $('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.download='NeNes-economics.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 let expanded=[]
 onbeforeprint=()=>{expanded=[...document.querySelectorAll('details:not([open])')];expanded.forEach(el=>el.open=true)}
