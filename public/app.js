@@ -120,7 +120,7 @@ function heroView(){
  const e=resumeEpisode(i)
  const label=h&&!h.done?(openEp(i,e)?'Resume E'+e:'Unlock E'+e):'Watch free'
  return `<section class="hero premiere">
- <picture><source media="(max-width:760px)" srcset="/brand/portrait.webp"><img fetchpriority="high" src="/brand/wedding.webp" alt=""></picture>
+ <picture><source media="(max-width:760px)" srcset="/brand/portrait.webp?v=2"><img fetchpriority="high" src="/brand/wedding.webp" alt=""></picture>
  <div class="feature"><div class="eyebrow">Tonight’s pick</div>
  <h1><button onclick="details(${i})" aria-label="The Plus One series details">The <span>Plus One</span></button></h1>
  <p>${c.plot}</p>
