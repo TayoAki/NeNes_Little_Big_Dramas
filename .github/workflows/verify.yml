@@ -1,0 +1,48 @@
+name: Verify Laravel and viewer
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, fileinfo, dom, xml
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          composer validate
+          composer install --prefer-dist --no-interaction --no-progress --no-plugins --no-scripts
+          echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - run: |
+          vendor/bin/pint --test
+          vendor/bin/phpunit
+          for file in public/*.js; do node --check "$file"; done
+          node --test tests/*.test.cjs
+      - run: |
+          export DB_DATABASE="$RUNNER_TEMP/test.sqlite"
+          touch "$DB_DATABASE"
+          php artisan migrate --force
+          php artisan migrate:rollback --force
+          php artisan config:cache
+          php artisan route:cache
+          php artisan view:cache
+      - run: composer audit --locked --no-dev
