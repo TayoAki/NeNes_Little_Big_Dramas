@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\RefreshSeries;
+use App\ProgressBatch;
 use App\Release;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -54,44 +55,16 @@ class ViewingController extends Controller
             abort_if($start >= $end || $end > $data['duration'] || $end - $start > 30000, 422);
         }
 
-        return DB::transaction(function () use ($key, $series, $data, $now) {
-            $row = DB::table('viewing')->where($key)->lockForUpdate()->first();
-            if (! $row) {
-                DB::table('viewing')->insertOrIgnore($key + ['series' => $series, 'duration_ms' => $data['duration'], 'cursor_ms' => 0, 'ranges' => '[]', 'created_at' => $now, 'updated_at' => $now]);
-                $row = DB::table('viewing')->where($key)->lockForUpdate()->firstOrFail();
-            }
-            $duration = $row->duration_ms;
-            abort_if(abs($duration - $data['duration']) > max(1500, $duration * 0.02), 422);
-            $ranges = array_merge(json_decode($row->ranges, true), $data['ranges']);
-            sort($ranges);
-            $merged = [];
-            $watched = 0;
-            foreach ($ranges as [$from,$to]) {
-                $to = min($duration, $to);
-                if ($to <= $from) {
-                    continue;
-                }
-                $last = count($merged) - 1;
-                if ($last >= 0 && $from <= $merged[$last][1]) {
-                    $watched += max(0, $to - $merged[$last][1]);
-                    $merged[$last][1] = max($merged[$last][1], $to);
-                } else {
-                    $merged[] = [$from, $to];
-                    $watched += $to - $from;
-                }
-            }
-            abort_if(count($merged) > 4096, 422);
-            $done = $row->completed_at ?? ($watched >= 0.9 * $duration ? $now : null);
-            if (! $row->hidden && (int) $row->cursor_ms === min($data['cursor'], $duration) && $row->ranges === json_encode($merged) && substr($row->updated_at, 0, 10) === $now->toDateString()) {
-                return ['completed' => (bool) $done, 'watched' => $watched];
-            }
-            DB::table('viewing')->where('id', $row->id)->update(['ranges' => json_encode($merged), 'cursor_ms' => min($data['cursor'], $duration), 'completed_at' => $done, 'hidden' => false, 'updated_at' => $now]);
-            if (count($data['ranges']) && ($row->ranges === '[]' || substr($row->updated_at, 0, 10) !== $now->toDateString())) {
-                DB::table('view_days')->insertOrIgnore(['audience' => $key['audience'], 'series' => $series, 'day' => $now->toDateString()]);
-            }
+        if (! $r->user() && config('viewer.batch_guests')) {
+            DB::table('progress_inbox')->insert([
+                'audience' => $key['audience'], 'series' => $series,
+                'payload' => json_encode($data, JSON_THROW_ON_ERROR), 'received_at' => $now,
+            ]);
 
-            return ['completed' => (bool) $done, 'watched' => $watched];
-        }, 3);
+            return response()->json(['queued' => true], 202);
+        }
+
+        return ProgressBatch::save($key, $series, $data, $now);
     }
 
     public static function stats(int $id): array

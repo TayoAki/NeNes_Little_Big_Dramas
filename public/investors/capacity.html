@@ -4,8 +4,26 @@
 @media(max-width:780px){main{padding:16px 5vw}.grid{grid-template-columns:1fr}article{padding:18px}header span{text-align:right;font-size:10px}article b{font-size:32px}h1{font-size:44px}.panel{padding:14px}}
 @media print{body{background:white;color:#222}header img{display:none}article,.panel{background:#f4edef}p,li,small,b,strong,a,i,.k,header span,th,.p{color:#231521}table{font-size:12px}th,td{padding:5px}article,.panel,table{break-inside:avoid}button{display:none}main{padding:0}.grid{grid-template-columns:repeat(3,1fr)}.scroll{overflow:visible}.track{print-color-adjust:exact}}
 </style><main>
-<header><img src="../brand/bonita.webp" alt="Bonita"><span>Engineering &amp; finance<br>20 December 2026</span></header>
+<header><img src="../brand/bonita.webp" alt="Bonita"><span>Engineering &amp; finance<br>21 December 2026</span></header>
 <div class="k">01 &nbsp; / &nbsp; Measured results</div><h1>Where does playback<br>progress <i>fall behind?</i></h1>
+<section id="dec21">
+<div class="k">21 December · Isolated retest</div>
+<h2>100,000 active viewers remain a launch risk.</h2>
+<p>With eight web workers, 3,099 of 100,000 scheduled checkpoints reached the final watch history table. The test driver skipped 96,901 requests at its 64-request concurrency limit. A missed checkpoint can prevent a resume on another device. This test did not measure video availability.</p>
+<div class="scroll"><table><thead><tr><th>Sessions</th><th>4 workers<br>Direct</th><th>4 workers<br>Batched</th><th>8 workers<br>Batched</th><th>8 workers<br>p95</th></tr></thead><tbody>
+<tr><th>1,000</th><td>1,000</td><td>986</td><td>1,000</td><td>213 ms</td></tr>
+<tr><th>10,000</th><td>2,402</td><td>1,866</td><td>4,218</td><td>1,488 ms</td></tr>
+<tr><th>100,000</th><td>2,142</td><td>2,513</td><td>3,099</td><td>2,227 ms</td></tr>
+</tbody></table></div>
+<p>Each synthetic guest session attempted one save spread across a 30-second window. The p95 column measures HTTP acknowledgement time for successful requests. All accepted requests were reconciled against PostgreSQL after processing. Guest batching had mixed results with four workers.</p>
+<p>All three configurations used PostgreSQL 17, PgBouncer and Valkey on a single test host. The eight-worker run also used route caching, optimized PHP bytecode caching and Redis throttling. Traffic excluded video transfers, account creation and episode purchases. These short runs cannot predict production capacity.</p>
+<h3>Where did requests slow down?</h3>
+<p>In a separate burst test, 158 of 1,000 checkpoints were saved when scheduled within one second. The next 1,000 scheduled over 30 seconds all succeeded, with p95 of 413 ms. A coordinated release needs more headroom.</p>
+<p>In a separate test, a single worker processed 100,000 guest checkpoints already in PostgreSQL in 14.28 seconds. That measurement excludes receiving and validating the requests, and excludes inserting them into the inbox. The web request path needs more capacity before the worker can deliver that throughput.</p>
+<p>A 100-session journey completed 535 HTTP checks, including 10 registrations and 20 attempts to unlock Episode 2. Each account spent 10 test credits once. Video checks fetched only the first 256 bytes. The 95th percentile for progress responses was 1.42 seconds, above our 500 ms goal.</p>
+<p><a href="#costs">Compare illustrative monthly costs ↓</a></p>
+</section>
+<h2>20 December · Original baseline</h2>
 <p>One save per viewer every 30 seconds. Three audience sizes. One isolated Laravel deployment with four PHP workers and PostgreSQL 17. The service must acknowledge every progress save for the viewer to resume reliably.</p>
 <div id="runs" class="grid"></div>
 <small>Green = saved and verified in PostgreSQL. Red = rejected at the test gateway. The 64-request in-flight limit belongs to this test. A missed save need not interrupt the video.</small>

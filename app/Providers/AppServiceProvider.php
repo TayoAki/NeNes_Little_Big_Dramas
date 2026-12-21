@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\User;
 use App\Release;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +25,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (config('cache.default') === 'redis') {
+            $this->app['router']->aliasMiddleware('throttle', ThrottleRequestsWithRedis::class);
+        }
         RateLimiter::for('viewer', fn ($r) => [
             Limit::perMinute(90)->by('viewer:'.($r->user()?->id ?? $r->session()->getId())),
             Limit::perMinute(3000)->by('network:'.$r->ip()),

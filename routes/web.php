@@ -16,6 +16,10 @@ Route::get('/ready', function () {
     DB::select('select 1');
     Cache::store(config('viewer.shared_store'))->get('ready');
 
+    if (config('viewer.batch_guests') && DB::table('progress_inbox')->where('received_at', '<', now('UTC')->subMinutes(2))->exists()) {
+        return response()->json(['ready' => false], 503)->header('Cache-Control', 'no-store');
+    }
+
     return response()->json(['ready' => true])->header('Cache-Control', 'no-store');
 })->middleware('throttle:60,1');
 Route::middleware('guest')->group(function () {

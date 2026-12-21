@@ -48,6 +48,23 @@ function rangesSince(video,view){
  }
  return ranges.slice(0,32)
 }
+// Stagger periodic checkpoints. Pauses, exits and episode ends still save immediately.
+function checkpointDelay(){return 30000+Math.random()*15000}
+async function sendCheckpoint(payload,current){
+ const request={method:'POST',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':$('meta[name=csrf-token]').content},body:JSON.stringify(payload),keepalive:true}
+ for(let attempt=0;attempt<3;attempt++){
+  if(!current())throw Error('Superseded checkpoint')
+  let response
+  try{response=await fetch('/viewing',request)}catch{}
+  if(response?.ok)return response.json()
+  if(response && ![408,429,500,502,503,504].includes(response.status))break
+  if(attempt===2||document.hidden)break
+  const retry=Number(response?.headers.get('Retry-After'))||0
+  if(retry>30)break
+  await new Promise(resolve=>setTimeout(resolve,retry*1000+500*(2**attempt)*(1+Math.random())))
+ }
+ throw Error('Progress sync interrupted')
+}
 function persist(){
  if(!active||active.blocked||!active.loaded)return
  const v=$('video'), view=active
@@ -58,16 +75,21 @@ function persist(){
  const cursor=Math.round(Math.min(t,d)*1000)
  if(!ranges.length && (view.cursor===cursor||view.cursor==null))return
  view.cursor=cursor
- const watched=!!position(i,e)?.watched
+ const previous=position(i,e)
+ const watched=!!previous?.watched
  const h={e,t,asset:cat[i].clips?.[e-1]?.id,duration:d,watched,at:Date.now()}
+ if(guest){
+  h.coverage=mergeRanges([...(previous?.coverage||[]),...ranges]).slice(-256)
+  h.watched ||= h.coverage.reduce((n,[a,b])=>n+b-a,0)>=d*900
+ }
  s.positions[key(i,e)]=h;s.history[i]=h
  const complete=()=>Array.from({length:cat[i].count},(_,j)=>s.positions[key(i,j+1)]?.watched).every(Boolean)
  h.done=complete();save()
  const sent=view.sent??=[]
  sent.push(...ranges)
  const payload={clip:clipId(i,e),duration:Math.round(d*1000),cursor,ranges}
- fetch('/viewing',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':$('meta[name=csrf-token]').content},body:JSON.stringify(payload),keepalive:true})
- .then(r=>{if(!r.ok)throw Error();return r.json()})
+ const current=()=>s.positions[key(i,e)]===h
+ sendCheckpoint(payload,current)
  .then(result=>{
   view.sent=mergeRanges(view.sent)
   if(result.completed&&s.positions[key(i,e)]){
@@ -77,6 +99,7 @@ function persist(){
   }
  }).catch(()=>{
   view.sent=[];view.cursor=null
+  if(!current())return
   if(!guest&&!view.warned){view.warned=true;say('Progress saved locally. Sync interrupted.')}
  })
 }
@@ -185,13 +208,13 @@ function player(i,e){
  frame.ontouchstart=ev=>{y=ev.touches[0].clientY;wake()}
  frame.ontouchend=ev=>{let dy=y-ev.changedTouches[0].clientY;if(Math.abs(dy)>80&&ev.target.tagName!=='INPUT'){if(ev.cancelable)ev.preventDefault();stepEpisode(Math.sign(dy))}}
  paint();wake()
- let lastSave=Date.now()
+ let nextSave=Date.now()+checkpointDelay()
  clock=setInterval(()=>{
   if(dlg.open||paused)return
   active.t=v?v.currentTime:Math.min(active.d,active.t+.25*s.speed)
   paint()
   if(!active.finished&&(v?v.ended:active.t>=active.d))end()
-  else if(Date.now()-lastSave>=30000){persist();lastSave=Date.now()}
+  else if(Date.now()>=nextSave){persist();nextSave=Date.now()+checkpointDelay()}
  },250)
 }
 function expandStage(){

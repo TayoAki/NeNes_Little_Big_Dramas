@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'batch_guests' => env('VIEWER_BATCH_GUESTS', false),
     'shared_store' => env('VIEWER_SHARED_CACHE', 'database'),
     'report_queue' => env('REPORT_QUEUE', 'background'),
     'reports' => env('REPORTING_URL') ? 'reporting' : null,

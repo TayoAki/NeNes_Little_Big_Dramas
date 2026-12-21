@@ -121,3 +121,9 @@ test('empty history has no destructive action and unlocks lead directly to their
   assert.doesNotMatch(run("lib='History';library()"),/Clear history/)
   assert.match(run("lib='Unlocked';library()"),/watch\(15,2\)/)
 })
+
+test('checkpoint staggering and played coverage preserve gaps and deduplicate retries', () => {
+  const {run}=openViewer({storage:{getItem(){}}})
+  assert.ok(run('Array.from({length:100}, checkpointDelay).every(n=>n>=30000&&n<45000)'))
+  assert.equal(run("JSON.stringify(mergeRanges([[20,30],[0,10],[5,15],[0,10]]))"),'[[0,15],[20,30]]')
+})
