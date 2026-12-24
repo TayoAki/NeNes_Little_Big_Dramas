@@ -178,7 +178,7 @@ section{padding-block:38px}
 <section id="hero"><div class="eyebrow">Investor brief · December 2026</div>
 <h1>One wedding.<br>Two wives.<br><em>Now what?</em></h1>
 <p class="lead">Bonita brings short dramas to the mobile web. Watch the opening episodes free, then pay to see what happens next.</p>
-<div class="actions"><a class="pill hot" href="https://nenes-little-big-dramas-production-dw4lna.laravel.cloud/#play/15/1"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1L15 8 3 15Z"/></svg>Watch The Plus One</a><a class="pill" href="#offer">See the offer</a></div>
+<div class="actions"><a class="pill hot" href="/#play/15/1"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1L15 8 3 15Z"/></svg>Watch The Plus One</a><a class="pill" href="#offer">See the offer</a></div>
 <p class="note">Prototype with illustrated previews. Test credits only.</p></section>
 <section class="band" id="offer"><div class="eyebrow">Launch decision · US web pilot</div>
 <h2>Five unlocks for $2.49.<br><em>Or $8.99 to finish.</em></h2>
@@ -273,9 +273,9 @@ section{padding-block:38px}
 <div><span class="num">DAYS 16–60</span><h3>Measure payment</h3><p>With separate cohorts and approval to accept payments, compare the $8.99 pass against $2.49 packs first, then test 59¢ singles against packs, then $2.49 vs $2.99 packs. Try one optional ad for decliners against no ad. Log each offer, successful charge, redemption and next-title payment. Hold story and traffic mix constant.</p></div>
 <div><span class="num">DAYS 61–90</span><h3>Renew or stop</h3><p>Wait 30 days after enrollment. Require a positive lower 95% confidence bound for contribution per unique start after allocated costs and at least 20% second-title cash conversion among buyers. Pause for unauthorized billing, over 3% refunds or a five-point completion decline. Insufficient evidence means extend the test.</p></div></div>
 <p>At 5% two-sided significance and 80% power, detecting 2.5% to 3.0% first payment needs about 16,800 starts per arm per independent test. For the primary 30-day contribution metric, a 2¢ minimum difference and assumed $1 standard deviation require about 39,200 per arm. Re-estimate variance after a blinded pilot, adjust for multiple comparisons and prioritize the pass versus pack test if traffic is limited.</p>
-<div class="rule"><h3>What is proven so far?</h3><p>The web prototype works through signup and test unlock. In an isolated eight-worker retest, 1,000 of 1,000 progress saves completed. With 100,000 simulated sessions, only 3,099 saves completed. The test driver skipped the rest at its concurrency limit. Production capacity remains unverified. <a href="https://nenes-little-big-dramas-production-dw4lna.laravel.cloud/investors/capacity.html">Read the test results and scaling budget ↗</a></p>
+<div class="rule"><h3>What is proven so far?</h3><p>The web prototype works through signup and test unlock. In an isolated eight-worker retest, 1,000 of 1,000 progress saves completed. With 100,000 simulated sessions, only 3,099 saves completed. The test driver skipped the rest at its concurrency limit. Production capacity remains unverified. <a href="/investors/capacity.html">Read the test results and scaling budget ↗</a></p>
 <p>Production capacity, willingness to pay, repeat acquisition, creator agreements and brand permissions remain open. The artwork is illustrative. No celebrity partnership or endorsement is represented.</p></div>
-<div class="actions"><a class="pill hot" href="https://nenes-little-big-dramas-production-dw4lna.laravel.cloud/">Try the viewer ↗</a><a class="pill" href="#model">Test another scenario</a></div></section>
+<div class="actions"><a class="pill hot" href="/">Try the viewer ↗</a><a class="pill" href="#model">Test another scenario</a></div></section>
 <section id="sources"><div class="eyebrow">Sources and limitations</div><h2>Check the evidence.</h2><div class="links">
 <div id="s1"><a href="https://omdia.tech.informa.com/pr/2026/feb/microdramas-overtake-streamers-on-mobile-engagement-says-omdia" target="_blank" rel="noopener">[1] Omdia · US microdrama forecast ↗</a><small>February 2026 forecast and US mobile usage comparison.</small></div>
 <div id="s2"><a href="https://sensortower.com/blog/state-of-short-drama-apps-2026-report?facet=app&amp;mode=dark" target="_blank" rel="noopener">[2] Sensor Tower · State of Short Drama Apps ↗</a><small>Q1 2026 worldwide downloads, purchases and leaders. Mobile store estimates omit direct web sales.</small></div>
@@ -426,7 +426,7 @@ function operatingPanel(x,a,d){
  const y={...x,users},b=platform(y,users),r=run({...y,mode:'pack'})[0],v=run({...y,mode:'pass'})[0],net=(v.contribution+v.video)/v.first
  return [n(users),n(b.peak),money(platform(y,users,false,false).total),money(platform(y,users,false,true).total),count(targets(r).platform),count(net>0?Math.ceil(b.total/net):Infinity)]
  }))
- html+='<p>¹ Monthly units to cover platform costs only under the selected cost profile. Each row uses your viewing time and active days. Compare the <a href="https://nenes-little-big-dramas-production-dw4lna.laravel.cloud/investors/capacity.html">capacity test and assumptions ↗</a>.</p></div>'
+ html+='<p>¹ Monthly units to cover platform costs only under the selected cost profile. Each row uses your viewing time and active days. Compare the <a href="/investors/capacity.html">capacity test and assumptions ↗</a>.</p></div>'
  return html
 }
 function update(name){
