@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\EarlyAccessController;
+use App\Http\Controllers\PilotController;
 use App\Http\Controllers\RecoveryController;
 use App\Http\Controllers\StudioController;
 use App\Http\Controllers\ViewingController;
@@ -124,6 +125,7 @@ Route::post('/audience', function (Request $request) {
     return redirect('/#Profile');
 });
 
+Route::get('/admin/pilots', PilotController::class)->middleware(['auth', 'can:admin', 'throttle:60,1']);
 Route::match(['get', 'post'], '/admin/early-access', [EarlyAccessController::class, 'report'])
     ->middleware(['auth', 'can:admin', 'throttle:60,1']);
 Route::post('/early-access', [EarlyAccessController::class, 'reserve'])->middleware('throttle:20,1');

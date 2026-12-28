@@ -11,6 +11,7 @@
 </style>
 <a class="link" href="/admin#early-access">← Release overview</a>
 <h1>Early access</h1>
+<a class="link" href="/admin/pilots?days={{ $days }}">Compare pilot views, finishes and signup rates →</a>
 <nav class="actions" aria-label="Reporting period">
 @foreach([0=>'All time',7=>'Last 7 days',30=>'Last 30 days'] as $period=>$label)
 <a class="btn {{ $days===$period?'hot':'' }}" href="/admin/early-access?days={{ $period }}" @if($days===$period) aria-current="true" @endif>{{ $label }}</a>

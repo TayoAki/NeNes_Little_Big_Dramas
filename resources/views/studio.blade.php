@@ -6,7 +6,7 @@
 <h1>{{ $admin?'Release overview':'My series' }}</h1>
 <p>{{ auth()->user()->email }}</p>
 <div class="actions">
-@if($admin)<a class="btn hot" href="#review">Review submissions</a><a class="btn" href="/admin/early-access">Early access</a><a class="btn" href="#members">Manage access</a>
+@if($admin)<a class="btn hot" href="#review">Review submissions</a><a class="btn" href="/admin/pilots">Pilot performance</a><a class="btn" href="/admin/early-access">Early access</a><a class="btn" href="#members">Manage access</a>
 @else<a class="btn hot" href="#new">＋ New series</a>@endif
 </div></section>
 <div class="metrics">

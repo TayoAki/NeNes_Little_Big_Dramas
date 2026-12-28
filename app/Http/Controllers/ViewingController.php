@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Gate;
 
 class ViewingController extends Controller
 {
-    private static function audience(Request $r): string
+    public static function audience(Request $r): string
     {
         return $r->user() ? 'u'.$r->user()->id : hash_hmac('sha256', $r->session()->getId(), config('app.key'));
     }
@@ -58,7 +58,7 @@ class ViewingController extends Controller
         if (! $r->user() && config('viewer.batch_guests')) {
             DB::table('progress_inbox')->insert([
                 'audience' => $key['audience'], 'series' => $series,
-                'payload' => json_encode($data, JSON_THROW_ON_ERROR), 'received_at' => $now,
+                'payload' => json_encode($data + ['received' => $now->format('Y-m-d H:i:s.u')], JSON_THROW_ON_ERROR), 'received_at' => $now,
             ]);
 
             return response()->json(['queued' => true], 202);

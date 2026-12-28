@@ -48,7 +48,11 @@ final class ProgressBatch
             if (! $row->hidden && (int) $row->cursor_ms === min($data['cursor'], $duration) && $row->ranges === json_encode($merged) && substr($row->updated_at, 0, 10) === $now->toDateString()) {
                 return ['completed' => (bool) $done, 'watched' => $watched];
             }
-            DB::table('viewing')->where('id', $row->id)->update(['ranges' => json_encode($merged), 'cursor_ms' => min($data['cursor'], $duration), 'completed_at' => $done, 'hidden' => false, 'updated_at' => $now]);
+            $played = $row->played_at;
+            if ($row->ranges === '[]' && $watched > 0) {
+                $played = $now->format('Y-m-d H:i:s.u');
+            }
+            DB::table('viewing')->where('id', $row->id)->update(['played_at' => $played, 'ranges' => json_encode($merged), 'cursor_ms' => min($data['cursor'], $duration), 'completed_at' => $done, 'hidden' => false, 'updated_at' => $now]);
             if (count($data['ranges']) && ($row->ranges === '[]' || substr($row->updated_at, 0, 10) !== $now->toDateString())) {
                 DB::table('view_days')->insertOrIgnore(['audience' => $key['audience'], 'series' => $series, 'day' => $now->toDateString()]);
             }
@@ -76,7 +80,7 @@ final class ProgressBatch
                 $now = $event->received_at;
                 $row = $rows[$id] ?? (isset($existing[$id]) ? (array) $existing[$id] : [
                     'audience' => $event->audience, 'clip' => $data['clip'], 'series' => $event->series,
-                    'duration_ms' => $data['duration'], 'created_at' => $now, 'completed_at' => null, 'ranges' => '[]',
+                    'duration_ms' => $data['duration'], 'created_at' => $now, 'played_at' => null, 'completed_at' => null, 'ranges' => '[]',
                 ]);
                 unset($row['id']);
                 $duration = $row['duration_ms'];
@@ -91,6 +95,9 @@ final class ProgressBatch
 
                     continue;
                 }
+                if ($row['ranges'] === '[]' && $watched > 0) {
+                    $row['played_at'] = $data['received'] ?? null;
+                }
                 if ($watched >= 0.9 * $duration) {
                     $row['completed_at'] ??= $now;
                 }
@@ -101,7 +108,7 @@ final class ProgressBatch
                 $rows[$id] = array_replace($row, ['cursor_ms' => min($duration, $data['cursor']), 'ranges' => json_encode($merged), 'updated_at' => $now, 'hidden' => false]);
             }
             if ($rows) {
-                DB::table('viewing')->upsert(array_values($rows), ['audience', 'clip'], ['cursor_ms', 'ranges', 'updated_at', 'completed_at', 'hidden']);
+                DB::table('viewing')->upsert(array_values($rows), ['audience', 'clip'], ['cursor_ms', 'ranges', 'updated_at', 'completed_at', 'hidden', 'played_at']);
             }
             if ($days) {
                 DB::table('view_days')->insertOrIgnore(array_values($days));

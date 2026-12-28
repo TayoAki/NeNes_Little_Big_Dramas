@@ -368,6 +368,10 @@ function restorePosition(){
 const early=viewer.early, launchCoins=viewer.bonus
 let reserved=false
 function earlyAccess(i){
+ if(active){
+  i??=active.i
+  if(!active.blocked)persist()
+ }
  const c=cat[i], source=c?.sample||(c?.id?'a'+c.id:'home')
  const actions=B('Keep exploring','browse()','btn')+(c?B('Replay preview','watch('+i+',1)','mut','Play'):'')
  if(reserved){

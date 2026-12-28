@@ -9,6 +9,16 @@ use Illuminate\Support\Facades\DB;
 
 class EarlyAccessController extends Controller
 {
+    public const PREVIEWS = [
+        'w' => 'The Plus One',
+        'r' => 'Reunion Rules',
+        'h' => 'After Hours',
+        't' => 'The Last Toast',
+        'd' => 'Double Life',
+        'f' => 'Family Money',
+        'c' => 'Second Chances',
+    ];
+
     private static function key(string $email): string
     {
         return hash_hmac('sha256', strtolower(trim($email)), config('app.key'));
@@ -21,16 +31,7 @@ class EarlyAccessController extends Controller
             ->selectRaw('source, count(*) as signups')->groupBy('source')
             ->orderByDesc('signups')->orderBy('source')->pluck('signups', 'source');
 
-        $titles = [
-            'home' => 'General signup',
-            'w' => 'The Plus One',
-            'r' => 'Reunion Rules',
-            'h' => 'After Hours',
-            't' => 'The Last Toast',
-            'd' => 'Double Life',
-            'f' => 'Family Money',
-            'c' => 'Second Chances',
-        ];
+        $titles = ['home' => 'General signup'] + self::PREVIEWS;
         $ids = $counts->keys()->filter(fn ($code) => str_starts_with($code, 'a'))->map(fn ($code) => substr($code, 1));
         foreach (DB::table('shows')->whereIntegerInRaw('id', $ids)->pluck('title', 'id') as $id => $title) {
             $titles['a'.$id] = $title;
@@ -77,13 +78,24 @@ class EarlyAccessController extends Controller
             'source' => ['nullable', 'string', 'regex:/^(home|[wrhtdfc]|a[1-9][0-9]{0,17})$/D'],
         ]);
         $email = strtolower(trim($data['email']));
-        DB::table('early_access')->insertOrIgnore([
-            'email_key' => self::key($email),
-            'address' => Crypt::encryptString($email),
-            'coins' => config('viewer.launch_bonus'),
-            'source' => $data['source'] ?? 'home',
-            'created_at' => now(),
-        ]);
+        $source = $data['source'] ?? 'home';
+        $now = now('UTC');
+        DB::transaction(function () use ($email, $source, $now, $request) {
+            $new = DB::table('early_access')->insertOrIgnore([
+                'email_key' => self::key($email),
+                'address' => Crypt::encryptString($email),
+                'coins' => config('viewer.launch_bonus'),
+                'source' => $source,
+                'created_at' => $now,
+            ]);
+            if ($new && $source !== 'home') {
+                DB::table('pilot_signups')->insertOrIgnore([
+                    'series' => $source,
+                    'audience' => ViewingController::audience($request),
+                    'joined_at' => $now->format('Y-m-d H:i:s.u'),
+                ]);
+            }
+        }, 3);
 
         return response()->json(['reserved' => true])->header('Cache-Control', 'no-store');
     }

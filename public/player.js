@@ -208,7 +208,7 @@ function player(i,e){
  frame.ontouchstart=ev=>{y=ev.touches[0].clientY;wake()}
  frame.ontouchend=ev=>{let dy=y-ev.changedTouches[0].clientY;if(Math.abs(dy)>80&&ev.target.tagName!=='INPUT'){if(ev.cancelable)ev.preventDefault();stepEpisode(Math.sign(dy))}}
  paint();wake()
- let nextSave=Date.now()+checkpointDelay()
+ let nextSave=Date.now()+(e===1?1500+Math.random()*1000:checkpointDelay())
  clock=setInterval(()=>{
   if(dlg.open||paused)return
   active.t=v?v.currentTime:Math.min(active.d,active.t+.25*s.speed)
