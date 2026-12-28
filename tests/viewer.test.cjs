@@ -127,3 +127,15 @@ test('checkpoint staggering and played coverage preserve gaps and deduplicate re
   assert.ok(run('Array.from({length:100}, checkpointDelay).every(n=>n>=30000&&n<45000)'))
   assert.equal(run("JSON.stringify(mergeRanges([[20,30],[0,10],[5,15],[0,10]]))"),'[[0,15],[20,30]]')
 })
+
+test('early access replaces the lock with one email field for guests and members', () => {
+  for(const id of [null,23]){
+    const {app,dialog,run}=openViewer({storage:{getItem(){}},viewer:{id,early:true,bonus:100}})
+    assert.match(app.innerHTML,/Get 100 free coins at launch/)
+    run('watch(15,2)')
+    assert.match(dialog.innerHTML,/type="email"/)
+    assert.doesNotMatch(dialog.innerHTML,/type="password"|Review unlock|join=1/)
+    run('reserved=true;earlyAccess(16)')
+    assert.match(dialog.innerHTML,/on the list/)
+  }
+})

@@ -6,7 +6,10 @@ use App\ProgressBatch;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 Artisan::command('inspire', function () {
@@ -66,3 +69,30 @@ Artisan::command('scale:check', function () {
 
     return in_array(false, $checks, true) ? 1 : 0;
 })->purpose('Check local scale prerequisites without printing secrets');
+
+Artisan::command('bonita:launch {--send}', function () {
+    $pending = DB::table('early_access')->whereNull('sent_at')->whereNull('claimed_at');
+    $this->line('Pending launch alerts: '.$pending->count());
+    if (! $this->option('send')) {
+        return 0;
+    }
+    if (config('viewer.early_access') || ! str_starts_with(config('app.url'), 'https://') ||
+        ! in_array(config('mail.default'), ['smtp', 'ses', 'postmark', 'resend', 'mailgun'], true)) {
+        $this->error('Close early access and configure production HTTPS and mail before sending.');
+
+        return 1;
+    }
+
+    return Cache::lock('bonita-launch', 3600)->get(function () use ($pending) {
+        foreach ($pending->orderBy('id')->limit(100)->get() as $entry) {
+            $link = URL::signedRoute('launch.claim', ['id' => $entry->id]);
+            $body = "Bonita is live! Sign in or create an account with this email, then claim your {$entry->coins} free coins. Keep this link private.\n\n".$link;
+            $sent = Mail::raw($body, fn ($mail) => $mail->to(Crypt::decryptString($entry->address))->subject('Bonita is live — claim your free coins'));
+            if ($sent) {
+                DB::table('early_access')->where('id', $entry->id)->update(['sent_at' => now()]);
+            }
+        }
+
+        return 0;
+    });
+})->purpose('Count pending launch alerts or send the next 100 with --send');

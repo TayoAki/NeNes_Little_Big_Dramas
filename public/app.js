@@ -127,10 +127,10 @@ const logo=()=>B('<span>Bonita</span>',"go('Home')",'logo','','Bonita home')
 function header(page){
  const nav=[['Home','House'],['Explore','Compass'],['New Episodes','Clapperboard'],['Collections','LayoutGrid'],['My List','Bookmark']].map(([name,icon])=>
   `<a href="#${encodeURIComponent(name)}" aria-label="${name}" ${name===page?'aria-current="page"':''}>${I(icon)}${name==='New Episodes'?'New<span> Episodes</span>':name}</a>`).join('')
- const access=guest?'<a class="worklink" href="/login">Sign in</a>':''
+ const access=early?B('Join early','earlyAccess()','earlyLink'):guest?'<a class="worklink" href="/login">Sign in</a>':''
  const account=`<details class="account"><summary aria-label="Account menu">${I('User')}</summary><div class="accountSheet">
  <strong>${guest?'Guest on this device':balance()+' · Test balance'}</strong>
- ${guest?'<small>Your list and progress stay on this device.</small><a href="/login?join=1">Create an account</a>':''}
+ ${guest?'<small>Your list and progress stay on this device.</small><a href="/login">Sign in</a>':''}
  <a href="#Profile">${guest?'Playback settings':'Profile & settings'}</a>
  ${viewer.role==='admin'?'<a href="/admin">Admin console</a>':viewer.role==='creator'?'<a href="/creator">Creator Studio</a>':''}
  ${guest?'':'<button form="logout">Sign out</button>'}</div></details>`
@@ -176,13 +176,13 @@ function heroView(){
  const label=unfinished?(!openEp(i,p.e)?'Unlock episode '+p.e:p.pct?'Resume watching':'Watch episode '+p.e):s.history[i]?.done?'Watch again':'Watch free'
  return `<section class="hero premiere">
  <picture><img fetchpriority="high" src="/brand/wedding.webp" alt=""></picture>
- <div class="feature"><div class="eyebrow">${unfinished?'Continue watching':'Bonita spotlight'}</div>
+ <div class="feature"><div class="eyebrow">${unfinished?'Continue watching':early?'Bonita · Coming soon':'Bonita spotlight'}</div>
  <h1><button onclick="details(${i})" aria-label="The Plus One series details">The <span>Plus One</span></button></h1>
  <p>${esc(c.plot)}</p>
  <div class="meta">Romance · 2 illustrated episodes · 24s each</div>
  ${unfinished?`<div class="heroResume">${p.title} · ${p.time}${track(p)}</div>`:''}
  <div class="actions">${B(label,'watch('+i+')','playpill solid',openEp(i,p.e)?'Play':'LockKeyhole')+B('More info','details('+i+')','btn','Info')+listAction(i)}</div>
- ${guest&&!unfinished?'<small class="startNote">Episode 1 is free. No sign-in needed.</small>':''}
+ ${early?B('Get '+launchCoins+' free coins at launch →','earlyAccess('+i+')','launchOffer'):guest&&!unfinished?'<small class="startNote">Episode 1 is free. No sign-in needed.</small>':''}
  </div></section>`
 }
 const titles={r:'Reunion<br>Rules',h:'After Hours',t:'The Last<br>Toast',d:'Double Life',f:'Family<br>Money',c:'Second<br>Chances'}
@@ -275,7 +275,7 @@ function releases(){
  const i=sampleIds[0]
  return '<h1>New Episodes</h1>'+rail('Latest creator releases',creatorIds)+moreButton()+
  '<section class="releaseFeature"><img alt="" src="/brand/wedding.webp"><div><h2>The Plus One</h2><p>Two illustrated episodes · Start free</p><div class="episodeRows">'+
- cat[i].durations.map((d,j)=>B('<span>Episode '+(j+1)+' · '+lengthText(d)+'</span><small>'+(openEp(i,j+1)?'Watch':'Unlock · '+priceText(s.price))+'</small>','watch('+i+','+(j+1)+')','listItem',openEp(i,j+1)?'Play':'LockKeyhole')).join('')+'</div></div></section>'
+ cat[i].durations.map((d,j)=>B('<span>Episode '+(j+1)+' · '+lengthText(d)+'</span><small>'+(openEp(i,j+1)?'Watch':early?'Unlock at launch':'Unlock · '+priceText(s.price))+'</small>','watch('+i+','+(j+1)+')','listItem',openEp(i,j+1)?'Play':'LockKeyhole')).join('')+'</div></div></section>'
 }
 function browse(){filter='All';q='';sort='Featured';go('Explore')}
 const tabs=(arr,val,fn)=>'<div class="tabs">'+arr.map((x,j)=>B(esc(x),fn+'('+j+')','tab '+(x===val?'on':''))).join('')+'</div>'
@@ -322,7 +322,7 @@ function pref(key,label){return `<label class="between listItem"><span class="gr
 function profile(){
  const workspace=viewer.role==='admin'?'<a href="/admin">Admin console</a>':viewer.role==='creator'?'<a href="/creator">Creator Studio</a>':''
  return `<div class="profile stack wide"><h1>Profile</h1>
- <section class="panel stack">${guest?'<p>Sign in to sync playback across devices.</p><a class="primary" href="/login">Sign in</a><a href="/login?join=1">Create an account</a>':'<p>Member #'+esc(viewer.id)+'</p><p>'+balance()+' · Test coins only</p>'+workspace+'<button form="logout" class="btn">Sign out</button>'}</section>
+ <section class="panel stack">${guest?'<p>Sign in to sync playback across devices.</p><a class="primary" href="/login">Sign in</a><a href="/login">Sign in</a>':'<p>Member #'+esc(viewer.id)+'</p><p>'+balance()+' · Test coins only</p>'+workspace+'<button form="logout" class="btn">Sign out</button>'}</section>
  <section class="panel stack"><h2>Playback</h2>${pref('autoplay','Autoplay unlocked episodes')}
  <p>18+ titles are ${viewer.adult?'visible':'hidden'} for this session. You can change this here at any time.</p>
  <button class="btn" form="audience">${viewer.adult?'Hide adult titles':'I am 18 or older · Show adult titles'}</button></section>
@@ -332,6 +332,7 @@ function profile(){
 let previousPage=''
 function render(){
  const [page,target]=route()
+ if(early&&page==='early-access'){app.innerHTML=header('Home')+home();return earlyAccess()}
  if(nextCatalog&&(['My%20List','My List'].includes(page)||(['series','play'].includes(page)&&+target>100&&!cat[+target]))){
   stop();dlg.close();app.innerHTML=header('Home')+'<main class="page">Loading titles… '+moreButton()+'</main>'
   return loadReleases(true)
@@ -362,4 +363,47 @@ function restorePosition(){
    el.querySelector('.rail').scrollLeft=lastShelves[el.querySelector('h2').textContent]||0
  })
  window.scrollTo(0,lastY)
+}
+
+const early=viewer.early, launchCoins=viewer.bonus
+let reserved=false
+function earlyAccess(i){
+ const c=cat[i], source=c?.sample||(c?.id?'a'+c.id:'home')
+ const actions=B('Keep exploring','browse()','btn')+(c?B('Replay preview','watch('+i+',1)','mut','Play'):'')
+ if(reserved){
+  modal('You’re on the list',`<p>We’ll email you when Bonita launches with a link to claim your <b>${launchCoins} free coins</b>.</p><small>One launch bonus per email. No payment needed.</small>${actions}`)
+ }else{
+  modal('Get '+launchCoins+' free coins',`<div class="launchIntro">Bonita · Coming soon</div>
+  <p>${c?'More episodes are coming. ':''}Join the early access list and we’ll email you when Bonita launches.</p>
+  <form class="launchForm stack" onsubmit="reserveAccess(event,'${source}',${i??'undefined'})">
+  <label>Email address<input type="email" autocomplete="email" name="email" placeholder="you@example.com" required maxlength="254"></label>
+  <small role="alert" hidden></small>
+  <button class="primary" type="submit">Reserve my ${launchCoins} coins</button>
+  <small>One bonus per email, available at launch. No password or payment needed to join.</small></form>${actions}`)
+ }
+ dlg.className='unlock launchDialog'
+}
+async function reserveAccess(event,source,i){
+ event.preventDefault()
+ const form=event.currentTarget, button=form.querySelector('button'), error=form.querySelector('[role=alert]')
+ if(button.disabled)return
+ error.hidden=true
+ button.disabled=true
+ button.textContent='Reserving…'
+ try{
+  const response=await fetch('/early-access',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content},body:JSON.stringify({email:form.elements.email.value.trim(),source})})
+  if(!response.ok||!(await response.json()).reserved){
+   error.textContent=({419:'Refresh the page and try again.',422:'Enter a valid email address.',429:'Too many attempts. Please try again in a minute.',410:'Early access has ended. Refresh to browse Bonita.'})[response.status]||'Could not save your email. Please try again.'
+   error.hidden=false
+   return
+  }
+  reserved=true
+  if(form.isConnected&&dlg.open)earlyAccess(i)
+ }catch{
+  error.textContent='Could not connect. Check your connection and try again.'
+  error.hidden=false
+ }finally{
+  button.disabled=false
+  button.textContent='Reserve my '+launchCoins+' coins'
+ }
 }

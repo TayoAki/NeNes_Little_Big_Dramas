@@ -406,3 +406,17 @@ header .bar .worklink:hover{background:#ae0930}
 .releaseFeature img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:75% center;border-radius:14px}
 .releaseFeature .episodeRows{max-width:none}
 @media(max-width:760px){.releaseFeature{grid-template-columns:1fr}.releaseFeature img{aspect-ratio:16/9}}
+
+/* Early access */
+header .bar .earlyLink,.launchOffer{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:#ffe4b6;font-weight:650;background:none;border:0;padding:0;font-size:15px}
+header .bar .earlyLink{color:#fff;font-size:14px;white-space:nowrap}
+.launchOffer{margin-top:6px;text-align:left}
+.launchOffer:hover,.earlyLink:hover{text-decoration:underline}
+.launchIntro{color:#ffdcab;font-weight:700;font-size:12px;letter-spacing:.15em;text-transform:uppercase}
+.launchDialog p,.launchDialog small{line-height:1.5}
+.launchForm label{font-size:14px;font-weight:600}
+.launchForm input{display:block;box-sizing:border-box;width:100%;font-size:16px;color:white;background:#12060b;border:1px solid #ffffff60;border-radius:10px;padding:14px;margin-top:8px}
+.launchForm input:focus{outline:2px solid #ffcf9e;outline-offset:2px}
+.launchForm [role=alert]{color:#ffb7bb}
+.launchForm button:disabled{opacity:.7;cursor:wait}
+.launchDialog .stack{gap:14px}

@@ -12,10 +12,14 @@
 @if($play)<input type="hidden" name="play" value="{{ $play }}">@endif
 <b class="brand"><img src="/brand/bonita.webp" alt="Bonita" style="width:125px;height:auto"></b>
 <h1>{{ request()->boolean('join') ? 'Create your account' : 'Welcome back' }}</h1>
+@if(config("viewer.early_access"))
+<p>Bonita is coming soon. <a href="/#early-access">Reserve {{ config("viewer.launch_bonus") }} free launch coins with just your email.</a></p>
+@else
 @if($play)
 <p>Return to episode {{ explode('/', $play)[1] }} to confirm your unlock. New accounts get 30 test coins. No real charges.</p>
 @else
 <p>Watch free episodes without an account. New accounts get 30 test coins.</p>
+@endif
 @endif
 @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
 @if($errors->any())<div role="alert">{{ $errors->first() }}</div>@endif

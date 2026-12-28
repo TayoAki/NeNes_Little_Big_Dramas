@@ -156,7 +156,7 @@ function player(i,e){
  paused=blocked||!!url
  const artwork=`<img src="${c.img}" style="object-position:${i?50:74}% 35%" alt="">`
  const top=`<div class="filmTop row">${X('ArrowLeft','exitPlayer()','Back')}<div class="grow"><b>${esc(c.name)}</b><br><small>Episode ${e} of ${c.count} ${c.clips?'· '+esc(c.clips[e-1].label):teaser(c)?'· Teaser':c.preview?'· Story preview':'· Trailer clip'}</small></div>${blocked?'':X('Settings2','settings()','Playback settings')}</div>`
- const lockView=`<div class="lockedView stack"><h2>${I('LockKeyhole')} Episode ${e}</h2><p>Unlock for ${priceText(s.price)} · Test coins only</p>${B('Unlock episode','lock('+i+','+e+')','primary')+B('Choose another episode','drawer()','btn','LayoutGrid')}</div>`
+ const lockView=early?`<div class="lockedView stack"><h2>Coming soon</h2>${B('Get '+launchCoins+' free coins at launch','earlyAccess('+i+')','primary')+B('Keep exploring','browse()','btn')}</div>`:`<div class="lockedView stack"><h2>${I('LockKeyhole')} Episode ${e}</h2><p>Unlock for ${priceText(s.price)} · Test coins only</p>${B('Unlock episode','lock('+i+','+e+')','primary')+B('Choose another episode','drawer()','btn','LayoutGrid')}</div>`
  const nav=`<div class="side stack">${X('ChevronUp','stepEpisode(-1)','Previous episode')+X('ChevronDown','stepEpisode(1)','Next episode')+B(flag(i,'liked'),"toggle("+i+",'liked')",'liked'+i)+B(flag(i,'saved'),'toggle('+i+')','saved'+i)+X('Share2','share('+i+')','Share episode')}</div>`
  const ctrl=`<button class="tap" aria-label="Toggle playback" onclick="pause(!paused)"></button>${nav}<div class="controls">
  <input aria-label="Seek" type="range" min="0" max="20" step=".1" id="seek" oninput="seekTo(+this.value)">
@@ -304,26 +304,28 @@ function changeSpeed(value){s.speed=Number(value);save();$('.rate').textContent=
 function details(i){
  const c=cat[i],h=s.history[i],e=resumeEpisode(i),locked=!openEp(i,e)
  const cover=teaser(c)?'<div class="artCover">'+art(c)+'</div>':'<img class="cover" src="'+esc(c.img)+'" alt="">'
- const label=locked?'Unlock episode '+e:h&&!h.done?'Resume episode '+e:teaser(c)?'Play teaser':h?.done?'Watch again':guest?'Watch free':'Watch now'
+ const label=locked?(early?'Join early':'Unlock episode '+e):h&&!h.done?'Resume episode '+e:teaser(c)?'Play teaser':h?.done?'Watch again':guest?'Watch free':'Watch now'
  const description=teaser(c)?'Free illustrated teaser · '+lengthText(c.durations[0]):episodesText(c)+(c.sample?' · Illustrated story':'')
  const choices=c.sample==='w'?c.durations.map((dur,j)=>{
   const ep=j+1,pos=position(i,ep),available=openEp(i,ep)
-  const status=available?(pos?.watched?'Watched':ep<=c.free?'Free':'Unlocked'):priceText(s.price)+' · Test credits'
+  const status=available?(pos?.watched?'Watched':ep<=c.free?'Free':'Unlocked'):early?'Coming soon':priceText(s.price)+' · Test credits'
   return B('<span>Episode '+ep+' · '+lengthText(dur)+'</span><small>'+status+'</small>','watch('+i+','+ep+')','episodeChoice',available?'CirclePlay':'LockKeyhole')
  }).join(''):episodes(i)
  modal(c.name,`${cover}<div class="showFacts">${esc(c.genre)} · ${description}</div>
  <p>${esc(c.plot)}</p>
  <div class="actions">${B(label,'watch('+i+')','primary',locked?'LockKeyhole':'Play')+listAction(i)+X('Share2','share('+i+')','Share')}</div>
  ${teaser(c)?'':(c.sample?'':summary(i))+'<h3>Episodes</h3><div class="choices">'+choices+'</div>'}
+ ${early?B('Get '+launchCoins+' free coins at launch','earlyAccess('+i+')','launchOffer'):''}
  ${credits(i)}`)
  dlg.className='showDetails'
 }
 function summary(i){
+ if(early)return B('Get '+launchCoins+' free coins at launch','earlyAccess('+i+')','launchOffer')
  const c=cat[i],left=Array.from({length:c.count},(_,j)=>j+1).filter(e=>!openEp(i,e)).length
  return `<div class="panel"><b>Finish this story</b><p>${c.sample?Math.ceil(remaining(i))+'s left · ':''}${c.free} free episode${c.free===1?'':'s'}</p><small>${left?left+' locked · '+priceText(left*s.price)+' total':c.count===c.free?'All episodes are free':'All episodes unlocked'}</small></div>`
 }
 async function copyLink(){try{await navigator.clipboard.writeText($('#link').value);say('Link copied')}catch{$('#link').select();say('Copy the selected link')}}
-function end(final=false){if(active.finished)return;active.finished=true;pause(true);persist();let {i,e}=active;if(e===cat[i].count||final){let rec=all().find(j=>j!==i&&cat[i].sample&&cat[j].sample)??all().find(j=>j!==i&&cat[j].genre===cat[i].genre)??all().find(j=>j!==i);modal(teaser(cat[i])?'Teaser complete':'Series complete',credits(i)+(rec!==undefined?item('Up next · '+cat[rec].name,'Play','watch('+rec+')'):'')+B('Replay',"dlg.close();seekTo(0);pause(false)") +B('Share','share('+i+')')+B('Find another story',"browse('All')",'primary'));return}
+function end(final=false){if(active.finished)return;active.finished=true;pause(true);persist();let {i,e}=active;if(early&&(e===cat[i].count||final))return earlyAccess(i);if(e===cat[i].count||final){let rec=all().find(j=>j!==i&&cat[i].sample&&cat[j].sample)??all().find(j=>j!==i&&cat[j].genre===cat[i].genre)??all().find(j=>j!==i);modal(teaser(cat[i])?'Teaser complete':'Series complete',credits(i)+(rec!==undefined?item('Up next · '+cat[rec].name,'Play','watch('+rec+')'):'')+B('Replay',"dlg.close();seekTo(0);pause(false)") +B('Share','share('+i+')')+B('Find another story',"browse('All')",'primary'));return}
 if(!openEp(i,e+1))return lock(i,e+1)
 modal('Episode complete',B('Next episode','stepEpisode(1)','primary','Play')+'<small id="countdown"></small>'+B('Stop watching','exitPlayer()'))
 if(s.autoplay){let count=3,el=$('#countdown');el.textContent='Playing in 3…';let id=setInterval(()=>{if(!dlg.open||!el.isConnected)return clearInterval(id);if(document.hidden)return;if(--count===0){clearInterval(id);stepEpisode(1)}else el.textContent='Playing in '+count+'…'},1000)}}
@@ -350,6 +352,7 @@ function episodePanel(i,e){
 const funds=()=>s.coins+s.bonus
 function lock(i,e){
  if(!valid(i,e))return
+ if(early)return earlyAccess(i)
  if(guest){
   const play=encodeURIComponent(i+'/'+e)
   modal('Unlock episode '+e,`<p>${esc(cat[i].name)}</p>
