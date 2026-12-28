@@ -125,7 +125,8 @@ Route::post('/audience', function (Request $request) {
     return redirect('/#Profile');
 });
 
-Route::get('/admin/pilots', PilotController::class)->middleware(['auth', 'can:admin', 'throttle:60,1']);
+Route::get('/admin/pilots', PilotController::class)->name('admin.pilots')->middleware(['auth', 'can:admin', 'throttle:60,1']);
+Route::post('/admin/pilots/thresholds', [PilotController::class, 'save'])->middleware(['auth', 'can:admin', 'throttle:20,1']);
 Route::match(['get', 'post'], '/admin/early-access', [EarlyAccessController::class, 'report'])
     ->middleware(['auth', 'can:admin', 'throttle:60,1']);
 Route::post('/early-access', [EarlyAccessController::class, 'reserve'])->middleware('throttle:20,1');

@@ -2,17 +2,42 @@
 
 namespace App\Http\Controllers;
 
+use App\PilotRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class PilotController extends Controller
 {
+    private const FILTERS = [
+        'days' => 'nullable|integer|in:0,7,30',
+        'sort' => 'nullable|in:started,finished,completion,joined,conversion',
+    ];
+
+    public function save(Request $request)
+    {
+        $filters = $request->validate(self::FILTERS);
+        $rules = $request->validate([
+            'min_viewers' => 'required|integer|min:1|max:1000000000',
+            'green_finish' => 'required|numeric|decimal:0,2|between:0,100',
+            'green_signup' => 'required|numeric|decimal:0,2|between:0,100',
+            'pause_finish' => 'required|numeric|decimal:0,2|between:0,100|lte:green_finish',
+            'pause_signup' => 'required|numeric|decimal:0,2|between:0,100|lte:green_signup',
+        ], [
+            'pause_finish.lte' => 'The pause finish rate cannot exceed the greenlight finish rate.',
+            'pause_signup.lte' => 'The pause signup rate cannot exceed the greenlight signup rate.',
+        ]);
+        DB::table('pilot_thresholds')->upsert([
+            'id' => 1, 'updated_by' => $request->user()->id, 'updated_at' => now('UTC'),
+        ] + $rules, ['id']);
+
+        return redirect()->route('admin.pilots', $filters)->with('notice', 'Thresholds saved for all admins. Recommendations updated.');
+    }
+
     public function __invoke(Request $request)
     {
-        $data = $request->validate([
-            'days' => 'nullable|integer|in:0,7,30',
-            'sort' => 'nullable|in:started,finished,completion,joined,conversion',
-        ]);
+        $data = $request->validate(self::FILTERS);
+        $rules = (array) DB::table('pilot_thresholds')->find(1) + PilotRules::DEFAULTS;
+        $labels = PilotRules::LABELS;
         $days = (int) ($data['days'] ?? 0);
         $sort = $data['sort'] ?? 'joined';
         $since = $days ? now('UTC')->subDays($days) : null;
@@ -37,7 +62,7 @@ class PilotController extends Controller
             ->groupBy('v.clip')->selectRaw('v.clip, count(*) as starts, count(v.completed_at) as finishes,
                 count(v.played_at) as tracked, count(p.audience) as signups')->get()->keyBy('clip');
 
-        $pilots = collect($titles)->map(function ($title, $code) use ($stats, $clips) {
+        $pilots = collect($titles)->map(function ($title, $code) use ($stats, $clips, $rules) {
             $row = $stats->get($clips[$code]);
             $started = (int) ($row->starts ?? 0);
             $finished = (int) ($row->finishes ?? 0);
@@ -46,10 +71,12 @@ class PilotController extends Controller
             $completion = $started ? 100 * $finished / $started : null;
             $conversion = $tracked ? 100 * $joined / $tracked : null;
 
-            return compact('code', 'title', 'started', 'finished', 'tracked', 'joined', 'completion', 'conversion');
+            $pilot = compact('code', 'title', 'started', 'finished', 'tracked', 'joined', 'completion', 'conversion');
+
+            return $pilot + PilotRules::evaluate($pilot, $rules);
         })->sortByDesc(fn ($pilot) => $pilot['started'])->sortByDesc(fn ($pilot) => $pilot[$sort] ?? -1);
 
-        return response()->view('pilots', compact('pilots', 'days', 'sort'))
+        return response()->view('pilots', compact('pilots', 'days', 'sort', 'rules', 'labels'))
             ->header('Cache-Control', 'private, no-store');
     }
 }
