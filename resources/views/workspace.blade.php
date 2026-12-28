@@ -3,7 +3,7 @@
 <link rel="icon" type="image/webp" href="/brand/bonita.webp"><title>@yield('title') · Bonita</title><link rel="stylesheet" href="/workspace.css?v=release3"></head>
 <body>
 <header><div class="container top"><a href="/" class="brand"><img src="/brand/bonita.webp" alt="Bonita" style="width:105px;height:auto"></a>
-<nav>@can('admin')<a href="/admin" class="{{ request()->is('admin')?'current':'' }}">Admin</a>@endcan
+<nav>@can('admin')<a href="/admin" class="{{ request()->is('admin', 'admin/*')?'current':'' }}">Admin</a>@endcan
 <a href="/creator" class="{{ request()->is('creator*')?'current':'' }}">Creator Studio</a>
 <a href="/">Watch</a></nav>
 <form action="/logout" method="post">@csrf<button class="link">Sign out</button></form></div></header>

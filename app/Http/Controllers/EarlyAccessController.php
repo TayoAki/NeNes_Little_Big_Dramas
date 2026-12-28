@@ -14,6 +14,61 @@ class EarlyAccessController extends Controller
         return hash_hmac('sha256', strtolower(trim($email)), config('app.key'));
     }
 
+    public static function summary(int $days = 0): array
+    {
+        $since = $days ? now()->subDays($days) : null;
+        $counts = DB::table('early_access')->when($since, fn ($q) => $q->where('created_at', '>=', $since))
+            ->selectRaw('source, count(*) as signups')->groupBy('source')
+            ->orderByDesc('signups')->orderBy('source')->pluck('signups', 'source');
+
+        $titles = [
+            'home' => 'General signup',
+            'w' => 'The Plus One',
+            'r' => 'Reunion Rules',
+            'h' => 'After Hours',
+            't' => 'The Last Toast',
+            'd' => 'Double Life',
+            'f' => 'Family Money',
+            'c' => 'Second Chances',
+        ];
+        $ids = $counts->keys()->filter(fn ($code) => str_starts_with($code, 'a'))->map(fn ($code) => substr($code, 1));
+        foreach (DB::table('shows')->whereIntegerInRaw('id', $ids)->pluck('title', 'id') as $id => $title) {
+            $titles['a'.$id] = $title;
+        }
+
+        $total = $counts->sum();
+        $ranking = $counts->except('home')->filter(fn ($count, $code) => isset($titles[$code]));
+        $general = $counts->get('home', 0);
+        $unknown = $total - $general - $ranking->sum();
+
+        return compact('counts', 'titles', 'ranking', 'total', 'general', 'unknown', 'since', 'days');
+    }
+
+    public function report(Request $request)
+    {
+        $data = $request->validate([
+            'days' => 'nullable|integer|in:0,7,30',
+            'source' => 'nullable|string|max:32',
+        ]);
+        $summary = self::summary((int) ($data['days'] ?? 0));
+        $source = $data['source'] ?? '';
+        $since = $summary['since'];
+        // Exact-match lookup keeps plaintext addresses out of URLs and access logs.
+        $email = $request->isMethod('post') ? ($request->validate(['email' => 'required|string|email:rfc|max:254'])['email']) : '';
+        $entries = DB::table('early_access')
+            ->when($since, fn ($q) => $q->where('created_at', '>=', $since))
+            ->when($source !== '', fn ($q) => $q->where('source', $source))
+            ->when($email !== '', fn ($q) => $q->where('email_key', self::key($email)))
+            ->orderByDesc('id')->paginate(25)->appends($request->only('source', 'days'))->fragment('signups');
+
+        foreach ($entries as $entry) {
+            $entry->email = Crypt::decryptString($entry->address);
+        }
+
+        return response()->view('early-access', $summary + compact('entries', 'source', 'email'))
+            ->header('Cache-Control', 'private, no-store');
+    }
+
     public function reserve(Request $request)
     {
         abort_unless(config('viewer.early_access'), 410);

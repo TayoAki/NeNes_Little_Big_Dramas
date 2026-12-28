@@ -137,7 +137,7 @@ class StudioController extends Controller
         $counts = User::selectRaw('role,count(*) as total')->groupBy('role')->pluck('total', 'role');
         $shows = self::shows()->orderByDesc('shows.updated_at')->get();
 
-        return view('studio', compact('shows', 'people', 'counts', 'q') + ['admin' => true]);
+        return view('studio', compact('shows', 'people', 'counts', 'q') + ['admin' => true, 'early' => EarlyAccessController::summary()]);
     }
 
     public function role(Request $r, int $id): RedirectResponse

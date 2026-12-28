@@ -15,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(Performance::class);
         $middleware->redirectGuestsTo(fn (Request $request) => match (true) {
-            $request->is('admin') => '/admin/login',
+            $request->is('admin', 'admin/*') => '/admin/login',
             $request->is('creator', 'creator/*') => '/creator/login',
             default => '/login',
         });

@@ -42,4 +42,41 @@ class EarlyAccessTest extends TestCase
         $this->post($url)->assertOk();
         $this->assertSame(100, $user->fresh()->coins);
     }
+
+    public function test_only_admins_can_view_first_signup_sources_and_search(): void
+    {
+        $url = '/admin/early-access';
+        $this->get($url)->assertRedirect('/admin/login');
+        foreach (['h', 'w', 'w', 'home'] as $i => $source) {
+            $this->postJson('/early-access', ['email' => "fan$i@example.com", 'source' => $source])->assertOk();
+        }
+        $this->postJson('/early-access', ['email' => 'fan1@example.com', 'source' => 'h'])->assertOk();
+        $this->actingAs(User::factory()->create())->get($url)->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'creator']))->post($url)->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'admin']))->get('/admin')->assertOk()->assertSee('4 signups');
+        $this->get($url)->assertOk()->assertSeeInOrder(['The Plus One', '50.0%', 'After Hours', '25.0%'])
+            ->assertSee('fan3@example.com')->assertSee('General signup')->assertViewHas('general', 1);
+        $this->get($url.'?source=w')->assertSee('fan1@example.com')->assertDontSee('fan0@example.com');
+        $this->post($url, ['email' => 'FAN0@example.com'])->assertSee('fan0@example.com')->assertDontSee('fan2@example.com');
+        $this->travel(10)->days();
+        $this->get($url.'?days=7')->assertOk()->assertDontSee('fan0@example.com')->assertViewHas('total', 0);
+        $this->get($url.'?days=30')->assertOk()->assertViewHas('total', 4);
+    }
+
+    public function test_report_resolves_creator_titles_and_paginates(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $id = DB::table('shows')->insertGetId(['owner_id' => $admin->id, 'title' => 'A new drama', 'genre' => 'Drama', 'synopsis' => 'Pilot']);
+        $this->postJson('/early-access', ['email' => 'first@example.com', 'source' => 'a'.$id])->assertOk();
+        $entry = (array) DB::table('early_access')->first();
+        unset($entry['id']);
+        for ($i = 0; $i < 25; $i++) {
+            $entry['email_key'] = hash('sha256', (string) $i);
+            $entry['address'] = encrypt("fan$i@example.com", false);
+            DB::table('early_access')->insert($entry);
+        }
+        $this->actingAs($admin)->get('/admin/early-access')->assertOk()->assertSee('A new drama')
+            ->assertSee('Next')->assertDontSee('first@example.com');
+        $this->get('/admin/early-access?page=2')->assertSee('first@example.com');
+    }
 }

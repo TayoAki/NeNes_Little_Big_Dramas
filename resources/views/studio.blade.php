@@ -6,7 +6,7 @@
 <h1>{{ $admin?'Release overview':'My series' }}</h1>
 <p>{{ auth()->user()->email }}</p>
 <div class="actions">
-@if($admin)<a class="btn hot" href="#review">Review submissions</a><a class="btn" href="#members">Manage access</a>
+@if($admin)<a class="btn hot" href="#review">Review submissions</a><a class="btn" href="/admin/early-access">Early access</a><a class="btn" href="#members">Manage access</a>
 @else<a class="btn hot" href="#new">＋ New series</a>@endif
 </div></section>
 <div class="metrics">
@@ -14,6 +14,20 @@
 <div><small>{{ $label }}</small><strong>{{ $number }}</strong></div>
 @endforeach
 </div>
+@if($admin)
+<section id="early-access" class="panel">
+<div class="kicker">EARLY ACCESS</div>
+<h2>{{ number_format($early['total']) }} {{ Str::plural('signup',$early['total']) }}</h2>
+@forelse($early['ranking']->take(3) as $code => $count)
+<a class="entry" href="/admin/early-access?source={{ $code }}#signups">
+<span>{{ $loop->iteration }}</span><b class="grow">{{ $early['titles'][$code] }}</b>
+<span>{{ number_format($count) }} {{ Str::plural('signup',$count) }}</span></a>
+@empty
+<p>No signups from a show yet.</p>
+@endforelse
+<div class="actions"><a class="link" href="/admin/early-access">View all signups and rankings →</a></div>
+</section>
+@endif
 @if(!$admin)
 <details id="new" class="panel" @if($errors->any()) open @endif>
 <summary>Create a series</summary>
